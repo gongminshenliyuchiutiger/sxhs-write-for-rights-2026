@@ -1,0 +1,1 @@
+# sxhs-write-for-rights-2026
