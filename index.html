@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 寫信馬拉松：解救被刺網纏繞的蠟燭</title>
+<!-- 引入 Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Klee+One:wght@400;600&family=Noto+Sans+TC:wght@300;400;700;900&display=swap" rel="stylesheet">
+
+<!-- 引入 html2canvas 用於截圖下載 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+    :root {
+        --primary-yellow: #FFFF00; /* 特赦組織黃 */
+        --primary-black: #000000;
+        --text-dark: #2c3e50;
+        --accent-orange: #ff6b6b;
+        --accent-blue: #4ecdc4;
+        --gradient-bg: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        font-family: 'Noto Sans TC', sans-serif;
+        line-height: 1.8;
+        color: var(--text-dark);
+        background: var(--gradient-bg);
+        padding-bottom: 80px;
+        overflow-x: hidden;
+        position: relative;
+    }
+
+    /* 背景漂浮粒子特效 */
+    .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: hidden; }
+    .particle { position: absolute; background: rgba(255, 215, 0, 0.4); border-radius: 50%; box-shadow: 0 0 10px rgba(255, 215, 0, 0.6); animation: floatUp linear infinite; }
+    @keyframes floatUp {
+        0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+        20% { opacity: 0.8; }
+        100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+
+    /* 滾動動畫 Class */
+    .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+
+    /* Header */
+    header {
+        background: repeating-linear-gradient(45deg, var(--primary-yellow), var(--primary-yellow) 20px, #fff100 20px, #fff100 40px);
+        color: var(--primary-black); padding: 60px 20px; text-align: center; border-bottom: 8px solid var(--primary-black); box-shadow: 0 10px 30px rgba(0,0,0,0.1); position: relative; overflow: hidden;
+    }
+    header::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, transparent 20%, rgba(0,0,0,0.8) 150%); pointer-events: none; }
+    header h1 { font-weight: 900; font-size: 2.8rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px; text-shadow: 3px 3px 0px #fff; position: relative; z-index: 1; }
+    header .subtitle { font-size: 1.4rem; font-weight: 700; background: var(--primary-black); color: #fff; display: inline-block; padding: 5px 20px; transform: rotate(-2deg); box-shadow: 5px 5px 0px rgba(0,0,0,0.2); position: relative; z-index: 1; margin-bottom: 40px; }
+
+    .team-section { position: relative; z-index: 1; margin-top: 20px; color: var(--primary-black); }
+    .team-title { font-size: 1.3rem; font-weight: 900; margin-bottom: 5px; text-transform: uppercase; text-shadow: 1px 1px 0 #fff; }
+    .team-names { font-size: 1.1rem; font-weight: 500; background: rgba(255, 255, 255, 0.6); padding: 5px 15px; border-radius: 20px; display: inline-block; margin-bottom: 15px; }
+
+    /* FB Link */
+    .fb-link {
+        display: inline-flex; align-items: center; justify-content: center;
+        background-color: var(--primary-black); color: var(--primary-yellow);
+        text-decoration: none; padding: 8px 20px; border-radius: 50px;
+        font-weight: 900; font-size: 1rem; box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        transition: all 0.3s ease; margin-top: 10px; border: 2px solid var(--primary-yellow);
+    }
+    .fb-link:hover {
+        transform: translateY(-3px); background-color: var(--primary-yellow); color: var(--primary-black); border-color: var(--primary-black); box-shadow: 0 6px 15px rgba(255, 215, 0, 0.4);
+    }
+    .fb-icon { width: 20px; height: 20px; margin-right: 8px; fill: currentColor; }
+
+    /* Container & Sections */
+    .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+    section { margin-bottom: 80px; }
+    h2 { font-size: 2.2rem; margin-bottom: 30px; color: var(--primary-black); font-weight: 900; position: relative; display: inline-block; }
+    h2::after { content: ''; display: block; width: 100%; height: 8px; background: linear-gradient(90deg, var(--primary-yellow), var(--accent-orange)); margin-top: 5px; border-radius: 4px; }
+    h3 { font-size: 1.5rem; margin-top: 20px; margin-bottom: 15px; color: var(--primary-black); font-weight: 700; }
+    p { margin-bottom: 18px; font-size: 1.15rem; text-align: justify; color: #444; }
+
+    /* Special Boxes */
+    .ai-intro-box { background: linear-gradient(135deg, #111 0%, #333 100%); color: #fff; padding: 40px; border-radius: 15px; position: relative; box-shadow: 0 15px 30px rgba(0,0,0,0.2); border: 2px solid var(--primary-yellow); }
+    .ai-intro-box h3 { color: var(--primary-yellow); }
+    .ai-intro-box p { color: #ddd; font-weight: 300; }
+    .candle-icon { font-size: 5rem; position: absolute; top: -30px; right: 20px; text-shadow: 0 0 20px var(--primary-yellow); animation: flicker 2s infinite alternate; }
+    @keyframes flicker { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 1; transform: scale(1.1); text-shadow: 0 0 40px var(--primary-yellow); } }
+
+    .video-link-box { background: var(--primary-black); color: white; padding: 40px 20px; border-radius: 15px; text-align: center; border: 4px solid var(--primary-yellow); box-shadow: 10px 10px 0 rgba(0,0,0,0.1); position: relative; overflow: hidden; }
+    .btn-video { display: inline-block; background-color: #ff0000; color: white; padding: 15px 30px; text-decoration: none; font-weight: bold; font-size: 1.2rem; border-radius: 8px; margin-top: 20px; transition: transform 0.2s; box-shadow: 0 5px 15px rgba(255, 0, 0, 0.4); }
+    .btn-video:hover { transform: scale(1.05); background-color: #cc0000; }
+
+    .empathy-container { display: grid; gap: 20px; }
+    .empathy-box { padding: 30px; border-radius: 12px; background: white; box-shadow: 0 5px 15px rgba(0,0,0,0.05); border-left: 8px solid; transition: transform 0.3s ease; }
+    .empathy-box:hover { transform: translateY(-5px); }
+    .empathy-box.child { border-color: var(--accent-blue); }
+    .empathy-box.parent { border-color: var(--accent-orange); }
+    .empathy-question { font-weight: 900; font-size: 1.3rem; display: block; margin-bottom: 10px; text-transform: uppercase; }
+    .child .empathy-question { color: var(--accent-blue); }
+    .parent .empathy-question { color: var(--accent-orange); }
+
+    .case-study { background-color: #fff; padding: 30px; border-radius: 15px; border: 1px solid #eee; }
+    .case-quote { font-size: 1.5rem; font-weight: bold; font-style: italic; text-align: center; padding: 40px 20px; background: var(--primary-yellow); color: var(--primary-black); margin: 30px 0; border-radius: 8px; box-shadow: 5px 5px 0 var(--primary-black); position: relative; }
+    .case-quote::before { content: "“"; font-size: 5rem; position: absolute; top: -10px; left: 10px; opacity: 0.2; }
+    
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; }
+    .info-card { background-color: #fcfcfc; border: 2px dashed #ddd; padding: 20px; border-radius: 10px; transition: all 0.3s; }
+    .info-card:hover { border-color: var(--primary-black); background-color: #fffde7; }
+    .info-card h4 { border-bottom: 2px solid var(--primary-yellow); padding-bottom: 5px; margin-bottom: 15px; font-size: 1.2rem; color: var(--primary-black); }
+    .info-list { padding-left: 20px; }
+    .info-list li { margin-bottom: 8px; }
+
+    .crc-section { background-color: #e3f2fd; padding: 25px; border-radius: 10px; border-left: 6px solid #2196f3; margin-top: 20px; }
+    .crc-section h4 { color: #0d47a1; font-weight: 900; }
+    .crc-link-btn { display: inline-block; margin-top: 15px; background-color: #2196f3; color: white; padding: 8px 15px; border-radius: 5px; text-decoration: none; font-weight: bold; }
+
+    .action-card { border: 3px solid var(--primary-black); border-radius: 15px; padding: 30px; margin-top: 40px; background-color: #fff; box-shadow: 10px 10px 0px rgba(0,0,0,0.1); transition: transform 0.3s; }
+    .action-card:hover { transform: scale(1.01); }
+    .target-badge { background-color: var(--primary-black); color: var(--primary-yellow); padding: 8px 20px; font-weight: 900; border-radius: 50px; font-size: 1rem; display: inline-block; margin-bottom: 15px; }
+    .template-tabs { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 10px; }
+    .template-column { flex: 1; min-width: 280px; }
+    .template-block { background-color: #f9f9f9; padding: 25px; border-radius: 8px; font-family: 'Courier New', monospace; white-space: pre-wrap; font-size: 0.95rem; border: 2px dashed #ccc; position: relative; height: 100%; }
+    .template-block:hover { border-color: var(--primary-black); background-color: #fffde7; }
+    .lang-label { position: absolute; top: -10px; right: 10px; background: var(--primary-black); color: #fff; padding: 4px 12px; font-size: 0.8rem; font-weight: bold; border-radius: 4px; }
+
+    /* =========================================
+       Postcard Generator Styles (Optimized for more text)
+       ========================================= */
+    .postcard-container {
+        display: flex; gap: 30px; flex-wrap: wrap;
+        background: #fff; padding: 30px; border-radius: 15px;
+        border: 3px solid var(--primary-black); box-shadow: 10px 10px 0 rgba(0,0,0,0.1);
+    }
+    .postcard-controls { flex: 1; min-width: 300px; }
+    
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-weight: 700; margin-bottom: 5px; color: var(--primary-black); }
+    
+    .control-row { display: flex; gap: 15px; }
+    
+    .form-control {
+        width: 100%; padding: 10px; border: 2px solid #ddd;
+        border-radius: 8px; font-size: 1rem; font-family: 'Noto Sans TC', sans-serif;
+        transition: border-color 0.3s;
+    }
+    .form-control:focus { outline: none; border-color: var(--primary-black); background-color: #fffde7; }
+    
+    /* 增加輸入框高度 */
+    textarea.form-control { resize: vertical; min-height: 150px; }
+
+    .postcard-preview-area { flex: 1.2; min-width: 320px; display: flex; flex-direction: column; align-items: center; }
+
+    #postcard-canvas {
+        width: 100%; max-width: 600px;
+        /* 調整比例：1.4 / 1 讓高度增加，能寫更多行 */
+        aspect-ratio: 1.4 / 1;
+        background-color: #fdfbf7;
+        background-image: radial-gradient(#ddd 1px, transparent 1px);
+        background-size: 20px 20px;
+        border: 1px solid #ccc;
+        /* 減少內距，釋放空間 */
+        padding: 15px;
+        position: relative;
+        display: flex;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        overflow: hidden;
+        color: #333;
+    }
+    
+    .watermark { position: absolute; bottom: -20px; right: 10px; font-size: 8rem; opacity: 0.1; pointer-events: none; user-select: none; }
+
+    .pc-left {
+        /* 左側文字區 */
+        flex: 6; padding-right: 15px; display: flex; flex-direction: column; justify-content: space-between; border-right: 2px solid #ddd;
+    }
+    
+    .pc-right {
+        /* 右側地址區 */
+        flex: 4; padding-left: 15px; display: flex; flex-direction: column; position: relative;
+    }
+
+    .pc-stamp {
+        width: 60px; height: 70px; 
+        border: 2px dashed #bbb; background-color: #eee;
+        align-self: flex-end; display: flex; align-items: center; justify-content: center;
+        color: #bbb; font-weight: bold; font-size: 0.8rem; transform: rotate(2deg); margin-bottom: 10px;
+    }
+
+    /* 地址線條 */
+    .pc-address-block {
+        width: 100%;
+        flex-grow: 1;
+        background: repeating-linear-gradient(
+            transparent,
+            transparent 31px,
+            #ccc 31px,
+            #ccc 32px
+        );
+        line-height: 32px;
+        padding-top: 2px;
+        font-family: 'Courier New', monospace;
+        font-size: 1rem;
+        color: #333;
+        overflow: hidden;
+        word-wrap: break-word;
+    }
+
+    .pc-text-to { font-weight: 900; font-size: 1rem; margin-bottom: 5px; color: var(--primary-black); line-height: 1.2; }
+    
+    .pc-text-body {
+        font-family: 'Klee One', cursive; 
+        font-size: 1rem;
+        line-height: 1.4;
+        white-space: pre-wrap;
+        flex-grow: 1;
+        overflow: hidden;
+        color: #222;
+        padding: 2px 0;
+    }
+
+    .pc-text-from { font-weight: bold; text-align: right; margin-top: 5px; color: var(--primary-black); font-size: 0.9rem; }
+
+    .btn-download {
+        background-color: var(--primary-black); color: var(--primary-yellow);
+        border: none; padding: 12px 25px; border-radius: 8px; font-weight: bold;
+        font-size: 1rem; cursor: pointer; margin-top: 20px; transition: all 0.3s;
+        display: inline-flex; align-items: center; border: 2px solid var(--primary-yellow);
+    }
+    .btn-download:hover { background-color: var(--primary-yellow); color: var(--primary-black); border-color: var(--primary-black); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+    /* Buttons (Global) */
+    .btn-container { text-align: center; margin-top: 60px; }
+    .btn {
+        display: inline-block; background: linear-gradient(45deg, var(--primary-black), #333);
+        color: var(--primary-yellow); padding: 20px 50px; text-decoration: none;
+        font-weight: 900; font-size: 1.4rem; border-radius: 50px; transition: all 0.3s ease;
+        text-transform: uppercase; box-shadow: 0 10px 20px rgba(0,0,0,0.3); border: 2px solid var(--primary-yellow);
+    }
+    .btn:hover {
+        background: var(--primary-yellow); color: var(--primary-black);
+        transform: translateY(-5px) scale(1.05); box-shadow: 0 15px 30px rgba(255, 255, 0, 0.6); border-color: var(--primary-black);
+    }
+
+    /* Footer & Mascot */
+    footer { background-color: transparent; color: #666; text-align: center; padding: 40px 20px; font-size: 0.9rem; font-weight: 500; border-top: 1px solid rgba(0,0,0,0.1); }
+    .mascot-container { position: fixed; bottom: 30px; left: 30px; width: 140px; height: auto; z-index: 9999; cursor: pointer; transition: transform 0.3s ease; }
+    .mascot-img { width: 100%; height: auto; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3)); }
+    .mascot-container:hover .mascot-img { animation: bounce 1s infinite alternate; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-15px); } }
+
+    /* RWD */
+    @media (max-width: 768px) {
+        header h1 { font-size: 2rem; }
+        .template-tabs { flex-direction: column; }
+        .info-grid { grid-template-columns: 1fr; }
+        .mascot-container { width: 100px; bottom: 10px; left: 10px; }
+        .candle-icon { font-size: 3rem; top: 10px; right: 10px; opacity: 0.3; }
+        .action-card { padding: 20px; }
+        .postcard-container { flex-direction: column; padding: 20px; }
+        #postcard-canvas { font-size: 0.8rem; }
+    }
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<header>
+    <div class="reveal active">
+        <h1>解救被刺網纏繞的蠟燭：<br>作伙寫信馬拉松</h1>
+        <p class="subtitle">2026 Write for Rights: Freedom of Expression &amp; Dignity</p>
+        
+        <div class="team-section">
+            <div class="team-title">新北市立雙溪高中寫信馬拉松課程團隊</div>
+            <div class="team-names">張雯瑛、馬久惠、紀筑婷、吳俊穎、邱俐瑜</div>
+            <div>
+                <a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" class="fb-link">
+                    <svg class="fb-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                    快樂鯉魚秋老虎
+                </a>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    
+    <section id="about-ai" class="reveal">
+        <h2>這不只是一封信，這是光</h2>
+        <div class="ai-intro-box">
+            <div class="candle-icon">🕯️</div>
+            <h3>為什麼我們需要你？</h3>
+            <p>在世界的某個角落，有人正因為說出真話而被囚禁，有人因為身分而被歧視，甚至有人只是參與一場和平的非官方初選，就遭重判超過 12 年監禁。</p>
+            <p>當權者希望這些事情在黑暗中被遺忘。但我們拒絕遺忘。</p>
+            <p><strong>國際特赦組織 (Amnesty International)</strong> 的標誌是一根「被刺網纏繞的蠟燭」。刺網代表絕望與壓迫，但燭光代表希望與真相。寫信馬拉松 (Write for Rights) 透過全球數百萬封信件的雪片力量，向當權者施壓，並溫暖受苦者的心。</p>
+            <p style="margin-top: 15px; color: var(--primary-yellow); font-weight: bold;">你的文字，真的具有改變世界的力量。</p>
+        </div>
+    </section>
+
+    <section id="video-intro" class="reveal">
+        <h2>影像紀錄：看見真相</h2>
+        <p>透過影像，我們看見數字背後的真實生命。請點擊下方按鈕，前往 YouTube 觀看 2026 寫信馬拉松的故事。</p>
+        <div class="video-link-box">
+            <h3 style="color:var(--primary-yellow); margin-bottom: 10px;">🎥 2026寫信馬拉松｜參與一場非官方初選，竟成顛覆國家？鄒家成遭重判 12 年，香港自由如何沉淪？</h3>
+            <p style="color: #ccc; font-size: 0.9rem; margin-top: 5px; text-align: center;">(將開啟 YouTube 新視窗)</p>
+            <a href="https://www.youtube.com/watch?v=iWnqbtOI76k" target="_blank" class="btn-video">▶ 前往 YouTube 播放</a>
+        </div>
+    </section>
+
+    <section id="empathy" class="reveal">
+        <h2>閉上眼，感受他們的痛</h2>
+        <div class="empathy-container">
+            <div class="empathy-box child">
+                <span class="empathy-question">如果你只有 23 歲...</span>
+                <p>你剛從護理系畢業，懷抱著服務弱勢與守護家鄉的理想，勇敢參與了一場和平的非官方初選，只為了透過體制內的選舉為市民發聲。你沒想到，和平參政竟然會被冠上「顛覆國家政權」的罪名，換來超過 12 年的牢獄之災，甚至被關進單獨監禁的牢房長達三年……</p>
+            </div>
+            <div class="empathy-box parent">
+                <span class="empathy-question">如果你是他的親友與守護自由的公民...</span>
+                <p>你看著曾經熟悉且充滿活力的城市，言論自由與公民空間一點一滴消失。最心寒的是，當一個人只是和平表達政治立場，卻要付出整個青春作為代價；連在獄中閱讀書籍、維護基本尊嚴與申訴的權利，都遭到重重阻撓。</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="case-study" class="reveal">
+        <h2>案例：參與和平初選，卻遭重判 12 年的青年</h2>
+        <div class="case-study">
+            <p><strong>鄒家成 (Owen Chow)</strong> 是一名來自香港的青年行動者、藏傳佛教徒，曾修讀護理專業。自 15 歲起，他便投入爭取民主的遊行與社會運動，長期關心公共事務與弱勢族群。</p>
+            <p>2020 年北京當局在香港實施嚴苛的《香港國安法》後，公民社會與反對聲音遭到全面打壓。當時年僅 23 歲的鄒家成仍鼓起勇氣參與非官方的民主派「初選」，爭取成為立法會選舉候選人。2021 年，他遭到當局拘捕，成為「香港 47 人案」的被告之一，並被控「串謀顛覆國家政權罪」。</p>
+            <p>2024 年，鄒家成遭法院重判超過 12 年有期徒刑（累計達 12 年 10 個月），最快須至 2032 年才能獲釋。此外，他在監禁期間更曾遭受至少三年的單獨監禁，基本人權受到嚴重侵害。</p>
+            <div class="case-quote">
+                「在囚人士有權獲取知識，不應利用荒謬理由限制思想自由。」
+                <br><span style="font-size: 1rem; font-weight: normal; margin-top: 10px; display:block;">—— 鄒家成（Owen Chow）於法庭求情信</span>
+            </div>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h4>補充 1：什麼是「香港 47 人案」與單獨監禁？</h4>
+                    <p>2020 年香港民主派舉辦非官方立法會初選，吸引逾 60 萬名市民投票。然而當局事後依《香港國安法》大規模起訴 47 名組織者與參選人「串謀顛覆國家政權罪」。此外，依聯合國《曼德拉規則》，連續超過 15 天的「單獨監禁」即屬長期單獨監禁，會對受刑人身心造成嚴重且不可逆的傷害，被視為酷刑或不人道待遇。</p>
+                </div>
+                <div class="info-card">
+                    <h4 style="border-bottom-color: var(--accent-orange);">補充 2：涉及的基本人權</h4>
+                    <ul class="info-list">
+                        <li><strong>表達自由 (Freedom of Expression)：</strong> 和平發表政治理念卻遭刑事定罪。</li>
+                        <li><strong>和平集會與結社自由 (Freedom of Peaceful Assembly &amp; Association)：</strong> 公民社會與民主初選活動遭到全面禁絕。</li>
+                        <li><strong>參與公共事務與選舉權 (Right to Political Participation)：</strong> 人民透過和平選舉表達民意的權利被剝奪。</li>
+                        <li><strong>免於酷刑與不人道待遇 (Freedom from Torture &amp; Ill-treatment)：</strong> 在獄中遭受長達數年的單獨監禁。</li>
+                    </ul>
+                </div>
+            </div>
+            <!-- 公民與政治權利國際公約 ICCPR -->
+            <div class="crc-section">
+                <h4>補充 3：公民與政治權利國際公約 (ICCPR)</h4>
+                <p>《香港基本法》第 39 條明確規定《公民與政治權利國際公約》（ICCPR）適用於香港。然而本案的逮捕、審判與監禁方式，已嚴重違反公約的核心條文：</p>
+                <ul class="info-list">
+                    <li><strong>1. 第 7 條（禁止酷刑與不人道待遇）：</strong> 任何人不得施以酷刑，或予以殘忍、不人道或侮辱之處遇（包含長期單獨監禁）。</li>
+                    <li><strong>2. 第 9 條（人身自由與免於任意拘捕）：</strong> 任何人不得僅因和平表達意見而遭受任意逮捕或長期羈押。</li>
+                    <li><strong>3. 第 19 條（意見與表達自由）：</strong> 人人有權持有意見不受干預，並享有自由表達與尋求資訊的權利。</li>
+                    <li><strong>4. 第 25 條（參與公共事務與選舉權）：</strong> 公民有權不受無理限制地參與公共事務及透過自由選舉參政。</li>
+                </ul>
+                <hr style="border:0; border-top:1px dashed #aad4ef; margin: 15px 0;">
+                <p style="font-size: 0.9rem;">想了解更多 2026 寫信馬拉松聲援個案與人權議題？請參閱國際特赦組織臺灣分會：</p>
+                <a href="https://www.amnesty.tw/take-action/writeforrights/2026" target="_blank" class="crc-link-btn">
+                    了解 2026 寫信馬拉松 ➤
+                </a>
+            </div>
+        </div>
+    </section>
+
+
+    <section id="action" class="reveal">
+        <h2>現在，提起你的筆</h2>
+        <p>我們的一封信或許微不足道，但當我們集結在一起，聲量將震耳欲聾。</p>
+
+        <!-- 對象 A：政府官員 -->
+        <div class="action-card">
+            <span class="target-badge">對象 1：香港特別行政區行政長官</span>
+            <h3>訴求：立即無條件釋放鄒家成 (Demand Immediate Release)</h3>
+            <p>我們要對當權者施壓，讓他們知道全世界都在關注香港的自由與鄒家成的處境。</p>
+            <div class="template-tabs">
+                <div class="template-column">
+                    <div class="template-block">
+                        <span class="lang-label">英文版本(參考用)</span>
+Dear Chief Executive,
+I am writing to urge you to immediately and unconditionally release Owen Chow.
+Owen was sentenced to over 12 years in prison solely for peacefully exercising his rights to freedom of expression and political participation through an unofficial primary election.
+He has also been subjected to prolonged solitary confinement, which violates international human rights standards.
+Please quash his conviction and ensure that, pending his release, his human rights and dignity are fully respected.
+Yours sincerely,
+</div>
+</div>
+<div class="template-column">
+<div class="template-block">
+<span class="lang-label">中文版本(參考用)</span>
+尊敬的行政長官：
+我寫信是為了敦促您立即且無條件釋放鄒家成（Owen Chow）。
+鄒家成僅因和平參與非官方初選、行使表達自由與政治參與權，便遭重判超過 12 年有期徒刑，並在獄中遭受長達數年的單獨監禁，這已嚴重違反國際人權標準。
+我呼籲當局立即撤銷對他的不公定罪並釋放他，同時在獲釋前確保他獲得符合國際人權標準的對待。
+謹此致意，
+</div>
+</div>
+</div>
+</div>
+
+<!-- 對象 B：當事人與親友 -->
+        <div class="action-card" style="border-color: var(--accent-orange);">
+            <span class="target-badge" style="background-color: var(--accent-orange); color: white;">對象 2：鄒家成與他的親友</span>
+            <h3>訴求：溫暖與聲援 (Solidarity &amp; Hope)</h3>
+            <p>這封信是為了給鄒家成與他的家人朋友力量。告訴他們，在漫長的黑夜裡，他們並不孤單，世界沒有忘記他們。</p>
+            <div class="template-tabs">
+                <div class="template-column">
+                    <div class="template-block">
+                        <span class="lang-label">英文版本 / 粵語聲援</span>
+Dear Owen,
+We are thinking of you from Taiwan. Your courage in standing up for freedom and dignity inspires people around the world. You are not forgotten, and you are not alone.
+<br><br>
+<strong>鄒家成加油！我哋冇忘記你，喺台灣一直撐住你，願你平安保重！</strong>
+<br>
+(粵語：鄒家成加油！我們沒有忘記你，在台灣一直支持著你，願你平安保重！)
+</div>
+</div>
+<div class="template-column">
+<div class="template-block">
+<span class="lang-label">中文版本(參考用)</span>
+親愛的鄒家成與您的親友：
+聽見您的故事，我們感到非常心痛，也深深敬佩您的勇氣。
+和平表達意見、爭取民主從來不是犯罪。
+我們在台灣持續關注著您，願這封信能穿越高牆，帶給您一點光亮與溫暖。
+請一定要保重身體，不要放棄希望，我們與您同在。
+<br>
+(你也可以畫上一根蠟燭或一朵小花在旁邊)
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 5. 明信片產生器 (已更新：更多書寫空間) -->
+    <section id="postcard-generator" class="reveal">
+        <h2>製作你的專屬聲援明信片</h2>
+        <p>選擇你想寫的對象，編輯內容，下載圖片分享到社群媒體，讓更多人看見。</p>
+
+        <div class="postcard-container">
+            <!-- 左側控制區 -->
+            <div class="postcard-controls">
+                <div class="form-group">
+                    <label for="input-to">收件對象 (To):</label>
+                    <input type="text" id="input-to" class="form-control" value="Chief Executive of Hong Kong" placeholder="例如：Chief Executive of Hong Kong 或 Owen Chow">
+                </div>
+
+                <!-- 字體與大小控制 -->
+                <div class="control-row">
+                    <div class="form-group" style="flex:1;">
+                        <label for="font-family">選擇字體:</label>
+                        <select id="font-family" class="form-control">
+                            <option value="'Klee One', cursive">手寫風</option>
+                            <option value="'Caveat', cursive">英文草寫</option>
+                            <option value="'Noto Sans TC', sans-serif">標準黑體</option>
+                            <option value="'Courier New', monospace">打字機風</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label for="font-size">文字大小:</label>
+                        <select id="font-size" class="form-control">
+                            <option value="1.2rem">大 (強調)</option>
+                            <option value="1rem" selected>中 (標準)</option>
+                            <option value="0.9rem">小 (寫多一點)</option>
+                            <option value="0.8rem">特小 (長文專用)</option>
+                            <option value="0.7rem">極小 (塞滿滿)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-body">想說的話 (Message):</label>
+                    <textarea id="input-body" class="form-control" rows="6" placeholder="寫下你的訴求或鼓勵...">I urge you to immediately and unconditionally release Owen Chow. Peaceful political participation is not a crime.</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="input-from">署名 (From):</label>
+                    <input type="text" id="input-from" class="form-control" value="Student from Taiwan" placeholder="你的名字">
+                </div>
+            </div>
+
+            <!-- 右側預覽區 -->
+            <div class="postcard-preview-area">
+                <div id="postcard-canvas">
+                    <div class="watermark">🕯️</div>
+                    <div class="pc-left">
+                        <div class="pc-text-to" id="preview-to">To: Chief Executive of Hong Kong</div>
+                        <div class="pc-text-body" id="preview-body">I urge you to immediately and unconditionally release Owen Chow. Peaceful political participation is not a crime.</div>
+                        <div class="pc-text-from" id="preview-from">From: Student from Taiwan</div>
+                    </div>
+                    <div class="pc-right">
+                        <div class="pc-stamp">POST</div>
+                        
+                        <!-- 地址欄位 -->
+                        <div class="pc-address-block" id="preview-recipient-display">
+                            Chief Executive of Hong Kong
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-download" onclick="downloadPostcard()">
+                    <span style="margin-right:8px;">⬇</span> 下載明信片圖檔
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section id="official-link" class="btn-container reveal">
+        <p style="font-size: 1.2rem; font-weight: bold;">準備好成為那道光了嗎？</p>
+        <a href="https://www.amnesty.tw/take-action/writeforrights/2026" target="_blank" class="btn">前往 2026 寫信馬拉松官網連署</a>
+    </section>
+</div>
+
+<div class="mascot-container" title="點擊或懸停看我動起來！">
+    <img src="image/LiyuChillGuy.svg" alt="Liyu Chill Guy Mascot" class="mascot-img">
+</div>
+
+<footer>Copyright © Liyuchiutiger Gongminshen</footer>
+
+<script>
+    // 1. 粒子特效與滾動
+    const particleContainer = document.getElementById('particles');
+    function createParticle() {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        const size = Math.random() * 15 + 5;
+        particle.style.width = `${size}px`; particle.style.height = `${size}px`;
+        particle.style.left = `${Math.random() * 100}vw`;
+        const duration = Math.random() * 10 + 10;
+        particle.style.animationDuration = `${duration}s`;
+        particleContainer.appendChild(particle);
+        setTimeout(() => { particle.remove(); createParticle(); }, duration * 1000);
+    }
+    for(let i=0; i<20; i++) { setTimeout(createParticle, i * 500); }
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // 2. 明信片互動邏輯
+    const inputTo = document.getElementById('input-to');
+    const inputBody = document.getElementById('input-body');
+    const inputFrom = document.getElementById('input-from');
+    
+    const previewTo = document.getElementById('preview-to');
+    const previewBody = document.getElementById('preview-body');
+    const previewFrom = document.getElementById('preview-from');
+    const previewRecipient = document.getElementById('preview-recipient-display');
+    
+    const fontFamilySelect = document.getElementById('font-family');
+    const fontSizeSelect = document.getElementById('font-size');
+
+    function updateCard() {
+        previewTo.textContent = "To: " + inputTo.value;
+        previewBody.textContent = inputBody.value;
+        previewFrom.textContent = "From: " + inputFrom.value;
+        previewRecipient.textContent = inputTo.value;
+    }
+
+    function updateStyle() {
+        previewBody.style.fontFamily = fontFamilySelect.value;
+        previewBody.style.fontSize = fontSizeSelect.value;
+    }
+
+    inputTo.addEventListener('input', updateCard);
+    inputBody.addEventListener('input', updateCard);
+    inputFrom.addEventListener('input', updateCard);
+    
+    fontFamilySelect.addEventListener('change', updateStyle);
+    fontSizeSelect.addEventListener('change', updateStyle);
+
+    // 3. 下載功能
+    function downloadPostcard() {
+        const postcardElement = document.getElementById('postcard-canvas');
+        html2canvas(postcardElement, {
+            scale: 2, backgroundColor: '#fdfbf7'
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'My_Letter_For_Owen_Chow_2026.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    }
+</script>
+</body>
+</html>
