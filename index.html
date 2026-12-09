@@ -1748,12 +1748,12 @@
                 statusEl.style.background = '#dcfce7';
                 statusEl.style.color = '#14532d';
                 statusEl.style.border = '1px solid #22c55e';
-                statusEl.innerHTML = `<i class="fa-solid fa-tower-broadcast"></i> 已綁定大屏（房號 ${activeHostRoom.slice(-6)}）｜學生送出將直傳大屏`;
+                statusEl.innerHTML = `<i class="fa-solid fa-tower-broadcast"></i> 已綁定大屏（房號 ${activeHostRoom.slice(-6)}）<br><span style="font-weight:500; font-size:0.74rem;">請務必同時保持 <a href="tree.html" target="_blank" style="color:#14532d; text-decoration:underline; font-weight:700;">3D 蠟燭樹（tree.html）</a> 開啟，學生才能即時上傳！</span>`;
             } else {
                 statusEl.style.background = '#fef9c3';
                 statusEl.style.color = '#713f12';
                 statusEl.style.border = '1px solid #eab308';
-                statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> 尚未開啟 3D 大屏，<a href="tree.html" target="_blank" style="color:#000; text-decoration:underline;">點此先開大屏</a>再掃碼才能直傳`;
+                statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> 需同時開啟 <a href="tree.html" target="_blank" style="color:#000; text-decoration:underline; font-weight:900;">3D 蠟燭樹（tree.html）</a> 才能讓學生掃碼上傳至大屏！`;
             }
         }
 

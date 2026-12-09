@@ -796,10 +796,34 @@
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
+        align-items: center;
         gap: 8px;
         margin-top: 12px;
         font-size: 0.84rem;
         color: #94a3b8;
+    }
+    .same-case-switcher {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 12px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        background: rgba(255, 248, 235, 0.06);
+        border: 1px solid rgba(255, 224, 102, 0.28);
+    }
+    .same-case-counter {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--primary-yellow);
+        text-align: center;
+    }
+    .same-case-hint {
+        font-size: 0.74rem;
+        color: #cbd5e1;
+        font-weight: 400;
+        margin-left: 6px;
     }
 
     /* 表單樣式 */
@@ -1472,6 +1496,20 @@
         <div class="card-meta-bar">
             <span id="pv-case-info"></span>
             <span id="pv-time-info"></span>
+        </div>
+
+        <!-- 同案例上下張快速切換（支援鍵盤 ↑ / ↓ 方向鍵） -->
+        <div class="same-case-switcher" id="same-case-switcher">
+            <button type="button" class="mini-chip-btn" id="btn-prev-same-case" onclick="switchSameCaseCard(-1)" style="padding:6px 12px; font-size:0.82rem;">
+                <i class="fa-solid fa-arrow-up"></i> 上一張
+            </button>
+            <div class="same-case-counter">
+                <span id="same-case-counter-text">第 1 / 1 張</span>
+                <span class="same-case-hint">（可按鍵盤 ↑ / ↓ 切換）</span>
+            </div>
+            <button type="button" class="mini-chip-btn" id="btn-next-same-case" onclick="switchSameCaseCard(1)" style="padding:6px 12px; font-size:0.82rem;">
+                下一張 <i class="fa-solid fa-arrow-down"></i>
+            </button>
         </div>
 
         <!-- 管理員編輯區（登入後才顯示） -->
@@ -2922,6 +2960,19 @@
         document.getElementById('pv-time-info').innerHTML =
             dateStr ? `<i class="fa-regular fa-clock" style="margin-right:5px;"></i>${dateStr}` : '';
 
+        // 更新同案例上下張計數器
+        const sameCaseCards = CandleTreeStorage.getCards().filter(c => c.caseId === card.caseId);
+        const posIdx = sameCaseCards.findIndex(c => c.id === card.id);
+        const counterText = document.getElementById('same-case-counter-text');
+        const btnPrev = document.getElementById('btn-prev-same-case');
+        const btnNext = document.getElementById('btn-next-same-case');
+        if (counterText) {
+            counterText.textContent = `${caseData.region}・${caseData.name}｜第 ${posIdx + 1} / ${sameCaseCards.length} 張`;
+        }
+        const canSwitch = sameCaseCards.length > 1;
+        if (btnPrev) btnPrev.disabled = !canSwitch;
+        if (btnNext) btnNext.disabled = !canSwitch;
+
         // 若已登入管理員，展開編輯表單
         const adminPanel = document.getElementById('admin-edit-panel');
         if (isAdmin) {
@@ -3026,6 +3077,36 @@
         // 若未儲存就關閉，恢復成 storage 狀態
         syncAllCardsToScene();
     }
+
+    function switchSameCaseCard(delta) {
+        if (!activeModalCardId) return;
+        const allCards = CandleTreeStorage.getCards();
+        const current = allCards.find(c => c.id === activeModalCardId);
+        if (!current) return;
+        const sameCaseCards = allCards.filter(c => c.caseId === current.caseId);
+        if (sameCaseCards.length <= 1) return;
+        const idx = sameCaseCards.findIndex(c => c.id === current.id);
+        const nextIdx = (idx + delta + sameCaseCards.length) % sameCaseCards.length;
+        openCardModal(sameCaseCards[nextIdx].id);
+    }
+
+    // 閱讀明信片視窗開啟時，支援鍵盤 ↑ / ↓ 上下鍵切換同案例不同張明信片
+    document.addEventListener('keydown', (ev) => {
+        const cardModal = document.getElementById('card-modal');
+        if (!cardModal || !cardModal.classList.contains('open')) return;
+        const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if (ev.key === 'ArrowUp') {
+            ev.preventDefault();
+            switchSameCaseCard(-1);
+        } else if (ev.key === 'ArrowDown') {
+            ev.preventDefault();
+            switchSameCaseCard(1);
+        } else if (ev.key === 'Escape') {
+            closeCardModal();
+        }
+    });
 
     // =========================================
     // 7. 管理員登入／登出與 3D 拖曳開關
