@@ -14,8 +14,13 @@
 
 <!-- 引入 html2canvas 用於截圖下載 -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<!-- 引入 2026 全案例資料 -->
+<!-- 引入 QRCode.js 用於課堂學生掃描寫明信片 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<!-- 引入 PeerJS 用於免帳號 P2P 直傳明信片至教室大螢幕 -->
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<!-- 引入 2026 全案例資料與 3D 蠟燭樹共用儲存模組 -->
 <script src="cases-data.js"></script>
+<script src="tree-storage.js"></script>
 
 <style>
     :root {
@@ -376,6 +381,58 @@
     .template-block:hover { border-color: var(--primary-black); background-color: #fffde7; }
     .lang-label { position: absolute; top: -11px; right: 10px; background: var(--primary-black); color: #fff; padding: 3px 12px; font-size: 0.78rem; font-weight: bold; border-radius: 4px; font-family: 'Noto Sans TC', sans-serif; }
 
+    .p2p-room-banner {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        background: linear-gradient(135deg, #0f3d2e 0%, #1b4332 100%);
+        color: #fff;
+        border: 2px solid #2ecc71;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 18px;
+        box-shadow: 0 6px 18px rgba(15, 61, 46, 0.22);
+    }
+    .p2p-room-banner.active { display: flex; }
+    .p2p-room-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 900;
+        color: #a7f3d0;
+        font-size: 0.96rem;
+    }
+    .p2p-send-feedback {
+        margin-top: 12px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.92rem;
+        text-align: center;
+        display: none;
+        width: 100%;
+    }
+    .p2p-send-feedback.success {
+        display: block;
+        background: #dcfce7;
+        color: #14532d;
+        border: 2px solid #22c55e;
+    }
+    .p2p-send-feedback.error {
+        display: block;
+        background: #fee2e2;
+        color: #7f1d1d;
+        border: 2px solid #ef4444;
+    }
+    .p2p-send-feedback.sending {
+        display: block;
+        background: #fef9c3;
+        color: #713f12;
+        border: 2px solid #eab308;
+    }
+
     /* =========================================
        Postcard Generator Styles
        ========================================= */
@@ -486,13 +543,44 @@
     }
     .pc-text-from { font-weight: bold; text-align: right; margin-top: 5px; color: var(--primary-black); font-size: 0.88rem; }
 
+    .postcard-action-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 20px;
+        width: 100%;
+    }
     .btn-download {
         background-color: var(--primary-black); color: var(--primary-yellow);
-        border: 2px solid var(--primary-yellow); padding: 12px 26px; border-radius: 8px; font-weight: bold;
-        font-size: 1rem; cursor: pointer; margin-top: 20px; transition: all 0.3s;
-        display: inline-flex; align-items: center; gap: 8px;
+        border: 2px solid var(--primary-yellow); padding: 12px 22px; border-radius: 8px; font-weight: bold;
+        font-size: 0.98rem; cursor: pointer; transition: all 0.3s;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
     .btn-download:hover { background-color: var(--primary-yellow); color: var(--primary-black); border-color: var(--primary-black); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+    .btn-hang-tree {
+        background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
+        color: var(--primary-yellow);
+        border: 2px solid #000;
+        padding: 12px 22px;
+        border-radius: 8px;
+        font-weight: 900;
+        font-size: 0.98rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 12px rgba(27, 67, 50, 0.3);
+        text-decoration: none;
+    }
+    .btn-hang-tree:hover {
+        background: var(--primary-yellow);
+        color: #000;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    }
 
     /* Buttons (Global) */
     .btn-container { text-align: center; margin-top: 48px; }
@@ -510,12 +598,97 @@
         transform: translateY(-5px) scale(1.03); box-shadow: 0 15px 30px rgba(255, 255, 0, 0.6); border-color: var(--primary-black);
     }
 
+    /* 右下角浮動按鈕群組（自動間距不重疊） */
+    .floating-action-stack {
+        position: fixed;
+        bottom: 24px;
+        right: 22px;
+        z-index: 9998;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 12px;
+    }
+    .floating-qr-btn {
+        background: var(--primary-yellow);
+        color: #000;
+        border: 2px solid #000;
+        border-radius: 999px;
+        padding: 10px 18px;
+        font-weight: 900;
+        font-size: 0.92rem;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.22);
+        transition: all 0.25s;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-family: 'Noto Sans TC', sans-serif;
+    }
+    .floating-qr-btn:hover {
+        background: #000;
+        color: var(--primary-yellow);
+        transform: translateY(-2px);
+    }
+    /* 無遮罩浮動 QR Code 小視窗（不影響瀏覽主頁內容，可自由拖曳） */
+    .qr-modal-backdrop {
+        position: fixed;
+        bottom: 138px;
+        right: 22px;
+        z-index: 10050;
+        display: none;
+        width: 288px;
+        max-width: calc(100vw - 24px);
+        max-height: calc(100vh - 160px);
+    }
+    .qr-modal-backdrop.open { display: block; }
+    .qr-modal-box {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.96);
+        border: 3px solid #000;
+        border-radius: 16px;
+        padding: 12px 14px;
+        box-shadow: 8px 8px 0 var(--primary-yellow), 0 10px 28px rgba(0, 0, 0, 0.22);
+        max-height: calc(100vh - 160px);
+        overflow-y: auto;
+        backdrop-filter: blur(8px);
+    }
+    .qr-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 2px dashed #ddd;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+    }
+    .qr-modal-head:active { cursor: grabbing; }
+    .qr-modal-head h3 { margin: 0; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; }
+    .qr-close-btn {
+        background: #000; color: var(--primary-yellow); border: none;
+        width: 28px; height: 28px; border-radius: 7px; cursor: pointer; font-size: 0.85rem;
+        display: inline-flex; align-items: center; justify-content: center;
+    }
+    .qr-preview-box {
+        display: flex; flex-direction: column; align-items: center; gap: 8px;
+        background: #fdfbf7; border: 2px solid #000; border-radius: 12px; padding: 12px; margin: 8px 0;
+    }
+    .qr-url-text {
+        font-family: 'Courier New', monospace; font-size: 0.72rem; color: #555;
+        word-break: break-all; text-align: center;
+    }
+    .idx-qr-settings {
+        display: none;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed #ccc;
+    }
+    .idx-qr-settings.open { display: block; }
+
     /* 浮動快捷回到案例牆按鈕 */
     .floating-cases-btn {
-        position: fixed;
-        bottom: 26px;
-        right: 24px;
-        z-index: 9998;
         background: #000;
         color: var(--primary-yellow);
         border: 2px solid var(--primary-yellow);
@@ -601,8 +774,9 @@
     .footer-fb-link i { font-size: 1.2rem; }
     .footer-copyright { color: #666; font-size: 0.92rem; }
 
-    .mascot-container { position: fixed; bottom: 24px; left: 24px; width: 124px; height: auto; z-index: 9999; cursor: pointer; transition: transform 0.3s ease; }
-    .mascot-img { width: 100%; height: auto; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3)); }
+    .mascot-container { position: fixed; bottom: 24px; left: 24px; width: 124px; height: auto; z-index: 9999; cursor: grab; transition: transform 0.2s ease; touch-action: none; user-select: none; }
+    .mascot-container.dragging { cursor: grabbing; transition: none; }
+    .mascot-img { width: 100%; height: auto; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3)); pointer-events: none; -webkit-user-drag: none; }
     .mascot-container:hover .mascot-img { animation: bounce 1s infinite alternate; }
     @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-15px); } }
 
@@ -628,7 +802,9 @@
         .postcard-preset-bar { flex-direction: column; align-items: stretch; }
         .btn-preset { justify-content: center; }
         .mascot-container { width: 78px; bottom: 12px; left: 10px; }
-        .floating-cases-btn { bottom: 14px; right: 12px; padding: 10px 14px; font-size: 0.85rem; }
+        .floating-action-stack { bottom: 14px; right: 12px; gap: 10px; }
+        .floating-cases-btn { padding: 9px 14px; font-size: 0.84rem; }
+        .floating-qr-btn { padding: 9px 14px; font-size: 0.84rem; }
         .candle-icon { font-size: 2.6rem; top: 14px; right: 16px; opacity: 0.35; }
         #postcard-canvas { padding: 10px; aspect-ratio: 1.32 / 1; }
         .pc-left { padding-right: 10px; }
@@ -649,7 +825,7 @@
         .bottom-nav-group .btn-nav-case { width: 100%; }
         .btn { width: 100%; padding: 14px 18px; }
         .btn-video { width: 100%; }
-        .btn-download { width: 100%; justify-content: center; }
+        .btn-download, .btn-hang-tree { width: 100%; justify-content: center; }
         .mascot-container { width: 66px; }
     }
 </style>
@@ -847,6 +1023,15 @@
         <h2>製作你的專屬聲援明信片</h2>
         <p>明信片已自動對應你目前選擇的 2026 個案！你也可以隨時切換「寫給政府施壓」或「寫給當事人打氣」範本，自由修改內容並下載圖檔。</p>
 
+        <!-- 掃描教室大螢幕 QR Code 進入時的即時連線提示條 -->
+        <div class="p2p-room-banner" id="p2p-room-banner">
+            <span class="p2p-room-badge">
+                <i class="fa-solid fa-tower-broadcast"></i>
+                <span id="p2p-room-banner-text">已連線至教室大螢幕</span>
+            </span>
+            <span style="font-size:0.86rem; color:#d1fae5;">寫完按「傳送到大螢幕 3D 蠟燭樹」，你的明信片就會即時掛上大螢幕！</span>
+        </div>
+
         <div class="postcard-preset-bar">
             <span class="postcard-preset-label"><i class="fa-solid fa-wand-magic-sparkles"></i> 快速套用本案範本：</span>
             <button type="button" class="btn-preset active" id="preset-btn-authority" onclick="applyPostcardPreset('authority', false)">
@@ -916,9 +1101,21 @@
                         <div class="pc-address-block" id="preview-recipient-display"></div>
                     </div>
                 </div>
-                <button type="button" class="btn-download" onclick="downloadPostcard()">
-                    <i class="fa-solid fa-download"></i> 下載明信片圖檔
-                </button>
+                <div class="postcard-action-btns">
+                    <button type="button" class="btn-download" onclick="downloadPostcard()">
+                        <i class="fa-solid fa-download"></i> 下載明信片圖檔
+                    </button>
+                    <button type="button" class="btn-hang-tree" id="btn-hang-tree" onclick="hangOnCandleTree()">
+                        <i class="fa-solid fa-tree" id="hang-tree-icon"></i>
+                        <span id="hang-tree-label">掛上 3D 蠟燭樹</span>
+                    </button>
+                </div>
+                <div class="p2p-send-feedback" id="p2p-send-feedback"></div>
+                <div style="margin-top: 10px; text-align: center;">
+                    <a href="tree.html" style="color: #1b4332; font-weight: 700; font-size: 0.9rem; text-decoration: none;">
+                        <i class="fa-solid fa-cubes"></i> 直接前往 3D 蠟燭樹希望森林 <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
             </div>
         </div>
     </section>
@@ -943,13 +1140,61 @@
     </section>
 </div>
 
-<!-- 浮動快捷按鈕 -->
-<a href="#case-selector" class="floating-cases-btn" title="快速切換 2026 全部 8 個案例">
-    <i class="fa-solid fa-layer-group"></i> 切換案例 (8)
-</a>
+<!-- 右下角浮動快捷按鈕群組 -->
+<div class="floating-action-stack">
+    <button type="button" class="floating-qr-btn" onclick="openIndexQrModal()" title="顯示 QR Code 讓學生掃描寫明信片">
+        <i class="fa-solid fa-qrcode"></i> 掃碼寫信
+    </button>
+    <a href="#case-selector" class="floating-cases-btn" title="快速切換 2026 全部 8 個案例">
+        <i class="fa-solid fa-layer-group"></i> 切換案例 (8)
+    </a>
+</div>
 
-<div class="mascot-container" title="點擊或懸停看我動起來！">
-    <img src="image/LiyuChillGuy.svg" alt="Liyu Chill Guy Mascot" class="mascot-img">
+<!-- 學生掃描 QR Code 浮動小視窗（無遮罩、可拖曳、不影響閱讀主頁） -->
+<div class="qr-modal-backdrop" id="index-qr-modal">
+    <div class="qr-modal-box">
+        <div class="qr-modal-head" id="idx-qr-drag-handle" title="按住可拖曳至任意角落">
+            <h3><i class="fa-solid fa-qrcode"></i> 掃碼寫明信片</h3>
+            <div style="display:flex; gap:5px;">
+                <button type="button" class="qr-close-btn" onclick="document.getElementById('idx-qr-settings').classList.toggle('open')" title="切換案例或網址">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+                <button type="button" class="qr-close-btn" onclick="closeIndexQrModal()" aria-label="關閉">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        <div class="qr-preview-box">
+            <div id="idx-qr-canvas-box"></div>
+            <strong id="idx-qr-caption" style="font-size:0.84rem; text-align:center;"></strong>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
+            <button type="button" class="btn-apply-postcard" style="padding:5px 10px; font-size:0.78rem;" onclick="copyIndexQrUrl()">
+                <i class="fa-solid fa-copy"></i> 複製
+            </button>
+            <button type="button" class="btn-download" style="margin-top:0; padding:5px 10px; font-size:0.78rem;" onclick="downloadIndexQrPng()">
+                <i class="fa-solid fa-download"></i> 下載
+            </button>
+            <button type="button" class="btn-apply-postcard" style="padding:5px 10px; font-size:0.78rem; background:#fff;" onclick="document.getElementById('idx-qr-settings').classList.toggle('open')">
+                <i class="fa-solid fa-sliders"></i> 切換案例
+            </button>
+        </div>
+        <div class="idx-qr-settings" id="idx-qr-settings">
+            <div class="form-group" style="margin-bottom:8px;">
+                <label for="idx-qr-target" style="font-size:0.8rem;">選擇掃描目標：</label>
+                <select id="idx-qr-target" class="form-control" style="padding:6px 8px; font-size:0.84rem;" onchange="renderIndexQr()"></select>
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+                <label for="idx-qr-base" style="font-size:0.8rem;">網站網址（上線自動帶入）：</label>
+                <input type="url" id="idx-qr-base" class="form-control" style="padding:6px 8px; font-size:0.8rem;" oninput="localStorage.setItem('sxhs_w4r_2026_custom_base_url', this.value.trim()); renderIndexQr();">
+            </div>
+            <div class="qr-url-text" id="idx-qr-url"></div>
+        </div>
+    </div>
+</div>
+
+<div class="mascot-container" id="draggable-mascot" title="按住我可拖曳到畫面任何地方！">
+    <img src="image/LiyuChillGuy.svg" alt="Liyu Chill Guy Mascot" class="mascot-img" draggable="false">
 </div>
 
 <footer>
@@ -1154,7 +1399,7 @@
     fontFamilySelect.addEventListener('change', updateStyle);
     fontSizeSelect.addEventListener('change', updateStyle);
 
-    // 4. 下載功能
+    // 4. 下載與上傳掛上 3D 蠟燭樹功能
     function downloadPostcard() {
         const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
         const postcardElement = document.getElementById('postcard-canvas');
@@ -1167,6 +1412,134 @@
             link.click();
             showToast(`已下載 ${c.name} 的聲援明信片！`);
         });
+    }
+
+    // 偵測是否從教室大螢幕 QR Code（?room=...）掃描進入
+    const P2P_TARGET_ROOM_KEY = 'sxhs_w4r_2026_target_room';
+    let targetBigScreenRoom = '';
+
+    function initTargetRoomFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const roomFromUrl = (params.get('room') || '').trim();
+        if (roomFromUrl) {
+            targetBigScreenRoom = roomFromUrl;
+            sessionStorage.setItem(P2P_TARGET_ROOM_KEY, roomFromUrl);
+        } else {
+            targetBigScreenRoom = sessionStorage.getItem(P2P_TARGET_ROOM_KEY) || '';
+        }
+
+        if (targetBigScreenRoom) {
+            const banner = document.getElementById('p2p-room-banner');
+            const bannerText = document.getElementById('p2p-room-banner-text');
+            const hangIcon = document.getElementById('hang-tree-icon');
+            const hangLabel = document.getElementById('hang-tree-label');
+            if (banner) banner.classList.add('active');
+            if (bannerText) bannerText.textContent = `已連線至教室大螢幕（房號 ${targetBigScreenRoom.slice(-6)}）`;
+            if (hangIcon) hangIcon.className = 'fa-solid fa-paper-plane';
+            if (hangLabel) hangLabel.textContent = '傳送到大螢幕 3D 蠟燭樹';
+        }
+    }
+
+    function setP2PFeedback(type, html) {
+        const el = document.getElementById('p2p-send-feedback');
+        if (!el) return;
+        el.className = 'p2p-send-feedback ' + type;
+        el.innerHTML = html;
+    }
+
+    function sendCardToBigScreenP2P(roomId, card) {
+        return new Promise((resolve, reject) => {
+            if (typeof Peer === 'undefined') {
+                reject(new Error('P2P 連線模組尚未載入，請確認網路連線。'));
+                return;
+            }
+            let settled = false;
+            const peer = new Peer({ debug: 0 });
+            const timer = setTimeout(() => {
+                if (settled) return;
+                settled = true;
+                try { peer.destroy(); } catch (e) {}
+                reject(new Error('連線逾時：請確認教室大螢幕仍開著 3D 蠟燭樹頁面，然後再按一次重試。'));
+            }, 12000);
+
+            const finishOk = () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                setTimeout(() => { try { peer.destroy(); } catch (e) {} }, 400);
+                resolve(true);
+            };
+
+            const finishErr = (msg) => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                try { peer.destroy(); } catch (e) {}
+                reject(new Error(msg));
+            };
+
+            peer.on('open', () => {
+                const conn = peer.connect(roomId, { reliable: true });
+                conn.on('open', () => {
+                    conn.send({ type: 'new-postcard', card });
+                });
+                conn.on('data', (resp) => {
+                    if (resp && resp.type === 'ack' && resp.ok) {
+                        finishOk();
+                    }
+                });
+                conn.on('error', () => {
+                    finishErr('無法傳送到大螢幕，請確認網路並再試一次。');
+                });
+            });
+
+            peer.on('error', (err) => {
+                if (err && err.type === 'peer-unavailable') {
+                    finishErr('找不到教室大螢幕房號，請重新掃描大螢幕上最新的 QR Code。');
+                } else {
+                    finishErr('P2P 連線失敗，請稍候再按一次重試。');
+                }
+            });
+        });
+    }
+
+    async function hangOnCandleTree() {
+        const bodyText = inputBody.value.trim();
+        if (!bodyText) {
+            showToast('請先寫下你想說的話再掛上 3D 蠟燭樹！');
+            inputBody.focus();
+            return;
+        }
+        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const savedCard = CandleTreeStorage.addCard({
+            caseId: c.id,
+            to: inputTo.value.trim() || c.postcard.authorityTo,
+            body: bodyText,
+            from: inputFrom.value.trim() || 'Student from Taiwan',
+            fontFamily: fontFamilySelect.value,
+            fontSize: fontSizeSelect.value
+        });
+
+        // 若為學生掃描教室大螢幕 QR Code 進入，直接透過 P2P 即時傳送到大螢幕！
+        if (targetBigScreenRoom) {
+            const btn = document.getElementById('btn-hang-tree');
+            if (btn) btn.disabled = true;
+            setP2PFeedback('sending', '<i class="fa-solid fa-spinner fa-spin"></i> 正在將你的明信片即時傳送到教室大螢幕...');
+            try {
+                await sendCardToBigScreenP2P(targetBigScreenRoom, savedCard);
+                setP2PFeedback('success', `<i class="fa-solid fa-circle-check"></i> 傳送成功！快抬頭看教室大螢幕，你的明信片已掛上「${c.region}・${c.name}」的蠟燭樹囉！`);
+                showToast('明信片已成功掛上教室大螢幕！');
+            } catch (err) {
+                setP2PFeedback('error', `<i class="fa-solid fa-triangle-exclamation"></i> ${err.message}`);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+            return;
+        }
+
+        // 一般單機模式：跳轉至本機 3D 蠟燭樹頁面
+        const encoded = CandleTreeStorage.encodeCardForUrl(savedCard);
+        window.location.href = `tree.html?focus=${encodeURIComponent(c.id)}&new=${encodeURIComponent(savedCard.id)}&payload=${encodeURIComponent(encoded)}`;
     }
 
     // 5. 初始化（支援 URL #case=xxx 直接開啟指定案例）
@@ -1182,6 +1555,170 @@
     }
 
     initPage();
+    initTargetRoomFromUrl();
+
+    // 6. 吉祥物自由拖曳（支援滑鼠與觸控，可移動到畫面任何地方）
+    (function enableMascotDrag() {
+        const el = document.getElementById('draggable-mascot');
+        if (!el) return;
+        let isDragging = false;
+        let offsetX = 0, offsetY = 0;
+
+        el.addEventListener('pointerdown', (e) => {
+            isDragging = true;
+            const rect = el.getBoundingClientRect();
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+            el.style.left = rect.left + 'px';
+            el.style.top = rect.top + 'px';
+            el.style.bottom = 'auto';
+            el.style.right = 'auto';
+            el.classList.add('dragging');
+            el.setPointerCapture(e.pointerId);
+        });
+
+        el.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            const maxX = window.innerWidth - el.offsetWidth;
+            const maxY = window.innerHeight - el.offsetHeight;
+            const nextX = Math.max(0, Math.min(maxX, e.clientX - offsetX));
+            const nextY = Math.max(0, Math.min(maxY, e.clientY - offsetY));
+            el.style.left = nextX + 'px';
+            el.style.top = nextY + 'px';
+        });
+
+        const stopDrag = (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            el.classList.remove('dragging');
+            if (el.hasPointerCapture && el.hasPointerCapture(e.pointerId)) {
+                el.releasePointerCapture(e.pointerId);
+            }
+        };
+        el.addEventListener('pointerup', stopDrag);
+        el.addEventListener('pointercancel', stopDrag);
+    })();
+
+    // 7. 課堂 QR Code 分享功能
+    let indexCurrentQrUrl = '';
+    function openIndexQrModal() {
+        const sel = document.getElementById('idx-qr-target');
+        const currentCase = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const caseOpts = WRITE_FOR_RIGHTS_2026_CASES.map(c =>
+            `<option value="case:${c.id}">CASE ${c.number}｜${c.region}・${c.name}</option>`
+        ).join('');
+        sel.innerHTML = `<option value="write-all">全部 8 案自由選（主頁寫明信片）</option>${caseOpts}<option value="tree-all">3D 蠟燭樹希望森林</option>`;
+        sel.value = `case:${currentCase.id}`;
+
+        const saved = localStorage.getItem('sxhs_w4r_2026_custom_base_url');
+        const baseUrl = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+            ? new URL('.', window.location.href).href
+            : (saved || 'https://gongminshenliyuchiutiger.github.io/sxhs-write-for-rights-2026/');
+        document.getElementById('idx-qr-base').value = baseUrl;
+
+        renderIndexQr();
+        document.getElementById('index-qr-modal').classList.add('open');
+    }
+
+    function closeIndexQrModal() {
+        document.getElementById('index-qr-modal').classList.remove('open');
+    }
+
+    function renderIndexQr() {
+        let base = (document.getElementById('idx-qr-base').value || '').trim();
+        if (!base) base = 'https://gongminshenliyuchiutiger.github.io/sxhs-write-for-rights-2026/';
+        if (!base.endsWith('/')) base += '/';
+        const target = document.getElementById('idx-qr-target').value;
+
+        let url = base + 'index.html#postcard-generator';
+        let caption = '2026 寫信馬拉松｜掃描寫明信片';
+        if (target === 'tree-all') {
+            url = base + 'tree.html';
+            caption = '2026 3D 蠟燭樹希望森林';
+        } else if (target.startsWith('case:')) {
+            const cid = target.slice(5);
+            const c = WRITE_FOR_RIGHTS_2026_CASES.find(x => x.id === cid) || WRITE_FOR_RIGHTS_2026_CASES[0];
+            url = `${base}index.html#case=${encodeURIComponent(cid)}`;
+            caption = `CASE ${c.number}｜${c.region}・${c.name} 聲援寫信`;
+        }
+        indexCurrentQrUrl = url;
+        document.getElementById('idx-qr-caption').textContent = caption;
+        document.getElementById('idx-qr-url').textContent = url;
+
+        const box = document.getElementById('idx-qr-canvas-box');
+        box.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+            new QRCode(box, { text: url, width: 176, height: 176, colorDark: '#000000', colorLight: '#ffffff' });
+        }
+    }
+
+    // 讓主頁浮動 QR Code 小視窗也可自由拖曳
+    (function enableIdxQrDrag() {
+        const panel = document.getElementById('index-qr-modal');
+        const handle = document.getElementById('idx-qr-drag-handle');
+        if (!panel || !handle) return;
+        let dragging = false, ox = 0, oy = 0;
+        handle.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('button')) return;
+            dragging = true;
+            const rect = panel.getBoundingClientRect();
+            ox = e.clientX - rect.left;
+            oy = e.clientY - rect.top;
+            panel.style.left = rect.left + 'px';
+            panel.style.top = rect.top + 'px';
+            panel.style.right = 'auto';
+            panel.style.bottom = 'auto';
+            handle.setPointerCapture(e.pointerId);
+        });
+        handle.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const maxX = window.innerWidth - panel.offsetWidth;
+            const maxY = window.innerHeight - panel.offsetHeight;
+            panel.style.left = Math.max(4, Math.min(maxX - 4, e.clientX - ox)) + 'px';
+            panel.style.top = Math.max(4, Math.min(maxY - 4, e.clientY - oy)) + 'px';
+        });
+        const stop = (e) => {
+            if (!dragging) return;
+            dragging = false;
+            if (handle.hasPointerCapture && handle.hasPointerCapture(e.pointerId)) {
+                handle.releasePointerCapture(e.pointerId);
+            }
+        };
+        handle.addEventListener('pointerup', stop);
+        handle.addEventListener('pointercancel', stop);
+    })();
+
+    function copyIndexQrUrl() {
+        if (!indexCurrentQrUrl) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(indexCurrentQrUrl).then(() => showToast('已複製分享網址！'));
+        }
+    }
+
+    function downloadIndexQrPng() {
+        const box = document.getElementById('idx-qr-canvas-box');
+        const qrCanvas = box.querySelector('canvas');
+        const qrImg = box.querySelector('img');
+        const caption = document.getElementById('idx-qr-caption').textContent;
+
+        const out = document.createElement('canvas');
+        out.width = 500; out.height = 580;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 500, 580);
+        ctx.strokeStyle = '#000000'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, 484, 564);
+        ctx.fillStyle = '#FFFF00'; ctx.fillRect(13, 13, 474, 66);
+        ctx.fillStyle = '#000000'; ctx.font = '900 24px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('2026 寫信馬拉松｜掃描寫明信片', 250, 55);
+        if (qrCanvas) ctx.drawImage(qrCanvas, 50, 96, 400, 400);
+        else if (qrImg) ctx.drawImage(qrImg, 50, 96, 400, 400);
+        ctx.font = 'bold 19px "Noto Sans TC", sans-serif';
+        ctx.fillText(caption, 250, 540);
+        const link = document.createElement('a');
+        link.download = 'W4R_2026_QRCode.png';
+        link.href = out.toDataURL('image/png');
+        link.click();
+        showToast('已下載 QR Code 圖檔！');
+    }
 </script>
 </body>
 </html>
