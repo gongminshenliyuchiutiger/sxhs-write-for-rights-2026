@@ -1188,6 +1188,7 @@
                 </button>
             </div>
         </div>
+        <div id="idx-qr-room-status" style="font-size:0.78rem; padding:6px 10px; border-radius:8px; margin-bottom:8px; text-align:center; font-weight:700;"></div>
         <div class="qr-preview-box">
             <div id="idx-qr-canvas-box"></div>
             <strong id="idx-qr-caption" style="font-size:0.84rem; text-align:center;"></strong>
@@ -1713,12 +1714,11 @@
     let indexCurrentQrUrl = '';
     function openIndexQrModal() {
         const sel = document.getElementById('idx-qr-target');
-        const currentCase = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
         const caseOpts = WRITE_FOR_RIGHTS_2026_CASES.map(c =>
             `<option value="case:${c.id}">CASE ${c.number}｜${c.region}・${c.name}</option>`
         ).join('');
         sel.innerHTML = `<option value="write-all">全部 8 案自由選（主頁寫明信片）</option>${caseOpts}<option value="tree-all">3D 蠟燭樹希望森林</option>`;
-        sel.value = `case:${currentCase.id}`;
+        sel.value = 'write-all';
 
         const saved = localStorage.getItem('sxhs_w4r_2026_custom_base_url');
         const baseUrl = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
@@ -1740,9 +1740,26 @@
         if (!base.endsWith('/')) base += '/';
         const target = document.getElementById('idx-qr-target').value;
 
+        // 自動讀取本機大屏（tree.html）已建立的房號，或目前網址上的房號
+        const activeHostRoom = targetBigScreenRoom || localStorage.getItem('sxhs_w4r_2026_active_host_room') || '';
+        const statusEl = document.getElementById('idx-qr-room-status');
+        if (statusEl) {
+            if (activeHostRoom) {
+                statusEl.style.background = '#dcfce7';
+                statusEl.style.color = '#14532d';
+                statusEl.style.border = '1px solid #22c55e';
+                statusEl.innerHTML = `<i class="fa-solid fa-tower-broadcast"></i> 已綁定大屏（房號 ${activeHostRoom.slice(-6)}）｜學生送出將直傳大屏`;
+            } else {
+                statusEl.style.background = '#fef9c3';
+                statusEl.style.color = '#713f12';
+                statusEl.style.border = '1px solid #eab308';
+                statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> 尚未開啟 3D 大屏，<a href="tree.html" target="_blank" style="color:#000; text-decoration:underline;">點此先開大屏</a>再掃碼才能直傳`;
+            }
+        }
+
         let url = base + 'index.html#postcard-generator';
         let caption = '2026 寫信馬拉松｜掃描寫明信片';
-        const roomQuery = targetBigScreenRoom ? `?room=${encodeURIComponent(targetBigScreenRoom)}` : '';
+        const roomQuery = activeHostRoom ? `?room=${encodeURIComponent(activeHostRoom)}` : '';
         if (target === 'tree-all') {
             url = base + 'tree.html';
             caption = '2026 3D 蠟燭樹希望森林';

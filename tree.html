@@ -3790,6 +3790,7 @@
     // =========================================
     const CUSTOM_BASE_URL_KEY = 'sxhs_w4r_2026_custom_base_url';
     const P2P_ROOM_SESSION_KEY = 'sxhs_w4r_2026_p2p_room_id';
+    const P2P_ACTIVE_HOST_KEY = 'sxhs_w4r_2026_active_host_room';
     let currentQrUrl = '';
     let hostPeer = null;
     let hostRoomId = '';
@@ -3801,6 +3802,8 @@
             id = `sxhs-w4r26-${rand}`;
             sessionStorage.setItem(P2P_ROOM_SESSION_KEY, id);
         }
+        // 同步存到 localStorage，讓同一台電腦開 index.html 秀 QR Code 時也能自動綁定這個大屏房號
+        localStorage.setItem(P2P_ACTIVE_HOST_KEY, id);
         return id;
     }
 
@@ -3842,6 +3845,7 @@
 
         hostPeer.on('open', (id) => {
             hostRoomId = id;
+            localStorage.setItem(P2P_ACTIVE_HOST_KEY, id);
             setP2PStatusUI('online', `大螢幕收件中（房號 ${id.slice(-6)}）`);
             updateQrCodeDisplay();
         });
@@ -3933,11 +3937,7 @@
             ${caseOpts}
             <option value="tree-all">3D 蠟燭樹希望森林｜手機瀏覽全部 8 棵樹</option>
         `;
-
-        // 若目前正聚焦某棵案例樹，貼心預選該案例
-        if (activeFocusCaseId && activeFocusCaseId !== 'all') {
-            sel.value = `case:${activeFocusCaseId}`;
-        }
+        sel.value = 'write-all';
 
         const baseInput = document.getElementById('qr-base-url');
         baseInput.value = getDefaultBaseUrl();
