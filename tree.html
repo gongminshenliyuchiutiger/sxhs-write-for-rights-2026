@@ -3266,8 +3266,9 @@
     // =========================================
     function confirmClearAllData() {
         if (!isAdmin) return;
-        const count = CandleTreeStorage.getCards().length;
-        if (!confirm(`確定要一鍵移除目前全部 ${count} 張明信片與所有設定嗎？\n此動作無法復原，建議先匯出 JSON 備份！`)) {
+        const cards = CandleTreeStorage.getCards();
+        const studentCount = cards.filter(c => !c.isSample).length;
+        if (!confirm(`確定要清空全部 ${studentCount} 張學生明信片與所有自訂設定嗎？\n（清空後仍會保留 8 棵樹各 1 張預設範例明信片；建議先匯出 JSON 備份！）`)) {
             return;
         }
         CandleTreeStorage.clearAllData();
@@ -3276,7 +3277,7 @@
         updateAdminUI();
         syncAllCardsToScene();
         focusOverview();
-        showToast('已一鍵清空全部明信片與設定！');
+        showToast('已清空學生資料並保留 8 棵樹範例明信片！');
     }
 
     // === 進階篩選匯出狀態與邏輯（範例開關、案例複選、學生全名單勾選） ===

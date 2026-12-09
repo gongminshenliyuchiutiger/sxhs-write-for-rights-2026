@@ -186,9 +186,10 @@
     }
 
     function clearAllData() {
-        // 寫入空陣列 '[]'（而非 removeItem），確保清空後重新整理不會又自動載入範例
-        saveCards([]);
-        return true;
+        // 清空全部學生內容與設定，並保留 8 棵樹各 1 張預設範例明信片
+        const defaults = buildDefaultSampleCards();
+        saveCards(defaults);
+        return defaults;
     }
 
     function resetToDefaultSamples() {
