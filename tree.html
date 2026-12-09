@@ -140,7 +140,15 @@
         align-items: center;
         gap: 8px;
     }
-    .page-title i { color: var(--primary-yellow); }
+    .page-title i, .page-title .candle-svg { color: var(--primary-yellow); }
+    .candle-svg {
+        width: 1.05em;
+        height: 1.05em;
+        fill: currentColor;
+        display: inline-block;
+        vertical-align: -0.14em;
+        flex-shrink: 0;
+    }
     .stats-line {
         font-size: 0.8rem;
         color: #cbd5e1;
@@ -1400,7 +1408,7 @@
         </a>
         <div class="page-title-wrap">
             <div class="page-title">
-                <i class="fa-solid fa-fire-flame-curved"></i>
+                <svg class="candle-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10.4 4.1 9.6 5.6 9.6 6.9a2.4 2.4 0 0 0 4.8 0C14.4 5.6 13.6 4.1 12 2zm-.6 7.8h1.2V11h-1.2V9.8zM8.5 11.5h7a1 1 0 0 1 1 1V20h1.5v2H6v-2h1.5v-7.5a1 1 0 0 1 1-1zm1.5 2.5v2.2c0 .6.4 1 1 1s1-.4 1-1V14h-2z"/></svg>
                 2026 3D 蠟燭樹希望森林
             </div>
             <div class="stats-line">
@@ -1539,7 +1547,7 @@
         </div>
 
         <div class="postcard-viewer">
-            <div class="pv-watermark" aria-hidden="true"><i class="fa-solid fa-fire-flame-curved"></i></div>
+            <div class="pv-watermark" aria-hidden="true"><svg class="candle-svg" viewBox="0 0 24 24"><path d="M12 2C10.4 4.1 9.6 5.6 9.6 6.9a2.4 2.4 0 0 0 4.8 0C14.4 5.6 13.6 4.1 12 2zm-.6 7.8h1.2V11h-1.2V9.8zM8.5 11.5h7a1 1 0 0 1 1 1V20h1.5v2H6v-2h1.5v-7.5a1 1 0 0 1 1-1zm1.5 2.5v2.2c0 .6.4 1 1 1s1-.4 1-1V14h-2z"/></svg></div>
             <div class="pv-left">
                 <div class="pv-to" id="pv-to"></div>
                 <div class="pv-body" id="pv-body"></div>
