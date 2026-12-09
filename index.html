@@ -18,9 +18,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <!-- 引入 PeerJS 用於免帳號 P2P 直傳明信片至教室大螢幕 -->
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<!-- 引入 2026 全案例資料與 3D 蠟燭樹共用儲存模組 -->
+<!-- 引入 2026 全案例資料、3D 蠟燭樹共用儲存模組與 Lo-Fi 輕音樂 -->
 <script src="cases-data.js"></script>
 <script src="tree-storage.js"></script>
+<script src="lofi-music.js"></script>
 
 <style>
     :root {
@@ -633,6 +634,32 @@
         align-items: flex-end;
         gap: 12px;
     }
+    .floating-music-btn {
+        background: #fff;
+        color: #000;
+        border: 2px solid #000;
+        border-radius: 999px;
+        padding: 9px 16px;
+        font-weight: 900;
+        font-size: 0.88rem;
+        cursor: pointer;
+        box-shadow: 0 6px 14px rgba(0,0,0,0.18);
+        transition: all 0.25s;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-family: 'Noto Sans TC', sans-serif;
+    }
+    .floating-music-btn:hover {
+        background: #000;
+        color: var(--primary-yellow);
+        transform: translateY(-2px);
+    }
+    .floating-music-btn.playing {
+        background: #1b4332;
+        color: var(--primary-yellow);
+        border-color: var(--primary-yellow);
+    }
     .floating-qr-btn {
         background: var(--primary-yellow);
         color: #000;
@@ -828,7 +855,7 @@
         .mascot-container { width: 78px; bottom: 12px; left: 10px; }
         .floating-action-stack { bottom: 14px; right: 12px; gap: 10px; }
         .floating-cases-btn { padding: 9px 14px; font-size: 0.84rem; }
-        .floating-qr-btn { padding: 9px 14px; font-size: 0.84rem; }
+        .floating-qr-btn, .floating-music-btn { padding: 9px 14px; font-size: 0.84rem; }
         .candle-icon { font-size: 2.6rem; top: 14px; right: 16px; opacity: 0.35; }
         #postcard-canvas { padding: 10px; aspect-ratio: 1.32 / 1; }
         .pc-left { padding-right: 10px; }
@@ -1166,6 +1193,9 @@
 
 <!-- 右下角浮動快捷按鈕群組 -->
 <div class="floating-action-stack">
+    <button type="button" class="floating-music-btn" id="idx-lofi-btn" onclick="toggleIndexLofi()" title="播放或暫停溫馨 Lo-Fi 輕音樂">
+        <i class="fa-solid fa-music"></i> <span id="idx-lofi-label">Lo-Fi 音樂</span>
+    </button>
     <button type="button" class="floating-qr-btn" onclick="openIndexQrModal()" title="顯示 QR Code 讓學生掃描寫明信片">
         <i class="fa-solid fa-qrcode"></i> 掃碼寫信
     </button>
@@ -1848,6 +1878,16 @@
         link.href = out.toDataURL('image/png');
         link.click();
         showToast('已下載 QR Code 圖檔！');
+    }
+
+    function toggleIndexLofi() {
+        if (typeof LofiMusicPlayer === 'undefined') return;
+        const playing = LofiMusicPlayer.toggle();
+        const btn = document.getElementById('idx-lofi-btn');
+        const label = document.getElementById('idx-lofi-label');
+        if (btn) btn.classList.toggle('playing', playing);
+        if (label) label.textContent = playing ? 'Lo-Fi 播放中' : 'Lo-Fi 音樂';
+        showToast(playing ? '已開啟溫馨 Lo-Fi 輕音樂' : '已暫停 Lo-Fi 輕音樂');
     }
 </script>
 </body>
