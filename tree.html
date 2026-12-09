@@ -24,9 +24,10 @@
 <!-- PeerJS（免帳號 P2P 即時接收學生手機傳來的明信片） -->
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
-<!-- 2026 案例資料與共用儲存模組 -->
+<!-- 2026 案例資料、共用儲存模組與 Lo-Fi 輕音樂引擎 -->
 <script src="cases-data.js"></script>
 <script src="tree-storage.js"></script>
+<script src="lofi-music.js"></script>
 
 <style>
     :root {
@@ -185,6 +186,19 @@
         color: #000;
         border-color: #fff;
         box-shadow: 0 0 16px rgba(255, 255, 0, 0.45);
+    }
+    .tool-btn.music-playing {
+        background: rgba(255, 224, 102, 0.22);
+        color: var(--primary-yellow);
+        border-color: var(--primary-yellow);
+        box-shadow: 0 0 14px rgba(255, 224, 102, 0.4);
+    }
+    .tool-btn.music-playing i {
+        animation: musicPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes musicPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.18); }
     }
     .tool-btn.drag-active {
         background: var(--accent-orange);
@@ -1358,6 +1372,10 @@
     </div>
 
     <div class="toolbar-actions">
+        <button type="button" class="tool-btn desktop-tool" id="btn-lofi-music" onclick="toggleLofiMusic()" title="播放或暫停溫馨 Lo-Fi 輕音樂">
+            <i class="fa-solid fa-music" id="lofi-icon"></i>
+            <span class="btn-label" id="lofi-label">Lo-Fi 音樂</span>
+        </button>
         <button type="button" class="tool-btn desktop-tool" onclick="openQrModal()" title="顯示 QR Code 讓學生掃描寫明信片">
             <i class="fa-solid fa-qrcode"></i>
             <span class="btn-label">QR Code</span>
@@ -1403,6 +1421,9 @@
 <!-- 小畫面收合式毛玻璃功能選單 -->
 <div class="mobile-tools-drawer" id="mobile-tools-drawer">
     <div class="drawer-section-label">一般功能</div>
+    <button type="button" class="drawer-item" id="mobile-drawer-lofi-btn" onclick="toggleLofiMusic();">
+        <i class="fa-solid fa-music"></i> <span id="mobile-lofi-label">Lo-Fi 輕音樂：關</span>
+    </button>
     <button type="button" class="drawer-item" onclick="closeMobileToolsDrawer(); openQrModal();">
         <i class="fa-solid fa-qrcode"></i> 學生掃描 QR Code 寫明信片
     </button>
@@ -3153,6 +3174,24 @@
         }
         syncAllCardsToScene();
         showToast('已重新整理全部 8 棵蠟燭樹資料！');
+    }
+
+    function toggleLofiMusic() {
+        if (typeof LofiMusicPlayer === 'undefined') return;
+        const playing = LofiMusicPlayer.toggle();
+        updateLofiUI(playing);
+        showToast(playing ? '已開啟溫馨 Lo-Fi 輕音樂' : '已暫停 Lo-Fi 輕音樂');
+    }
+
+    function updateLofiUI(playing) {
+        const btn = document.getElementById('btn-lofi-music');
+        const label = document.getElementById('lofi-label');
+        const mBtn = document.getElementById('mobile-drawer-lofi-btn');
+        const mLabel = document.getElementById('mobile-lofi-label');
+        if (btn) btn.classList.toggle('music-playing', playing);
+        if (label) label.textContent = playing ? 'Lo-Fi 播放中' : 'Lo-Fi 音樂';
+        if (mBtn) mBtn.classList.toggle('active-state', playing);
+        if (mLabel) mLabel.textContent = playing ? 'Lo-Fi 輕音樂：播放中' : 'Lo-Fi 輕音樂：關';
     }
 
     function toggleDragMode() {
