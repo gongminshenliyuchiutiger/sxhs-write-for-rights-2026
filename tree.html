@@ -41,6 +41,30 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    /* 全站精緻暖金圓角極細捲軸 */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 224, 102, 0.42) transparent;
+    }
+    *::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+    *::-webkit-scrollbar-track {
+        background: transparent;
+        margin: 6px 0;
+    }
+    *::-webkit-scrollbar-thumb {
+        background: rgba(255, 224, 102, 0.38);
+        border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 224, 102, 0.72);
+    }
+    *::-webkit-scrollbar-button {
+        display: none;
+    }
+
     html, body {
         width: 100%;
         height: 100%;
@@ -3789,6 +3813,15 @@
         label.textContent = text;
     }
 
+    const P2P_ICE_CONFIG = {
+        iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' },
+            { urls: 'stun:stun.cloudflare.com:3478' }
+        ]
+    };
+
     function initBigScreenP2PReceiver() {
         if (typeof Peer === 'undefined') {
             setP2PStatusUI('offline', 'P2P 模組載入失敗（請檢查網路）');
@@ -3798,7 +3831,10 @@
         setP2PStatusUI('connecting', `連線中（房號 ${hostRoomId.slice(-6)}）...`);
 
         try {
-            hostPeer = new Peer(hostRoomId, { debug: 0 });
+            hostPeer = new Peer(hostRoomId, {
+                debug: 0,
+                config: P2P_ICE_CONFIG
+            });
         } catch (err) {
             setP2PStatusUI('offline', '無法啟動 P2P 收件服務');
             return;
@@ -3806,15 +3842,19 @@
 
         hostPeer.on('open', (id) => {
             hostRoomId = id;
-            setP2PStatusUI('online', `大螢幕即時收件中（房號 ${id.slice(-6)}）`);
-            if (document.getElementById('qr-modal').classList.contains('open')) {
-                updateQrCodeDisplay();
-            }
+            setP2PStatusUI('online', `大螢幕收件中（房號 ${id.slice(-6)}）`);
+            updateQrCodeDisplay();
         });
 
         hostPeer.on('connection', (conn) => {
             conn.on('data', (msg) => {
-                if (!msg || msg.type !== 'new-postcard' || !msg.card) return;
+                if (!msg) return;
+                // 學生手機預先握手測試（確認大屏活著且可穿透）
+                if (msg.type === 'ping') {
+                    try { conn.send({ type: 'pong', ok: true, roomId: hostRoomId }); } catch (e) {}
+                    return;
+                }
+                if (msg.type !== 'new-postcard' || !msg.card) return;
                 const incoming = msg.card;
                 const existing = CandleTreeStorage.getCards();
                 let saved = existing.find(c => c.id === incoming.id);
@@ -3913,7 +3953,11 @@
     }
 
     function updateQrCodeDisplay() {
-        let base = (document.getElementById('qr-base-url').value || '').trim();
+        const targetSel = document.getElementById('qr-target-select');
+        const baseInput = document.getElementById('qr-base-url');
+        if (!targetSel || !targetSel.value || !baseInput) return;
+
+        let base = (baseInput.value || '').trim();
         if (!base) base = getDefaultBaseUrl();
         if (!base.endsWith('/')) base += '/';
 

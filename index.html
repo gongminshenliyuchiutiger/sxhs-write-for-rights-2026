@@ -35,6 +35,30 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
 
+    /* 全站精緻圓角極細捲軸 */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(0, 0, 0, 0.32) transparent;
+    }
+    *::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+    *::-webkit-scrollbar-track {
+        background: transparent;
+        margin: 6px 0;
+    }
+    *::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.28);
+        border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+        background: rgba(0, 0, 0, 0.55);
+    }
+    *::-webkit-scrollbar-button {
+        display: none;
+    }
+
     body {
         font-family: 'Noto Sans TC', sans-serif;
         line-height: 1.8;
@@ -1277,9 +1301,10 @@
         const c = WRITE_FOR_RIGHTS_2026_CASES[index];
         renderCaseGrid();
 
-        // 更新 URL Hash 方便老師分組分享
+        // 更新 URL Hash 方便老師分組分享（務必保留 ?room=... 大螢幕連線參數！）
         if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, '', '#case=' + c.id);
+            const keepSearch = window.location.search || '';
+            window.history.replaceState(null, '', keepSearch + '#case=' + c.id);
         }
 
         // 切換動畫
@@ -1414,9 +1439,20 @@
         });
     }
 
-    // 偵測是否從教室大螢幕 QR Code（?room=...）掃描進入
+    // 偵測是否從教室大螢幕 QR Code（?room=...）掃描進入，並預先建立穩定 P2P 連線
     const P2P_TARGET_ROOM_KEY = 'sxhs_w4r_2026_target_room';
+    const STUDENT_P2P_ICE = {
+        iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' },
+            { urls: 'stun:stun.cloudflare.com:3478' }
+        ]
+    };
     let targetBigScreenRoom = '';
+    let studentPeer = null;
+    let studentConn = null;
+    let studentConnReady = false;
 
     function initTargetRoomFromUrl() {
         const params = new URLSearchParams(window.location.search);
@@ -1434,10 +1470,49 @@
             const hangIcon = document.getElementById('hang-tree-icon');
             const hangLabel = document.getElementById('hang-tree-label');
             if (banner) banner.classList.add('active');
-            if (bannerText) bannerText.textContent = `已連線至教室大螢幕（房號 ${targetBigScreenRoom.slice(-6)}）`;
+            if (bannerText) bannerText.textContent = `正在連線至教室大螢幕（房號 ${targetBigScreenRoom.slice(-6)}）...`;
             if (hangIcon) hangIcon.className = 'fa-solid fa-paper-plane';
             if (hangLabel) hangLabel.textContent = '傳送到大螢幕 3D 蠟燭樹';
+
+            // 進入頁面立即預先連線與握手，確保按下送出時秒傳到大螢幕！
+            preConnectToBigScreen();
         }
+    }
+
+    function preConnectToBigScreen() {
+        if (!targetBigScreenRoom || typeof Peer === 'undefined') return;
+        if (studentPeer) {
+            try { studentPeer.destroy(); } catch (e) {}
+            studentPeer = null;
+            studentConn = null;
+            studentConnReady = false;
+        }
+        const bannerText = document.getElementById('p2p-room-banner-text');
+        studentPeer = new Peer({ debug: 0, config: STUDENT_P2P_ICE });
+
+        studentPeer.on('open', () => {
+            studentConn = studentPeer.connect(targetBigScreenRoom, { reliable: true });
+            studentConn.on('open', () => {
+                studentConn.send({ type: 'ping' });
+            });
+            studentConn.on('data', (resp) => {
+                if (resp && resp.type === 'pong' && resp.ok) {
+                    studentConnReady = true;
+                    if (bannerText) bannerText.textContent = `已連通教室大螢幕（房號 ${targetBigScreenRoom.slice(-6)}）`;
+                }
+            });
+            studentConn.on('close', () => {
+                studentConnReady = false;
+            });
+            studentConn.on('error', () => {
+                studentConnReady = false;
+            });
+        });
+
+        studentPeer.on('error', () => {
+            studentConnReady = false;
+            if (bannerText) bannerText.textContent = `等待大螢幕連線（房號 ${targetBigScreenRoom.slice(-6)}，送出時將自動重連）`;
+        });
     }
 
     function setP2PFeedback(type, html) {
@@ -1453,14 +1528,48 @@
                 reject(new Error('P2P 連線模組尚未載入，請確認網路連線。'));
                 return;
             }
+
+            // 優先使用已預先連通的通道，0.3 秒瞬間送達！
+            if (studentConn && studentConn.open && studentConnReady) {
+                let done = false;
+                const quickTimer = setTimeout(() => {
+                    if (!done) {
+                        done = true;
+                        // 若舊通道無回應，改開全新連線再試一次
+                        openFreshConnAndSend(roomId, card).then(resolve).catch(reject);
+                    }
+                }, 4000);
+                const onData = (resp) => {
+                    if (resp && resp.type === 'ack' && resp.id === card.id && !done) {
+                        done = true;
+                        clearTimeout(quickTimer);
+                        studentConn.off('data', onData);
+                        resolve(true);
+                    }
+                };
+                studentConn.on('data', onData);
+                try {
+                    studentConn.send({ type: 'new-postcard', card });
+                    return;
+                } catch (e) {
+                    clearTimeout(quickTimer);
+                }
+            }
+
+            openFreshConnAndSend(roomId, card).then(resolve).catch(reject);
+        });
+    }
+
+    function openFreshConnAndSend(roomId, card) {
+        return new Promise((resolve, reject) => {
             let settled = false;
-            const peer = new Peer({ debug: 0 });
+            const peer = new Peer({ debug: 0, config: STUDENT_P2P_ICE });
             const timer = setTimeout(() => {
                 if (settled) return;
                 settled = true;
                 try { peer.destroy(); } catch (e) {}
-                reject(new Error('連線逾時：請確認教室大螢幕仍開著 3D 蠟燭樹頁面，然後再按一次重試。'));
-            }, 12000);
+                reject(new Error('連線逾時：請確認教室大螢幕仍開著 3D 蠟燭樹（tree.html），或改用手機 4G/5G 網路再按一次重試。'));
+            }, 15000);
 
             const finishOk = () => {
                 if (settled) return;
@@ -1495,7 +1604,7 @@
 
             peer.on('error', (err) => {
                 if (err && err.type === 'peer-unavailable') {
-                    finishErr('找不到教室大螢幕房號，請重新掃描大螢幕上最新的 QR Code。');
+                    finishErr('找不到教室大螢幕房號：請確認老師是從「3D 蠟燭樹頁面（tree.html）」開啟 QR Code，並請重新掃描。');
                 } else {
                     finishErr('P2P 連線失敗，請稍候再按一次重試。');
                 }
@@ -1554,8 +1663,9 @@
         selectCase(initialIdx, false);
     }
 
-    initPage();
+    // 務必先讀取 ?room= 大螢幕房號，再初始化案例頁面
     initTargetRoomFromUrl();
+    initPage();
 
     // 6. 吉祥物自由拖曳（支援滑鼠與觸控，可移動到畫面任何地方）
     (function enableMascotDrag() {
@@ -1632,14 +1742,17 @@
 
         let url = base + 'index.html#postcard-generator';
         let caption = '2026 寫信馬拉松｜掃描寫明信片';
+        const roomQuery = targetBigScreenRoom ? `?room=${encodeURIComponent(targetBigScreenRoom)}` : '';
         if (target === 'tree-all') {
             url = base + 'tree.html';
             caption = '2026 3D 蠟燭樹希望森林';
         } else if (target.startsWith('case:')) {
             const cid = target.slice(5);
             const c = WRITE_FOR_RIGHTS_2026_CASES.find(x => x.id === cid) || WRITE_FOR_RIGHTS_2026_CASES[0];
-            url = `${base}index.html#case=${encodeURIComponent(cid)}`;
+            url = `${base}index.html${roomQuery}#case=${encodeURIComponent(cid)}`;
             caption = `CASE ${c.number}｜${c.region}・${c.name} 聲援寫信`;
+        } else {
+            url = `${base}index.html${roomQuery}#postcard-generator`;
         }
         indexCurrentQrUrl = url;
         document.getElementById('idx-qr-caption').textContent = caption;
