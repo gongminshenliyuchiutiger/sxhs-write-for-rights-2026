@@ -3,7 +3,41 @@
 
 (function (global) {
     const STORAGE_KEY = 'sxhs_w4r_2026_candle_tree_cards_v1';
+    const REFLECTION_MODE_KEY = 'sxhs_w4r_2026_reflection_mode';
+    const TEACHER_AI_KEY = 'sxhs_w4r_2026_teacher_gemini_key';
+    const TEACHER_AI_MODEL = 'sxhs_w4r_2026_teacher_gemini_model';
     const ADMIN_HASH = '9b5ea083554ad376ba9834bfe4547896d4392aed2356be5b22cc3680687bc702';
+
+    function getReflectionMode() {
+        const v = localStorage.getItem(REFLECTION_MODE_KEY);
+        return v === 'strict' ? 'strict' : 'gentle';
+    }
+
+    function setReflectionMode(mode) {
+        const normalized = mode === 'strict' ? 'strict' : 'gentle';
+        localStorage.setItem(REFLECTION_MODE_KEY, normalized);
+        return normalized;
+    }
+
+    function getTeacherAiConfig() {
+        return {
+            apiKey: (localStorage.getItem(TEACHER_AI_KEY) || '').trim(),
+            model: localStorage.getItem(TEACHER_AI_MODEL) || 'gemini-2.5-flash'
+        };
+    }
+
+    function setTeacherAiConfig(apiKey, model) {
+        const cleanKey = String(apiKey || '').trim();
+        const cleanModel = String(model || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash';
+        if (cleanKey) localStorage.setItem(TEACHER_AI_KEY, cleanKey);
+        else localStorage.removeItem(TEACHER_AI_KEY);
+        localStorage.setItem(TEACHER_AI_MODEL, cleanModel);
+        return { apiKey: cleanKey, model: cleanModel };
+    }
+
+    function hasTeacherApiKey() {
+        return Boolean((localStorage.getItem(TEACHER_AI_KEY) || '').trim());
+    }
 
     // 純 JavaScript SHA-256（確保在 https:// 與本機 file:// 皆可運作）
     function sha256Hex(ascii) {
@@ -360,6 +394,11 @@
     global.CandleTreeStorage = {
         STORAGE_KEY,
         verifyAdminPassword,
+        getReflectionMode,
+        setReflectionMode,
+        getTeacherAiConfig,
+        setTeacherAiConfig,
+        hasTeacherApiKey,
         getCards,
         saveCards,
         addCard,

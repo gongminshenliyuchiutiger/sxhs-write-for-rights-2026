@@ -541,6 +541,10 @@
         pointer-events: none;
     }
 #tree-view-root .hint-banner i { color: var(--primary-yellow); }
+@media (max-width: 1320px) {
+    #tree-view-root .hint-banner { top: 116px; }
+    #tree-view-root .empty-state-badge { top: 152px; }
+}
 #tree-view-root .empty-state-badge {
         position: fixed;
         top: 112px;

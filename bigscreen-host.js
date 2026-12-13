@@ -78,22 +78,127 @@
         });
 
         hostPeer.on('connection', (conn) => {
-            conn.on('data', (msg) => {
+            conn.on('data', async (msg) => {
                 if (!msg) return;
 
-                // 1. 學生手機預先握手測試
+                // 1. 學生手機預先握手測試（回傳大屏狀態、教師 AI 是否啟用與反思門檻）
                 if (msg.type === 'ping') {
                     try {
                         conn.send({
                             type: 'pong',
                             ok: true,
-                            roomId: hostRoomId
+                            roomId: hostRoomId,
+                            aiEnabled: CandleTreeStorage.hasTeacherApiKey(),
+                            reflectionMode: CandleTreeStorage.getReflectionMode()
                         });
                     } catch (e) {}
                     return;
                 }
 
-                // 2. 接收學生送出的明信片並存進大螢幕 localStorage
+                // 2. 教師大屏安全代理：協助學生呼叫 Gemini AI 陪聊（金鑰絕不外傳）
+                if (msg.type === 'ai-chat') {
+                    const cfg = CandleTreeStorage.getTeacherAiConfig();
+                    if (!cfg.apiKey) {
+                        try { conn.send({ type: 'ai-chat-reply', reqId: msg.reqId, ok: false, error: '教師尚未設定 AI 金鑰' }); } catch (e) {}
+                        return;
+                    }
+                    try {
+                        const caseData = getCaseById(msg.caseId);
+                        const res = await ReflectionGuide.callGeminiFacilitator({
+                            apiKey: cfg.apiKey,
+                            model: cfg.model,
+                            caseData,
+                            mood: msg.mood || '',
+                            history: Array.isArray(msg.history) ? msg.history : [],
+                            userMessage: msg.userMessage || ''
+                        });
+                        conn.send({ type: 'ai-chat-reply', reqId: msg.reqId, ok: true, reply: res.reply, suggestions: res.suggestions });
+                    } catch (err) {
+                        try { conn.send({ type: 'ai-chat-reply', reqId: msg.reqId, ok: false, error: err.message }); } catch (e) {}
+                    }
+                    return;
+                }
+
+                // 3. 教師大屏安全代理：協助學生將反思整理成專屬明信片
+                if (msg.type === 'ai-generate-postcard') {
+                    const cfg = CandleTreeStorage.getTeacherAiConfig();
+                    if (!cfg.apiKey) {
+                        try { conn.send({ type: 'ai-generate-reply', reqId: msg.reqId, ok: false, error: '教師尚未設定 AI 金鑰' }); } catch (e) {}
+                        return;
+                    }
+                    try {
+                        const caseData = getCaseById(msg.caseId);
+                        const draft = await ReflectionGuide.generatePostcardFromReflection({
+                            apiKey: cfg.apiKey,
+                            model: cfg.model,
+                            caseData,
+                            history: Array.isArray(msg.history) ? msg.history : [],
+                            targetType: msg.targetType || 'solidarity',
+                            language: msg.language || 'zh'
+                        });
+                        conn.send({ type: 'ai-generate-reply', reqId: msg.reqId, ok: true, draft });
+                    } catch (err) {
+                        try { conn.send({ type: 'ai-generate-reply', reqId: msg.reqId, ok: false, error: err.message }); } catch (e) {}
+                    }
+                    return;
+                }
+
+                // 3b. 教師大屏安全代理：協助翻譯明信片
+                if (msg.type === 'ai-translate') {
+                    const cfg = CandleTreeStorage.getTeacherAiConfig();
+                    if (!cfg.apiKey) {
+                        try { conn.send({ type: 'ai-translate-reply', reqId: msg.reqId, ok: false, error: '教師尚未設定 AI 金鑰' }); } catch (e) {}
+                        return;
+                    }
+                    try {
+                        let translated = '';
+                        if (msg.strictSelection && ReflectionGuide.translateSelectionStrict) {
+                            translated = await ReflectionGuide.translateSelectionStrict({
+                                apiKey: cfg.apiKey,
+                                model: cfg.model,
+                                text: msg.text || '',
+                                targetLang: msg.targetLang || 'zh-TW'
+                            });
+                        } else {
+                            const caseData = msg.caseId ? getCaseById(msg.caseId) : null;
+                            translated = await ReflectionGuide.translatePostcardText({
+                                apiKey: cfg.apiKey,
+                                model: cfg.model,
+                                text: msg.text || '',
+                                targetLang: msg.targetLang || 'en',
+                                caseData,
+                                bilingual: Boolean(msg.bilingual)
+                            });
+                        }
+                        conn.send({ type: 'ai-translate-reply', reqId: msg.reqId, ok: true, translated });
+                    } catch (err) {
+                        try { conn.send({ type: 'ai-translate-reply', reqId: msg.reqId, ok: false, error: err.message }); } catch (e) {}
+                    }
+                    return;
+                }
+
+                // 3c. 教師大屏安全代理：反白查字典即時解釋
+                if (msg.type === 'ai-dict') {
+                    const cfg = CandleTreeStorage.getTeacherAiConfig();
+                    if (!cfg.apiKey) {
+                        try { conn.send({ type: 'ai-dict-reply', reqId: msg.reqId, ok: false, error: '教師尚未設定 AI 金鑰' }); } catch (e) {}
+                        return;
+                    }
+                    try {
+                        const explanation = await ReflectionGuide.lookupDictionaryWithGemini({
+                            apiKey: cfg.apiKey,
+                            model: cfg.model,
+                            query: msg.query || '',
+                            contextText: msg.contextText || ''
+                        });
+                        conn.send({ type: 'ai-dict-reply', reqId: msg.reqId, ok: true, explanation });
+                    } catch (err) {
+                        try { conn.send({ type: 'ai-dict-reply', reqId: msg.reqId, ok: false, error: err.message }); } catch (e) {}
+                    }
+                    return;
+                }
+
+                // 4. 接收學生送出的明信片並存進大螢幕 localStorage
                 if (msg.type === 'new-postcard' && msg.card) {
                     const incoming = msg.card;
                     const existing = CandleTreeStorage.getCards();

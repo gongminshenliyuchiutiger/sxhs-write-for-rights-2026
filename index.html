@@ -23,10 +23,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-<!-- 引入 2026 全案例資料、共用儲存、Lo-Fi 輕音樂與常駐大屏 P2P 模組 -->
+<!-- 引入 2026 全案例資料、共用儲存、Lo-Fi 輕音樂、AI 帶領人與常駐大屏 P2P 模組 -->
 <script src="cases-data.js"></script>
 <script src="tree-storage.js"></script>
 <script src="lofi-music.js"></script>
+<script src="reflection-guide.js"></script>
 <script src="bigscreen-host.js"></script>
 
 <style>
@@ -488,6 +489,447 @@
     }
 
     /* =========================================
+       AI 人權思考帶領人 (Teacher-Controlled Facilitator)
+       ========================================= */
+    .facilitator-box {
+        background: #fff;
+        border: 3px solid var(--primary-black);
+        border-radius: 16px;
+        box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+    .facilitator-top {
+        background: #111;
+        color: #fff;
+        padding: 16px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 4px solid var(--primary-yellow);
+    }
+    .fac-progress-pill {
+        background: rgba(255, 255, 0, 0.16);
+        color: var(--primary-yellow);
+        border: 1px solid rgba(255, 255, 0, 0.45);
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .fac-progress-pill.done {
+        background: #16a34a;
+        color: #fff;
+        border-color: #86efac;
+    }
+    .fac-mood-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 18px;
+        background: #fffde7;
+        border-bottom: 1px dashed #e5dc9b;
+    }
+    .fac-mood-label { font-size: 0.86rem; font-weight: 800; color: #333; }
+    .fac-mood-btn {
+        background: #fff; color: #333; border: 1.5px solid #ccc; border-radius: 999px;
+        padding: 4px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 5px;
+        font-family: 'Noto Sans TC', sans-serif; transition: all 0.18s;
+    }
+    .fac-mood-btn:hover { border-color: #000; }
+    .fac-mood-btn.selected { background: #000; color: var(--primary-yellow); border-color: #000; }
+    .fac-chat-log {
+        height: 300px; overflow-y: auto; padding: 18px; background: #fafafa;
+        display: flex; flex-direction: column; gap: 14px;
+    }
+    .fac-msg { display: flex; align-items: flex-start; gap: 10px; max-width: 90%; }
+    .fac-msg.user { margin-left: auto; flex-direction: row-reverse; }
+    .fac-avatar {
+        width: 36px; height: 36px; border-radius: 50%; background: #111; color: var(--primary-yellow);
+        display: flex; align-items: center; justify-content: center; font-size: 1rem;
+        flex-shrink: 0; border: 2px solid var(--primary-yellow);
+    }
+    .fac-msg.user .fac-avatar { background: #1b4332; color: #fff; border-color: #1b4332; }
+    .fac-bubble {
+        padding: 11px 15px; border-radius: 14px; font-size: 0.96rem;
+        line-height: 1.6; white-space: pre-wrap; word-break: break-word;
+    }
+    .fac-msg.bot .fac-bubble { background: #fff; color: #222; border: 1.5px solid #e5e7eb; border-top-left-radius: 4px; }
+    .fac-msg.user .fac-bubble { background: #111; color: #fff; border-top-right-radius: 4px; }
+    .fac-starters { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px 18px 0; background: #fff; }
+    .fac-starter-btn {
+        background: #f3f4f6; color: #1f2937; border: 1px solid #d1d5db; border-radius: 999px;
+        padding: 5px 12px; font-size: 0.82rem; cursor: pointer; font-family: 'Noto Sans TC', sans-serif;
+        transition: all 0.18s; text-align: left;
+    }
+    .fac-starter-btn:hover { background: var(--primary-yellow); color: #000; border-color: #000; }
+    .fac-input-bar { display: flex; gap: 8px; padding: 12px 18px 16px; background: #fff; align-items: flex-end; }
+    .fac-input-bar textarea {
+        flex: 1; min-height: 44px; max-height: 110px; padding: 10px 12px;
+        border: 2px solid #ccc; border-radius: 10px; font-size: 0.96rem;
+        font-family: 'Noto Sans TC', sans-serif; resize: vertical;
+    }
+    .fac-input-bar textarea:focus { outline: none; border-color: #000; background: #fffde7; }
+    .fac-send-btn {
+        background: #000; color: var(--primary-yellow); border: 2px solid #000; border-radius: 10px;
+        padding: 10px 18px; font-weight: 900; font-size: 0.95rem; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 6px; font-family: 'Noto Sans TC', sans-serif; white-space: nowrap;
+    }
+    .fac-send-btn:hover { background: var(--primary-yellow); color: #000; }
+    .fac-send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .fac-footer-bar {
+        padding: 14px 18px; background: #f8fafc; border-top: 2px dashed #ddd;
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .fac-generate-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .fac-gen-btn {
+        background: #1b4332; color: var(--primary-yellow); border: 2px solid #000; border-radius: 8px;
+        padding: 8px 14px; font-weight: 900; font-size: 0.88rem; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 6px; font-family: 'Noto Sans TC', sans-serif;
+    }
+    .fac-gen-btn:hover { background: var(--primary-yellow); color: #000; }
+    .fac-gen-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .reflection-gate-banner {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-size: 0.92rem; font-weight: 700;
+    }
+    .reflection-gate-banner.strict-locked { background: #fff3cd; color: #664d03; border: 2px solid #f59e0b; }
+    .reflection-gate-banner.gentle-info { background: #e0f2fe; color: #0c4a6e; border: 2px solid #38bdf8; }
+    .reflection-gate-banner.unlocked { background: #dcfce7; color: #14532d; border: 2px solid #22c55e; }
+    .btn-download:disabled, .btn-hang-tree:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+
+    /* 明信片翻譯工具列 */
+    .translate-helper-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+        padding: 9px 12px;
+        background: #f8fafc;
+        border: 1.5px dashed #94a3b8;
+        border-radius: 10px;
+        font-size: 0.85rem;
+    }
+    .translate-helper-bar select {
+        padding: 5px 8px;
+        border-radius: 8px;
+        border: 1.5px solid #cbd5e1;
+        font-family: inherit;
+        font-size: 0.84rem;
+        background: #fff;
+        font-weight: 700;
+    }
+    .btn-translate-action {
+        background: #0f172a;
+        color: #facc15;
+        border: none;
+        padding: 6px 11px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 0.82rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: inherit;
+        transition: all 0.15s;
+    }
+    .btn-translate-action:hover { background: #facc15; color: #000; }
+    .btn-translate-action.secondary {
+        background: #fff;
+        color: #1e293b;
+        border: 1.5px solid #cbd5e1;
+    }
+    .btn-translate-action.secondary:hover { border-color: #000; background: #fffde7; color: #000; }
+    .btn-translate-action:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* 反白右鍵查字典浮動選單與解釋卡片 */
+    .dict-context-menu {
+        position: fixed;
+        z-index: 25000;
+        min-width: 228px;
+        max-width: 280px;
+        background: #111827;
+        color: #fff;
+        border: 2px solid #facc15;
+        border-radius: 12px;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+        padding: 6px;
+        display: none;
+        font-family: 'Noto Sans TC', sans-serif;
+    }
+    .dict-context-menu.open { display: block; }
+    .dict-menu-header {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+        color: #fde047;
+        font-weight: 800;
+        border-bottom: 1px solid rgba(255,255,255,0.14);
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .dict-menu-item {
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        border: none;
+        color: #f8fafc;
+        padding: 8px 10px;
+        border-radius: 8px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-family: inherit;
+    }
+    .dict-menu-item:hover { background: #facc15; color: #000; }
+    .dict-menu-item i { width: 16px; text-align: center; }
+
+    .dict-result-popover {
+        position: fixed;
+        z-index: 25010;
+        width: min(360px, calc(100vw - 24px));
+        background: #fff;
+        color: #111;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 16px;
+        box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+        padding: 13px 15px;
+        display: none;
+        font-family: 'Noto Sans TC', sans-serif;
+    }
+    .dict-result-popover.open { display: block; animation: popFadeIn 0.16s ease-out; }
+    @keyframes popFadeIn {
+        from { opacity: 0; transform: translateY(4px) scale(0.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .dict-popover-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border-bottom: 1.5px solid #f1f5f9;
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+        font-weight: 900;
+        font-size: 0.9rem;
+        color: #0f172a;
+    }
+    .dict-target-select {
+        padding: 3px 7px;
+        border-radius: 8px;
+        border: 1.5px solid #cbd5e1;
+        font-family: inherit;
+        font-size: 0.76rem;
+        font-weight: 800;
+        background: #f8fafc;
+        color: #0f172a;
+        cursor: pointer;
+    }
+    .dict-popover-close {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-weight: 900;
+        flex-shrink: 0;
+        line-height: 1;
+        transition: background 0.15s, color 0.15s;
+    }
+    .dict-popover-close:hover { background: #0f172a; color: #fff; }
+    .dict-popover-body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 280px;
+        overflow-y: auto;
+    }
+    .dict-row-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 11px;
+        border-radius: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+    }
+    .dict-row-box.translated {
+        background: #fffbeb;
+        border-color: #fde68a;
+        align-items: flex-start;
+    }
+    .dict-row-content {
+        flex: 1;
+        min-width: 0;
+    }
+    .dict-row-label {
+        font-size: 0.71rem;
+        font-weight: 800;
+        color: #64748b;
+        margin-bottom: 2px;
+    }
+    .dict-row-box.translated .dict-row-label {
+        color: #92400e;
+    }
+    .dict-row-text {
+        font-size: 0.84rem;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: #475569;
+    }
+    .dict-row-box:not(.translated) .dict-row-text {
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        cursor: pointer;
+    }
+    .dict-row-box:not(.translated) .dict-row-text.expanded {
+        display: block;
+    }
+    .dict-row-box.translated .dict-row-text {
+        font-size: 0.96rem;
+        font-weight: 800;
+        color: #0f172a;
+    }
+    .dict-footer-bar {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-top: 8px;
+    }
+    .dict-mini-btn {
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: inherit;
+    }
+    .dict-mini-btn:hover { background: #e2e8f0; color: #0f172a; }
+    .dict-mini-btn.primary { background: #0f172a; color: #facc15; border-color: #0f172a; }
+    .dict-mini-btn.primary:hover { background: #facc15; color: #000; }
+
+    /* 明信片字數與版面容量提醒 */
+    .char-limit-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-top: 5px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #64748b;
+    }
+    .char-limit-bar.warn { color: #b45309; }
+    .char-limit-bar.over { color: #dc2626; font-weight: 900; }
+    .btn-shrink-font {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #f59e0b;
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 0.74rem;
+        font-weight: 800;
+        cursor: pointer;
+        font-family: inherit;
+    }
+    .btn-shrink-font:hover { background: #fde68a; }
+    .dict-popover-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px dashed #cbd5e1;
+    }
+    .dict-tts-btn {
+        background: #0f172a;
+        color: #facc15;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: inherit;
+    }
+    .dict-tts-btn:hover { background: #facc15; color: #000; }
+    .dict-tts-btn.secondary { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
+    .dict-tts-btn.secondary:hover { background: #e2e8f0; }
+
+    /* 手機／觸控反白快捷浮動列 */
+    .touch-translate-pill {
+        position: fixed;
+        z-index: 24990;
+        background: #111827;
+        color: #facc15;
+        border: 2px solid #facc15;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 0.8rem;
+        font-weight: 900;
+        display: none;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+        cursor: pointer;
+        font-family: 'Noto Sans TC', sans-serif;
+    }
+    .touch-translate-pill.open { display: inline-flex; }
+
+    /* 避免左下角吉祥物與右下角懸浮按鈕在中窄螢幕遮擋互動區與 3D 導覽列 */
+    body:has(#tree-view-root.open) #draggable-mascot {
+        bottom: 136px !important;
+        left: 12px !important;
+        width: 78px !important;
+    }
+    @media (max-width: 1180px) {
+        .container { padding-bottom: 105px; }
+        #draggable-mascot {
+            width: 78px !important;
+            bottom: 12px !important;
+            left: 10px !important;
+        }
+        body:has(#tree-view-root.open) #draggable-mascot {
+            bottom: 136px !important;
+        }
+        .floating-controls {
+            right: 10px !important;
+            bottom: 10px !important;
+            transform: scale(0.9);
+            transform-origin: bottom right;
+        }
+    }
+
+    /* =========================================
        Postcard Generator Styles
        ========================================= */
     .postcard-preset-bar {
@@ -816,6 +1258,72 @@
         border-color: #000;
     }
 
+    /* 主頁浮動教師登入／設定金鑰按鈕 */
+    .floating-teacher-btn {
+        background: #1e293b;
+        color: #fde047;
+        border: 2px solid #fde047;
+    }
+    .floating-teacher-btn:hover {
+        background: #fde047;
+        color: #0f172a;
+        border-color: #0f172a;
+    }
+    .floating-teacher-btn.logged-in {
+        background: #065f46;
+        color: #fff;
+        border-color: #34d399;
+    }
+
+    /* 主頁教師設定彈窗 */
+    .main-teacher-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 20000;
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(4px);
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+    .main-teacher-backdrop.open { display: flex; }
+    .main-teacher-box {
+        background: #fff;
+        color: #111827;
+        width: min(470px, 100%);
+        max-height: 90vh;
+        overflow-y: auto;
+        border: 3px solid #000;
+        border-radius: 16px;
+        box-shadow: 8px 8px 0 #000;
+        padding: 20px 22px;
+        font-family: 'Noto Sans TC', sans-serif;
+    }
+    .main-teacher-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 2px solid #facc15;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+    }
+    .main-teacher-head h3 { font-size: 1.08rem; font-weight: 900; margin: 0; display: flex; align-items: center; gap: 8px; }
+    .main-teacher-close {
+        background: #000; color: #fff; border: none; width: 28px; height: 28px;
+        border-radius: 999px; cursor: pointer; font-weight: 900;
+    }
+    .main-teacher-btn-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 14px; }
+    .mt-btn {
+        padding: 8px 15px; border-radius: 999px; font-weight: 800; font-size: 0.86rem;
+        cursor: pointer; border: 2px solid #000; font-family: inherit;
+        display: inline-flex; align-items: center; gap: 6px;
+    }
+    .mt-btn-primary { background: #000; color: #facc15; }
+    .mt-btn-primary:hover { background: #facc15; color: #000; }
+    .mt-btn-secondary { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+    .mt-btn-danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
     /* Toast 提示 */
     .toast-notice {
         position: fixed;
@@ -976,7 +1484,7 @@
     <!-- 2. 2026 全案例選擇牆 -->
     <section id="case-selector" class="reveal">
         <h2>選擇 2026 聲援案例（共 8 案）</h2>
-        <p class="case-selector-intro">本頁完整收錄 <strong>2026 寫信馬拉松</strong> 國際特赦組織台灣分會全部 8 大聲援個案。點擊任一張卡片，下方的 YouTube 官方影片、同理心思考、人權公約解析、雙語寫信範本與明信片產生器將立即同步切換！</p>
+        <p class="case-selector-intro">本頁完整收錄 <strong>2026 寫信馬拉松</strong> 國際特赦組織臺灣分會全部 8 大聲援個案。點擊任一張卡片，下方的 YouTube 官方影片、同理心思考、人權公約解析、雙語寫信範本與明信片產生器將立即同步切換！</p>
         <div class="case-grid" id="case-grid">
             <!-- 由 JavaScript 動態產生 8 張案例卡片 -->
         </div>
@@ -1077,8 +1585,8 @@
             <div class="action-card">
                 <div class="action-header-row">
                     <span class="target-badge"><i class="fa-solid fa-landmark"></i><span id="auth-badge"></span></span>
-                    <button type="button" class="btn-apply-postcard" onclick="applyPostcardPreset('authority', true)">
-                        <i class="fa-solid fa-paste"></i> 一鍵帶入明信片
+                    <button type="button" class="btn-apply-postcard" onclick="selectRecipientOnly('authority', true)">
+                        <i class="fa-solid fa-user-check"></i> 設為收件對象（內文請自行反思）
                     </button>
                 </div>
                 <h3 id="auth-demand"></h3>
@@ -1105,8 +1613,8 @@
                     <span class="target-badge" style="background-color: var(--accent-orange); color: white;">
                         <i class="fa-solid fa-hand-holding-heart"></i><span id="sol-badge"></span>
                     </span>
-                    <button type="button" class="btn-apply-postcard" onclick="applyPostcardPreset('solidarity', true)">
-                        <i class="fa-solid fa-heart"></i> 一鍵帶入明信片
+                    <button type="button" class="btn-apply-postcard" onclick="selectRecipientOnly('solidarity', true)">
+                        <i class="fa-solid fa-heart"></i> 設為收件對象（內文請自行反思）
                     </button>
                 </div>
                 <h3 id="sol-demand"></h3>
@@ -1129,10 +1637,86 @@
         </section>
     </div>
 
+    <!-- 6.5 教師端控制之雙模式「人權思考帶領人」 -->
+    <section id="ai-facilitator" class="reveal">
+        <h2>人權思考帶領人：先聊一聊，寫出屬於你的話</h2>
+        <p>每一封有溫度的明信片都來自真實的思考！請先和帶領人聊聊看完這個案例的感受，完成後即可把你自己的想法整理成獨一無二的明信片。</p>
+
+        <div class="facilitator-box">
+            <div class="facilitator-top">
+                <div style="display:flex; align-items:center; gap:10px; font-weight:900; font-size:1.02rem; color:var(--primary-yellow);">
+                    <i class="fa-solid fa-compass" id="fac-mode-icon"></i>
+                    <span id="fac-mode-title">人權思考帶領人（免金鑰 3 題反思引導）</span>
+                </div>
+                <span class="fac-progress-pill" id="fac-progress-pill">
+                    <i class="fa-solid fa-seedling"></i>
+                    <span id="fac-progress-text">反思進度：0 / 3 題</span>
+                </span>
+            </div>
+
+            <!-- 感受標記列 -->
+            <div class="fac-mood-bar">
+                <span class="fac-mood-label"><i class="fa-solid fa-face-smile"></i> 看完這則案例，你此刻的感受：</span>
+                <button type="button" class="fac-mood-btn" data-mood="心痛不捨" onclick="toggleFacMood(this)"><i class="fa-solid fa-heart-crack"></i> 心痛不捨</button>
+                <button type="button" class="fac-mood-btn" data-mood="憤怒不公" onclick="toggleFacMood(this)"><i class="fa-solid fa-bolt"></i> 憤怒不公</button>
+                <button type="button" class="fac-mood-btn" data-mood="敬佩勇氣" onclick="toggleFacMood(this)"><i class="fa-solid fa-hand-fist"></i> 敬佩勇氣</button>
+                <button type="button" class="fac-mood-btn" data-mood="震撼無奈" onclick="toggleFacMood(this)"><i class="fa-solid fa-cloud"></i> 震撼無奈</button>
+                <button type="button" class="fac-mood-btn" data-mood="想為他發聲" onclick="toggleFacMood(this)"><i class="fa-solid fa-bullhorn"></i> 想為他發聲</button>
+            </div>
+
+            <!-- 對話記錄區 -->
+            <div class="fac-chat-log" id="fac-chat-log"></div>
+
+            <!-- 思考起手式快速按鈕 -->
+            <div class="fac-starters" id="fac-starters"></div>
+
+            <!-- 對話輸入列 -->
+            <div class="fac-input-bar">
+                <textarea id="fac-user-input" rows="2" placeholder="輸入你的想法與感受（按 Enter 送出，Shift+Enter 換行）..."></textarea>
+                <button type="button" class="fac-send-btn" id="fac-send-btn" onclick="sendFacilitatorMessage()">
+                    <i class="fa-solid fa-paper-plane"></i> 送出
+                </button>
+            </div>
+
+            <!-- 底部：將反思轉化為專屬明信片 & 匯出學習紀錄 -->
+            <div class="fac-footer-bar">
+                <div class="fac-generate-group">
+                    <select id="fac-gen-target" class="form-control" style="width:auto; padding:7px 10px; font-size:0.86rem;">
+                        <option value="solidarity">寫給當事人／親友（溫暖聲援）</option>
+                        <option value="authority">寫給政府／當局（施壓訴求）</option>
+                    </select>
+                    <select id="fac-gen-lang" class="form-control" style="width:auto; padding:7px 10px; font-size:0.86rem; display:none;">
+                        <option value="zh">繁體中文</option>
+                        <option value="en">英文</option>
+                    </select>
+                    <button type="button" class="fac-gen-btn" id="fac-gen-btn" onclick="applyReflectionToPostcard()" disabled>
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> 整理我的反思帶入明信片
+                    </button>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn-preset" style="padding:6px 12px; font-size:0.82rem;" onclick="exportReflectionLog()">
+                        <i class="fa-solid fa-file-lines"></i> 匯出反思紀錄
+                    </button>
+                    <button type="button" class="btn-preset" style="padding:6px 12px; font-size:0.82rem;" onclick="resetFacilitatorChat()">
+                        <i class="fa-solid fa-rotate-left"></i> 重新開始
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- 7. 明信片產生器 -->
     <section id="postcard-generator" class="reveal">
         <h2>製作你的專屬聲援明信片</h2>
-        <p>明信片已自動對應你目前選擇的 2026 個案！你也可以隨時切換「寫給政府施壓」或「寫給當事人打氣」範本，自由修改內容並下載圖檔。</p>
+        <p>請用自己的話寫下對這則案例的訴求或溫暖鼓勵（或由上方「人權思考帶領人」協助整理帶入），再自由調整字體並送出！</p>
+
+        <!-- 反思模式狀態提醒條（依管理員設定顯示溫和版或嚴格版） -->
+        <div class="reflection-gate-banner gentle-info" id="reflection-gate-banner">
+            <span id="reflection-gate-text"></span>
+            <a href="#ai-facilitator" style="color:inherit; font-weight:900; text-decoration:underline; white-space:nowrap;">
+                <i class="fa-solid fa-comments"></i> 前往帶領人陪聊
+            </a>
+        </div>
 
         <!-- 掃描教室大螢幕 QR Code 進入時的即時連線提示條 -->
         <div class="p2p-room-banner" id="p2p-room-banner">
@@ -1144,12 +1728,12 @@
         </div>
 
         <div class="postcard-preset-bar">
-            <span class="postcard-preset-label"><i class="fa-solid fa-wand-magic-sparkles"></i> 快速套用本案範本：</span>
-            <button type="button" class="btn-preset active" id="preset-btn-authority" onclick="applyPostcardPreset('authority', false)">
-                <i class="fa-solid fa-landmark"></i> 寫給政府／當局（施壓訴求）
+            <span class="postcard-preset-label"><i class="fa-solid fa-envelope"></i> 切換收件對象（內文請自行書寫）：</span>
+            <button type="button" class="btn-preset active" id="preset-btn-authority" onclick="selectRecipientOnly('authority', false)">
+                <i class="fa-solid fa-landmark"></i> 寫給政府／當局
             </button>
-            <button type="button" class="btn-preset" id="preset-btn-solidarity" onclick="applyPostcardPreset('solidarity', false)">
-                <i class="fa-solid fa-heart"></i> 寫給當事人／親友（溫暖聲援）
+            <button type="button" class="btn-preset" id="preset-btn-solidarity" onclick="selectRecipientOnly('solidarity', false)">
+                <i class="fa-solid fa-heart"></i> 寫給當事人／親友
             </button>
         </div>
 
@@ -1186,7 +1770,27 @@
 
                 <div class="form-group">
                     <label for="input-body"><i class="fa-solid fa-pen-fancy"></i> 想說的話 (Message):</label>
-                    <textarea id="input-body" class="form-control" rows="6" placeholder="寫下你的訴求或鼓勵..."></textarea>
+                    <textarea id="input-body" class="form-control" rows="6" maxlength="480" placeholder="寫下你的訴求或鼓勵..."></textarea>
+                    <div class="char-limit-bar" id="postcard-char-counter">
+                        <span id="postcard-char-text">字數：0 / 420 字元</span>
+                        <button type="button" class="btn-shrink-font" id="btn-shrink-font" style="display:none;" onclick="shrinkPostcardFont()">
+                            <i class="fa-solid fa-compress"></i> 自動縮小字體
+                        </button>
+                    </div>
+                    <div class="translate-helper-bar">
+                        <span style="font-weight:800; color:#334155;"><i class="fa-solid fa-language"></i> 協助翻譯：</span>
+                        <select id="pc-translate-lang" aria-label="選擇翻譯目標語言">
+                            <option value="en">英文 (English)</option>
+                            <option value="fr">法文 (Français)</option>
+                            <option value="es">西班牙文 (Español)</option>
+                            <option value="ar">阿拉伯文 (العربية)</option>
+                            <option value="ru">俄文 (Русский)</option>
+                            <option value="zh-TW">繁體中文</option>
+                        </select>
+                        <button type="button" class="btn-translate-action" id="btn-ai-translate" onclick="translateCurrentPostcard()">
+                            <i class="fa-solid fa-language"></i> 翻譯
+                        </button>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label for="input-from"><i class="fa-solid fa-signature"></i> 署名 (From):</label>
@@ -1213,7 +1817,7 @@
                     </div>
                 </div>
                 <div class="postcard-action-btns">
-                    <button type="button" class="btn-download" onclick="downloadPostcard()">
+                    <button type="button" class="btn-download" id="btn-download-postcard" onclick="downloadPostcard()">
                         <i class="fa-solid fa-download"></i> 下載明信片圖檔
                     </button>
                     <button type="button" class="btn-hang-tree" id="btn-hang-tree" onclick="hangOnCandleTree()">
@@ -1253,6 +1857,9 @@
 
 <!-- 右下角簡約純符號浮動按鈕群組 -->
 <div class="floating-action-stack">
+    <button type="button" class="floating-circle-btn floating-teacher-btn" id="idx-teacher-btn" onclick="openMainTeacherModal()" data-tip="AI 金鑰與反思設定" aria-label="AI 金鑰與反思設定">
+        <i class="fa-solid fa-key" id="idx-teacher-icon"></i>
+    </button>
     <a href="#tree" onclick="event.preventDefault(); openCandleTreeView();" class="floating-circle-btn floating-tree-btn" data-tip="3D 蠟燭樹希望森林" aria-label="3D 蠟燭樹希望森林">
         <svg class="candle-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10.4 4.1 9.6 5.6 9.6 6.9a2.4 2.4 0 0 0 4.8 0C14.4 5.6 13.6 4.1 12 2zm-.6 7.8h1.2V11h-1.2V9.8zM8.5 11.5h7a1 1 0 0 1 1 1V20h1.5v2H6v-2h1.5v-7.5a1 1 0 0 1 1-1zm1.5 2.5v2.2c0 .6.4 1 1 1s1-.4 1-1V14h-2z"/></svg>
     </a>
@@ -1273,6 +1880,9 @@
         <div class="qr-modal-head" id="idx-qr-drag-handle" title="按住可拖曳至任意角落">
             <h3><i class="fa-solid fa-qrcode"></i> 掃碼寫明信片</h3>
             <div style="display:flex; gap:5px;">
+                <button type="button" class="qr-close-btn" onclick="openMainTeacherModal()" title="設定 Gemini AI 金鑰／反思模式" aria-label="設定 Gemini AI 金鑰與反思模式">
+                    <i class="fa-solid fa-key"></i>
+                </button>
                 <button type="button" class="qr-close-btn" onclick="document.getElementById('idx-qr-settings').classList.toggle('open')" title="切換案例或網址">
                     <i class="fa-solid fa-gear"></i>
                 </button>
@@ -1465,8 +2075,11 @@
         document.getElementById('sol-zh-label').textContent = c.solidarity.zhLabel;
         document.getElementById('sol-zh-text').textContent = c.solidarity.zhText;
 
-        // 同步更新明信片預設內容
-        applyPostcardPreset('authority', false);
+        // 同步更新明信片收件人（正文維持空白，避免學生直接照抄範本）
+        selectRecipientOnly('authority', false);
+        inputBody.value = '';
+        updateCard();
+        if (typeof resetFacilitatorChat === 'function') resetFacilitatorChat();
 
         if (shouldScroll) {
             document.getElementById('active-case-banner').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1477,26 +2090,122 @@
         selectCase(currentCaseIndex + delta, shouldScroll);
     }
 
-    // 3. 明信片互動邏輯
-    function applyPostcardPreset(mode, scrollToPostcard = false) {
-        currentPresetMode = mode;
-        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+    let lastAutoGeneratedBody = '';
+    const caseTargetDrafts = {}; // { [caseId]: { authority: string, solidarity: string } }
 
+    function adaptBodyForRecipient(sourceText, caseData, targetMode) {
+        const clean = String(sourceText || '').trim();
+        if (!clean) return '';
+        const isCJK = /[\u4e00-\u9fff]/.test(clean);
+        if (targetMode === 'authority') {
+            if (isCJK) {
+                const toTitle = (caseData.postcard && caseData.postcard.authorityTo) || `${caseData.region} 相關當局`;
+                const demand = (caseData.authority && caseData.authority.demand) || `呼籲立即釋放 ${caseData.name}`;
+                return `尊敬的 ${toTitle} 閣下：\n${clean}\n${demand}，請履行國際人權義務。\n謹此表達關切與呼籲。`;
+            }
+            return `Your Excellency,\n${clean}\nPlease release ${caseData.nameEn || caseData.name} immediately and uphold international human rights.`;
+        }
+        if (isCJK) {
+            return `親愛的 ${caseData.name} 與您的家人：\n${clean}\n請一定要保重，我們在臺灣會一直與您同在，您並不孤單！`;
+        }
+        return `Dear ${caseData.nameEn || caseData.name} and family,\n${clean}\nPlease stay strong. We stand with you from Taiwan — you are not alone!`;
+    }
+
+    // 3. 明信片互動邏輯（切換寫信對象時同步切換對應對象的內容草稿）
+    function selectRecipientOnly(mode, scrollToPostcard = false) {
+        const prevMode = currentPresetMode;
+        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        if (!caseTargetDrafts[c.id]) caseTargetDrafts[c.id] = { authority: '', solidarity: '' };
+
+        // 先保存切換前這一側的內容
+        const prevText = (inputBody.value || '').trim();
+        if (prevMode && prevMode !== mode) {
+            caseTargetDrafts[c.id][prevMode] = inputBody.value;
+        }
+
+        currentPresetMode = mode;
         document.getElementById('preset-btn-authority').classList.toggle('active', mode === 'authority');
         document.getElementById('preset-btn-solidarity').classList.toggle('active', mode === 'solidarity');
 
+        const genTargetEl = document.getElementById('fac-gen-target');
+        if (genTargetEl) genTargetEl.value = mode;
+
         if (mode === 'authority') {
             inputTo.value = c.postcard.authorityTo;
-            inputBody.value = c.postcard.authorityBody;
+            inputBody.placeholder = `請寫下給政府／當局的呼籲（正式訴求、引用人權保障，禁止照抄範例，至少 15 字）...`;
         } else {
             inputTo.value = c.postcard.solidarityTo;
-            inputBody.value = c.postcard.solidarityBody;
+            inputBody.placeholder = `請寫下給 ${c.name} 或親友的溫暖聲援（陪伴鼓勵、跨國祝福，禁止照抄範例，至少 15 字）...`;
         }
+
+        if (prevMode !== mode) {
+            const savedTargetText = (caseTargetDrafts[c.id][mode] || '').trim();
+            if (savedTargetText) {
+                inputBody.value = caseTargetDrafts[c.id][mode];
+            } else if (typeof offlineAnswers !== 'undefined' && offlineAnswers.some(a => a.trim()) && typeof ReflectionGuide !== 'undefined') {
+                const regenerated = ReflectionGuide.composeOfflinePostcard(c, offlineAnswers, facMood, mode);
+                inputBody.value = regenerated;
+                lastAutoGeneratedBody = regenerated;
+                caseTargetDrafts[c.id][mode] = regenerated;
+            } else if (prevText) {
+                const adapted = adaptBodyForRecipient(prevText, c, mode);
+                inputBody.value = adapted;
+                caseTargetDrafts[c.id][mode] = adapted;
+            } else {
+                inputBody.value = '';
+            }
+            if (typeof updateReflectionGateUI === 'function') updateReflectionGateUI();
+        }
+
         updateCard();
 
         if (scrollToPostcard) {
-            document.getElementById('postcard-generator').scrollIntoView({ behavior: 'smooth', block: 'start' });
-            showToast(`已帶入「${c.name}」的${mode === 'authority' ? '施壓政府' : '溫暖聲援'}明信片範本！`);
+            const targetEl = document.getElementById('ai-facilitator') || document.getElementById('postcard-generator');
+            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            showToast(`已切換收件對象為「${mode === 'authority' ? '政府／當局' : '當事人／親友'}」！`);
+        }
+    }
+
+    function isPreviewOverflowing() {
+        const leftCol = previewBody ? previewBody.parentElement : null;
+        if (!leftCol || !previewBody) return false;
+        return leftCol.scrollHeight > leftCol.clientHeight + 6;
+    }
+
+    function updatePostcardCharIndicator() {
+        const bar = document.getElementById('postcard-char-counter');
+        const txt = document.getElementById('postcard-char-text');
+        const shrinkBtn = document.getElementById('btn-shrink-font');
+        if (!bar || !txt) return;
+
+        const val = inputBody.value || '';
+        const len = val.length;
+        const overflow = isPreviewOverflowing();
+
+        bar.className = 'char-limit-bar';
+        if (overflow || len > 420) {
+            bar.classList.add('over');
+            txt.textContent = overflow
+                ? `⚠ 字數過多（${len} 字元）已超出明信片版面，請精簡文字或縮小字體`
+                : `⚠ 已達 ${len} / 420 字元上限，建議精簡以維持明信片美觀`;
+            if (shrinkBtn) shrinkBtn.style.display = overflow && fontSizeSelect.selectedIndex < fontSizeSelect.options.length - 1 ? 'inline-block' : 'none';
+        } else if (len >= 320) {
+            bar.classList.add('warn');
+            txt.textContent = `字數：${len} / 420 字元（接近版面上限）`;
+            if (shrinkBtn) shrinkBtn.style.display = 'none';
+        } else {
+            txt.textContent = `字數：${len} / 420 字元（建議精簡書寫）`;
+            if (shrinkBtn) shrinkBtn.style.display = 'none';
+        }
+    }
+
+    function shrinkPostcardFont() {
+        if (!fontSizeSelect) return;
+        if (fontSizeSelect.selectedIndex < fontSizeSelect.options.length - 1) {
+            fontSizeSelect.selectedIndex += 1;
+            updateStyle();
+            updatePostcardCharIndicator();
+            showToast('已自動調小字體以容納更多內容！');
         }
     }
 
@@ -1505,6 +2214,7 @@
         previewBody.textContent = inputBody.value;
         previewFrom.textContent = "From: " + inputFrom.value;
         previewRecipient.textContent = inputTo.value;
+        updatePostcardCharIndicator();
     }
 
     function updateStyle() {
@@ -1513,13 +2223,47 @@
     }
 
     inputTo.addEventListener('input', updateCard);
-    inputBody.addEventListener('input', updateCard);
+    inputBody.addEventListener('input', () => {
+        updateCard();
+        if (typeof updateReflectionGateUI === 'function') updateReflectionGateUI();
+    });
     inputFrom.addEventListener('input', updateCard);
     fontFamilySelect.addEventListener('change', updateStyle);
     fontSizeSelect.addEventListener('change', updateStyle);
 
     // 4. 下載與上傳掛上 3D 蠟燭樹功能
+    function validatePostcardBeforeAction() {
+        const bodyText = inputBody.value.trim();
+        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+
+        if (!bodyText) {
+            showToast('請先寫下你的聲援內容！可先在上方與思考帶領人聊聊。');
+            inputBody.focus();
+            return false;
+        }
+        if (typeof ReflectionGuide !== 'undefined' && ReflectionGuide.isCopiedFromTemplate(bodyText, c)) {
+            showToast('偵測到與範例明信片過於相似，請用自己的話改寫屬於你的聲援！');
+            inputBody.focus();
+            return false;
+        }
+        if (bodyText.length < 15) {
+            showToast('內容至少需 15 個字，請多寫幾句具體的想法或鼓勵吧！');
+            inputBody.focus();
+            return false;
+        }
+        if (typeof getActiveReflectionMode === 'function' && getActiveReflectionMode() === 'strict') {
+            if (typeof completedReflectionCaseIds !== 'undefined' && !completedReflectionCaseIds.has(c.id)) {
+                showToast('目前為「嚴格反思模式」，請先完成上方思考引導對話再送出或下載！');
+                const facEl = document.getElementById('ai-facilitator');
+                if (facEl) facEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return false;
+            }
+        }
+        return true;
+    }
+
     function downloadPostcard() {
+        if (!validatePostcardBeforeAction()) return;
         const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
         const postcardElement = document.getElementById('postcard-canvas');
         html2canvas(postcardElement, {
@@ -1595,6 +2339,14 @@
                 if (resp && resp.type === 'pong' && resp.ok) {
                     studentConnReady = true;
                     if (bannerText) bannerText.textContent = `已連通教室大螢幕（房號 ${targetBigScreenRoom.slice(-6)}）`;
+                    if (resp.reflectionMode && typeof FAC_MODE_SESSION_KEY !== 'undefined') {
+                        sessionStorage.setItem(FAC_MODE_SESSION_KEY, resp.reflectionMode);
+                    }
+                    if (typeof resp.aiEnabled === 'boolean' && typeof applyTeacherControlledMode === 'function') {
+                        applyTeacherControlledMode(resp.aiEnabled ? 'gemini' : 'offline', true);
+                    } else if (typeof updateReflectionGateUI === 'function') {
+                        updateReflectionGateUI();
+                    }
                 }
             });
             studentConn.on('close', () => {
@@ -1664,7 +2416,7 @@
                 if (settled) return;
                 settled = true;
                 try { peer.destroy(); } catch (e) {}
-                reject(new Error('連線逾時：請確認教室大螢幕仍開著 3D 蠟燭樹（tree.html），或改用手機 4G/5G 網路再按一次重試。'));
+                reject(new Error('連線逾時：請確認教室大螢幕仍開著 3D 蠟燭樹希望森林（index.html?view=tree），或改用手機 4G/5G 網路再按一次重試。'));
             }, 15000);
 
             const finishOk = () => {
@@ -1700,7 +2452,7 @@
 
             peer.on('error', (err) => {
                 if (err && err.type === 'peer-unavailable') {
-                    finishErr('找不到教室大螢幕房號：請確認老師是從「3D 蠟燭樹頁面（tree.html）」開啟 QR Code，並請重新掃描。');
+                    finishErr('找不到教室大螢幕房號：請確認老師是從大螢幕頁面開啟 QR Code，並請重新掃描。');
                 } else {
                     finishErr('P2P 連線失敗，請稍候再按一次重試。');
                 }
@@ -1709,12 +2461,8 @@
     }
 
     async function hangOnCandleTree() {
+        if (!validatePostcardBeforeAction()) return;
         const bodyText = inputBody.value.trim();
-        if (!bodyText) {
-            showToast('請先寫下你想說的話再掛上 3D 蠟燭樹！');
-            inputBody.focus();
-            return;
-        }
         const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
         const savedCard = CandleTreeStorage.addCard({
             caseId: c.id,
@@ -1747,7 +2495,7 @@
         showToast(`你的明信片已掛上「${c.region}・${c.name}」的 3D 蠟燭樹！`);
     }
 
-    // 5. 初始化（支援 URL #case=xxx 直接開啟指定案例）
+    // 5. 初始化（支援 URL #case=xxx 直接開啟指定案例；實際呼叫置於腳本底部以確保所有狀態變數完成初始化）
     function initPage() {
         let initialIdx = 0;
         const hash = window.location.hash || '';
@@ -1758,10 +2506,6 @@
         }
         selectCase(initialIdx, false);
     }
-
-    // 務必先讀取 ?room= 大螢幕房號，再初始化案例頁面
-    initTargetRoomFromUrl();
-    initPage();
 
     // 6. 吉祥物自由拖曳（支援滑鼠與觸控，可移動到畫面任何地方）
     (function enableMascotDrag() {
@@ -1855,7 +2599,14 @@
 
         let url = base + 'index.html#postcard-generator';
         let caption = '2026 寫信馬拉松｜掃描寫明信片';
-        const roomQuery = activeHostRoom ? `?room=${encodeURIComponent(activeHostRoom)}` : '';
+        const mode = (typeof CandleTreeStorage !== 'undefined') ? CandleTreeStorage.getReflectionMode() : 'gentle';
+        const aiParam = (typeof CandleTreeStorage !== 'undefined' && CandleTreeStorage.hasTeacherApiKey()) ? 'gemini' : 'offline';
+        const queryParts = [];
+        if (activeHostRoom) queryParts.push(`room=${encodeURIComponent(activeHostRoom)}`);
+        queryParts.push(`mode=${encodeURIComponent(mode)}`);
+        queryParts.push(`ai=${encodeURIComponent(aiParam)}`);
+        const roomQuery = queryParts.length ? `?${queryParts.join('&')}` : '';
+
         if (target === 'tree-all') {
             url = base + 'index.html?view=tree';
             caption = '2026 3D 蠟燭樹希望森林';
@@ -1968,6 +2719,979 @@
         }
     }
 
+    // 8. 雙模式 AI 人權思考帶領人與教師遙控設定
+    const FAC_MODE_SESSION_KEY = 'sxhs_w4r_2026_reflection_mode_session';
+    const FAC_AI_SESSION_KEY = 'sxhs_w4r_2026_ai_mode_session';
+    let facMode = 'offline'; // 'offline' | 'gemini'（由教師或大螢幕決定，學生不自行切換）
+    let facMood = '';
+    let facHistory = []; // { role: 'user'|'assistant', text: string, time: string }
+    let offlineStep = 0;
+    let offlineAnswers = ['', '', ''];
+    let facBusy = false;
+    const completedReflectionCaseIds = new Set();
+
+    function resolveInitialTeacherAiMode() {
+        const params = new URLSearchParams(window.location.search);
+        const aiParam = (params.get('ai') || '').trim().toLowerCase();
+        if (aiParam === 'gemini' || aiParam === 'offline') {
+            sessionStorage.setItem(FAC_AI_SESSION_KEY, aiParam);
+            return aiParam;
+        }
+        const fromSession = sessionStorage.getItem(FAC_AI_SESSION_KEY);
+        if (fromSession === 'gemini' || fromSession === 'offline') return fromSession;
+        if (typeof CandleTreeStorage !== 'undefined' && CandleTreeStorage.hasTeacherApiKey()) {
+            return 'gemini';
+        }
+        return 'offline';
+    }
+
+    function applyTeacherControlledMode(mode, silent = false) {
+        const nextMode = (mode === 'gemini') ? 'gemini' : 'offline';
+        const changed = (facMode !== nextMode);
+        facMode = nextMode;
+        sessionStorage.setItem(FAC_AI_SESSION_KEY, nextMode);
+
+        const iconEl = document.getElementById('fac-mode-icon');
+        const titleEl = document.getElementById('fac-mode-title');
+        const langEl = document.getElementById('fac-gen-lang');
+        if (iconEl) {
+            iconEl.className = nextMode === 'gemini' ? 'fa-solid fa-wand-magic-sparkles' : 'fa-solid fa-compass';
+        }
+        if (titleEl) {
+            titleEl.textContent = nextMode === 'gemini'
+                ? '人權思考帶領人（教師已啟用 Gemini AI 自由陪聊）'
+                : '人權思考帶領人（免金鑰 3 題反思引導）';
+        }
+        if (langEl) {
+            langEl.style.display = (nextMode === 'gemini') ? 'inline-block' : 'none';
+        }
+
+        if (changed && !silent) {
+            resetFacilitatorChat();
+        }
+        updateReflectionGateUI();
+    }
+
+    function getActiveReflectionMode() {
+        const params = new URLSearchParams(window.location.search);
+        const fromUrl = params.get('mode');
+        if (fromUrl === 'strict' || fromUrl === 'gentle') {
+            sessionStorage.setItem(FAC_MODE_SESSION_KEY, fromUrl);
+            return fromUrl;
+        }
+        const fromSession = sessionStorage.getItem(FAC_MODE_SESSION_KEY);
+        if (fromSession === 'strict' || fromSession === 'gentle') return fromSession;
+        if (typeof CandleTreeStorage !== 'undefined') return CandleTreeStorage.getReflectionMode();
+        return 'gentle';
+    }
+
+    function updateReflectionGateUI() {
+        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const mode = getActiveReflectionMode();
+        const completed = completedReflectionCaseIds.has(c.id);
+        const banner = document.getElementById('reflection-gate-banner');
+        const bannerText = document.getElementById('reflection-gate-text');
+        const btnDownload = document.getElementById('btn-download-postcard');
+        const btnHang = document.getElementById('btn-hang-tree');
+
+        if (banner && bannerText) {
+            banner.className = 'reflection-gate-banner ' + (completed ? 'unlocked' : (mode === 'strict' ? 'strict' : 'gentle'));
+            if (completed) {
+                bannerText.innerHTML = `<strong>已完成「${c.name}」反思對話！</strong> 你現在可以編修下方明信片、下載圖檔或掛上 3D 蠟燭樹。`;
+            } else if (mode === 'strict') {
+                bannerText.innerHTML = `<strong>嚴格反思模式（教師設定）：</strong> 請先完成上方 ${facMode === 'gemini' ? '至少 2 輪 AI 對話' : '3 題思考引導'}，才會解鎖「下載明信片」與「掛上 3D 蠟燭樹」。`;
+            } else {
+                bannerText.innerHTML = `<strong>溫和反思模式（教師設定）：</strong> 明信片預設空白且禁止照抄範本，建議先與上方帶領人聊聊再寫下至少 15 字的真心話。`;
+            }
+        }
+
+        const lockBtns = (mode === 'strict' && !completed);
+        if (btnDownload) btnDownload.disabled = lockBtns;
+        if (btnHang) btnHang.disabled = lockBtns;
+
+        // 同步更新帶領人進度徽章與生成草稿按鈕
+        const pill = document.getElementById('fac-progress-pill');
+        const pillText = document.getElementById('fac-progress-text');
+        const genBtn = document.getElementById('fac-gen-btn');
+        const userTurns = facHistory.filter(m => m.role === 'user').length;
+        if (pill && pillText) {
+            pill.classList.toggle('done', completed);
+            if (facMode === 'offline') {
+                const doneCount = Math.min(offlineStep, 3);
+                pillText.textContent = completed ? '反思完成：3 / 3 題' : `反思進度：${doneCount} / 3 題`;
+            } else {
+                pillText.textContent = completed ? `AI 對話已完成（${userTurns} 輪）` : `AI 對話進度：${userTurns} / 2 輪`;
+            }
+        }
+        if (genBtn) {
+            const canGen = (facMode === 'offline') ? offlineAnswers.some(a => a.trim().length > 0) : (userTurns >= 1);
+            genBtn.disabled = !canGen;
+        }
+    }
+
+    function toggleFacMood(btnEl) {
+        if (!btnEl) return;
+        const mood = btnEl.dataset ? btnEl.dataset.mood : '';
+        if (!mood) return;
+        facMood = mood;
+        document.querySelectorAll('.fac-mood-btn').forEach(btn => {
+            btn.classList.toggle('selected', btn === btnEl);
+        });
+        showToast(`已標記此刻感受：「${mood}」`);
+    }
+
+    function formatNowTime() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function escapeFacHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/\n/g, '<br>');
+    }
+
+    function renderFacilitatorLog() {
+        const log = document.getElementById('fac-chat-log');
+        if (!log) return;
+        log.innerHTML = facHistory.map(m => {
+            const isUser = m.role === 'user';
+            const avatarIcon = isUser ? '<i class="fa-solid fa-user"></i>' : '<i class="fa-solid fa-compass"></i>';
+            return `
+                <div class="fac-msg ${isUser ? 'user' : 'bot'}">
+                    <div class="fac-avatar">${avatarIcon}</div>
+                    <div class="fac-bubble">${escapeFacHtml(m.text)}</div>
+                </div>
+            `;
+        }).join('');
+        log.scrollTop = log.scrollHeight;
+        renderFacilitatorStarters();
+    }
+
+    const OFFLINE_STAGE_LABELS = ['觀察與感受', '權利與同理', '行動與聲援'];
+
+    function renderFacilitatorStarters() {
+        const box = document.getElementById('fac-starters');
+        if (!box) return;
+        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        let chips = [];
+        if (facMode === 'offline') {
+            if (offlineStep < 3 && typeof ReflectionGuide !== 'undefined') {
+                const prompts = ReflectionGuide.getPromptsForCase(c.id);
+                const item = prompts[offlineStep];
+                chips = (item && (item.starters || item.chips)) || [];
+            } else {
+                chips = ['幫我換個角度補充', '我想開始生成明信片草稿'];
+            }
+        } else {
+            chips = [
+                `我對 ${c.name} 的處境最有感觸的是什麼？`,
+                '如果我是他／她的家人，我現在最需要什麼力量？',
+                '寫給政府／當局時，哪項訴求最有說服力？'
+            ];
+        }
+        box.innerHTML = chips.map(() => `<button type="button" class="fac-starter-btn"></button>`).join('');
+        box.querySelectorAll('.fac-starter-btn').forEach((btn, idx) => {
+            btn.textContent = chips[idx];
+            btn.onclick = () => {
+                const inp = document.getElementById('fac-user-input');
+                if (inp) {
+                    inp.value = chips[idx];
+                    inp.focus();
+                }
+            };
+        });
+    }
+
+    function resetFacilitatorChat() {
+        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        facHistory = [];
+        offlineStep = 0;
+        offlineAnswers = ['', '', ''];
+        facBusy = false;
+
+        if (facMode === 'offline' && typeof ReflectionGuide !== 'undefined') {
+            const prompts = ReflectionGuide.getPromptsForCase(c.id);
+            const firstQ = prompts[0] ? (prompts[0].q || prompts[0].question || '') : '';
+            facHistory.push({
+                role: 'assistant',
+                text: `你好！我是陪你一起為「${c.region}・${c.name}」思考的帶領人。\n在動筆寫信前，我們先花一分鐘聊聊。\n\n【第 1 題／共 3 題｜${OFFLINE_STAGE_LABELS[0]}】\n${firstQ}`,
+                time: formatNowTime()
+            });
+        } else {
+            facHistory.push({
+                role: 'assistant',
+                text: `你好！我是這次寫信馬拉松的 AI 思考帶領人（教師已啟用 Gemini AI 陪聊）。\n我們一起來聊聊「${c.region}・${c.name}」的故事——剛才看完影片或案例後，哪一個細節最讓你印象深刻或感到不平？`,
+                time: formatNowTime()
+            });
+        }
+        renderFacilitatorLog();
+        updateReflectionGateUI();
+    }
+
+    function requestTeacherBigScreenAI(payload) {
+        return new Promise((resolve, reject) => {
+            if (!targetBigScreenRoom || typeof Peer === 'undefined') {
+                reject(new Error('尚未連通教師大螢幕，無法使用教師代理 AI'));
+                return;
+            }
+            const reqId = 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+            const replyMap = {
+                'ai-chat': 'ai-chat-reply',
+                'ai-generate-postcard': 'ai-generate-reply',
+                'ai-translate': 'ai-translate-reply',
+                'ai-dict': 'ai-dict-reply'
+            };
+            const expectedReplyType = replyMap[payload.type] || 'ai-generate-reply';
+
+            const sendOverConn = (conn, cleanupPeer) => {
+                let done = false;
+                const timer = setTimeout(() => {
+                    if (done) return;
+                    done = true;
+                    if (cleanupPeer) try { cleanupPeer.destroy(); } catch (e) {}
+                    reject(new Error('教師大螢幕 AI 回應逾時，請稍後再試'));
+                }, 25000);
+
+                const onData = (resp) => {
+                    if (!resp || resp.type !== expectedReplyType || resp.reqId !== reqId) return;
+                    if (done) return;
+                    done = true;
+                    clearTimeout(timer);
+                    conn.off('data', onData);
+                    if (cleanupPeer) try { cleanupPeer.destroy(); } catch (e) {}
+                    if (resp.ok) resolve(resp);
+                    else reject(new Error(resp.error || 'AI 服務發生錯誤'));
+                };
+                conn.on('data', onData);
+                conn.send(Object.assign({}, payload, { reqId }));
+            };
+
+            if (studentConn && studentConn.open && studentConnReady) {
+                sendOverConn(studentConn, null);
+                return;
+            }
+
+            const tempPeer = new Peer({ debug: 0, config: STUDENT_P2P_ICE });
+            tempPeer.on('open', () => {
+                const conn = tempPeer.connect(targetBigScreenRoom, { reliable: true });
+                conn.on('open', () => sendOverConn(conn, tempPeer));
+                conn.on('error', () => {
+                    try { tempPeer.destroy(); } catch (e) {}
+                    reject(new Error('無法連線至教師大螢幕'));
+                });
+            });
+            tempPeer.on('error', () => {
+                try { tempPeer.destroy(); } catch (e) {}
+                reject(new Error('P2P 連線建立失敗'));
+            });
+        });
+    }
+
+    async function sendFacilitatorMessage() {
+        if (facBusy) return;
+        const inp = document.getElementById('fac-user-input');
+        const text = (inp ? inp.value : '').trim();
+        if (!text) return;
+        inp.value = '';
+
+        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        facHistory.push({ role: 'user', text, time: formatNowTime() });
+        renderFacilitatorLog();
+
+        if (facMode === 'offline') {
+            if (offlineStep < 3) {
+                offlineAnswers[offlineStep] = text;
+                offlineStep += 1;
+            }
+            if (offlineStep < 3 && typeof ReflectionGuide !== 'undefined') {
+                const prompts = ReflectionGuide.getPromptsForCase(c.id);
+                const nextQ = prompts[offlineStep] ? (prompts[offlineStep].q || prompts[offlineStep].question || '') : '';
+                const stageLabel = OFFLINE_STAGE_LABELS[offlineStep] || '深入思考';
+                facHistory.push({
+                    role: 'assistant',
+                    text: `謝謝你的分享！\n\n【第 ${offlineStep + 1} 題／共 3 題｜${stageLabel}】\n${nextQ}`,
+                    time: formatNowTime()
+                });
+            } else {
+                completedReflectionCaseIds.add(c.id);
+                facHistory.push({
+                    role: 'assistant',
+                    text: `太棒了，你已經完成了 3 個層次的反思！\n現在可以選擇下方寫信對象，按下「依對話生成明信片草稿」，把你的想法化為實際聲援（生成後還可自由潤飾）。`,
+                    time: formatNowTime()
+                });
+            }
+            renderFacilitatorLog();
+            updateReflectionGateUI();
+            return;
+        }
+
+        // Gemini AI 模式：本機教師端直接呼叫；手機學生端經由教師大螢幕安全代理（學生端不接觸金鑰）
+        facBusy = true;
+        const sendBtn = document.getElementById('fac-send-btn');
+        if (sendBtn) sendBtn.disabled = true;
+        try {
+            let replyObj = null;
+            const localCfg = (typeof CandleTreeStorage !== 'undefined') ? CandleTreeStorage.getTeacherAiConfig() : { apiKey: '' };
+            if (localCfg && localCfg.apiKey && typeof ReflectionGuide !== 'undefined') {
+                replyObj = await ReflectionGuide.callGeminiFacilitator({
+                    apiKey: localCfg.apiKey,
+                    model: localCfg.model,
+                    caseData: c,
+                    mood: facMood,
+                    history: facHistory.slice(0, -1),
+                    userMessage: text
+                });
+            } else {
+                replyObj = await requestTeacherBigScreenAI({
+                    type: 'ai-chat',
+                    caseId: c.id,
+                    mood: facMood,
+                    history: facHistory.slice(0, -1),
+                    userMessage: text
+                });
+            }
+
+            facHistory.push({
+                role: 'assistant',
+                text: replyObj.reply || '謝謝你的分享，我們可以再多聊聊你的看法。',
+                time: formatNowTime()
+            });
+            const userTurns = facHistory.filter(m => m.role === 'user').length;
+            if (userTurns >= 2) {
+                completedReflectionCaseIds.add(c.id);
+            }
+        } catch (err) {
+            facHistory.push({
+                role: 'assistant',
+                text: `（AI 連線暫時異常：${err.message || err}；系統仍保留你的對話紀錄，也可改用免金鑰反思或手動撰寫明信片）`,
+                time: formatNowTime()
+            });
+        } finally {
+            facBusy = false;
+            if (sendBtn) sendBtn.disabled = false;
+            renderFacilitatorLog();
+            updateReflectionGateUI();
+        }
+    }
+
+    async function applyReflectionToPostcard() {
+        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const targetEl = document.getElementById('fac-gen-target');
+        const langEl = document.getElementById('fac-gen-lang');
+        const targetType = targetEl ? targetEl.value : 'authority';
+        const language = langEl ? langEl.value : 'zh';
+
+        selectRecipientOnly(targetType, false);
+
+        if (facMode === 'offline') {
+            if (offlineAnswers.every(a => !a.trim())) {
+                showToast('請先在上方回答至少 1 個引導提問，再生成專屬明信片草稿！');
+                const inp = document.getElementById('fac-user-input');
+                if (inp) inp.focus();
+                return;
+            }
+            if (typeof ReflectionGuide !== 'undefined') {
+                const draft = ReflectionGuide.composeOfflinePostcard(c, offlineAnswers, facMood, targetType);
+                inputBody.value = draft;
+                lastAutoGeneratedBody = draft;
+                updateCard();
+                updateReflectionGateUI();
+                document.getElementById('postcard-generator').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                showToast(`已依你的反思整理「${targetType === 'authority' ? '寫給政府／當局' : '寫給當事人／親友'}」草稿，歡迎自由潤飾！`);
+            }
+            return;
+        }
+
+        const userMsgs = facHistory.filter(m => m.role === 'user');
+        if (userMsgs.length === 0) {
+            showToast('請先與 AI 帶領人至少對話一次，再生成個人化草稿！');
+            const inp = document.getElementById('fac-user-input');
+            if (inp) inp.focus();
+            return;
+        }
+
+        const genBtn = document.getElementById('fac-gen-btn');
+        if (genBtn) genBtn.disabled = true;
+        try {
+            let res = null;
+            const localCfg = (typeof CandleTreeStorage !== 'undefined') ? CandleTreeStorage.getTeacherAiConfig() : { apiKey: '' };
+            if (localCfg && localCfg.apiKey && typeof ReflectionGuide !== 'undefined') {
+                const draft = await ReflectionGuide.generatePostcardFromReflection({
+                    apiKey: localCfg.apiKey,
+                    model: localCfg.model,
+                    caseData: c,
+                    history: facHistory,
+                    targetType,
+                    language
+                });
+                res = { draft };
+            } else {
+                res = await requestTeacherBigScreenAI({
+                    type: 'ai-generate-postcard',
+                    caseId: c.id,
+                    history: facHistory,
+                    targetType,
+                    language
+                });
+            }
+            if (res && res.draft) {
+                inputBody.value = res.draft;
+                lastAutoGeneratedBody = res.draft;
+                updateCard();
+                completedReflectionCaseIds.add(c.id);
+                updateReflectionGateUI();
+                document.getElementById('postcard-generator').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                showToast('AI 已依你的對話整理出專屬明信片草稿，請再檢視與簽名！');
+            }
+        } catch (err) {
+            showToast(`生成草稿失敗：${err.message || err}`);
+        } finally {
+            if (genBtn) genBtn.disabled = false;
+        }
+    }
+
+    function exportReflectionLog() {
+        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const lines = [
+            `2026 寫信馬拉松｜人權思考反思紀錄`,
+            `案例：CASE ${c.number} ${c.region}・${c.name} (${c.nameEn})`,
+            `模式：${facMode === 'gemini' ? 'Gemini AI 自由陪聊' : '免金鑰 3 題反思引導'}`,
+            `匯出時間：${new Date().toLocaleString('zh-TW')}`,
+            `========================================`,
+            ...facHistory.map(m => `[${m.time || ''}] ${m.role === 'user' ? '學生' : '帶領人'}：\n${m.text}\n`)
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Reflection_${c.postcard.fileSlug}_2026.txt`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('已匯出本次思考對話紀錄！');
+    }
+
+    // 9. 明信片即時翻譯（免 AI 也能用）、語音朗讀（TTS）與反白右鍵翻譯選單
+    let currentTranslatedResult = '';
+
+    function detectSpeechLang(text, preferredLang = '') {
+        const clean = String(text || '').trim();
+        if (preferredLang) {
+            const map = { 'zh-TW': 'zh-TW', en: 'en-US', fr: 'fr-FR', es: 'es-ES', ar: 'ar-SA', ru: 'ru-RU' };
+            if (map[preferredLang]) return map[preferredLang];
+        }
+        if (/[\u4e00-\u9fff]/.test(clean)) return 'zh-TW';
+        if (/[\u0600-\u06ff]/.test(clean)) return 'ar-SA';
+        if (/[\u0400-\u04ff]/.test(clean)) return 'ru-RU';
+        return 'en-US';
+    }
+
+    function stopTTS() {
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+    }
+
+    function speakTextWithTTS(text, preferredLang = '') {
+        const clean = String(text || '').trim();
+        if (!clean) {
+            showToast('沒有可朗讀的文字內容！');
+            return;
+        }
+        if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+            showToast('您的瀏覽器不支援語音朗讀功能。');
+            return;
+        }
+        try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(clean);
+            const langCode = detectSpeechLang(clean, preferredLang);
+            utter.lang = langCode;
+            utter.rate = 0.96;
+            const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+            const matched = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(langCode.slice(0, 2).toLowerCase()));
+            if (matched) utter.voice = matched;
+            window.speechSynthesis.speak(utter);
+            showToast(`正在朗讀（${langCode.startsWith('zh') ? '中文' : langCode}）...`);
+        } catch (err) {
+            showToast('語音朗讀啟動失敗。');
+        }
+    }
+
+    function speakPostcardBody() {
+        const text = (inputBody.value || '').trim();
+        if (!text) {
+            showToast('請先寫下或帶入明信片內容再點擊朗讀！');
+            inputBody.focus();
+            return;
+        }
+        if (window.speechSynthesis && window.speechSynthesis.speaking) {
+            stopTTS();
+            showToast('已停止朗讀');
+            return;
+        }
+        speakTextWithTTS(text);
+    }
+
+    async function performSmartTranslate(text, targetLang, bilingual = false) {
+        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const localCfg = (typeof CandleTreeStorage !== 'undefined') ? CandleTreeStorage.getTeacherAiConfig() : { apiKey: '' };
+        const canUseTeacherAi = (localCfg && localCfg.apiKey) || (facMode === 'gemini' && targetBigScreenRoom);
+
+        if (canUseTeacherAi) {
+            try {
+                if (localCfg && localCfg.apiKey && typeof ReflectionGuide !== 'undefined') {
+                    const out = await ReflectionGuide.translatePostcardText({
+                        apiKey: localCfg.apiKey,
+                        model: localCfg.model,
+                        text,
+                        targetLang,
+                        caseData: c,
+                        bilingual
+                    });
+                    if (out) return out;
+                } else {
+                    const res = await requestTeacherBigScreenAI({
+                        type: 'ai-translate',
+                        caseId: c.id,
+                        text,
+                        targetLang,
+                        bilingual
+                    });
+                    if (res && res.translated) return res.translated;
+                }
+            } catch (e) {
+                // 若教師 AI 暫時失敗，自動退回免金鑰翻譯確保功能不中斷
+            }
+        }
+
+        if (typeof ReflectionGuide !== 'undefined' && ReflectionGuide.translateFreeWithoutKey) {
+            const out = await ReflectionGuide.translateFreeWithoutKey({ text, targetLang });
+            if (bilingual && out) {
+                return `${out}\n\n${text}`;
+            }
+            return out;
+        }
+        throw new Error('翻譯引擎尚未就緒');
+    }
+
+    async function translateCurrentPostcard() {
+        const text = (inputBody.value || '').trim();
+        if (!text) {
+            showToast('請先寫下或帶入明信片內容再進行翻譯！');
+            inputBody.focus();
+            return;
+        }
+        const targetLang = (document.getElementById('pc-translate-lang') || {}).value || 'en';
+        const btn = document.getElementById('btn-ai-translate');
+        if (btn) btn.disabled = true;
+        try {
+            let translated = await performSmartTranslate(text, targetLang, false);
+            if (translated) {
+                if (translated.length > 480) {
+                    translated = translated.slice(0, 477).trim() + '...';
+                }
+                inputBody.value = translated;
+                const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+                if (c && caseTargetDrafts[c.id]) caseTargetDrafts[c.id][currentPresetMode] = translated;
+                updateCard();
+                // 若翻譯後字數超出明信片格子，自動縮字一至二階確保完整印出
+                let adjusted = false;
+                while (isPreviewOverflowing() && fontSizeSelect.selectedIndex < fontSizeSelect.options.length - 1) {
+                    fontSizeSelect.selectedIndex += 1;
+                    updateStyle();
+                    adjusted = true;
+                }
+                updatePostcardCharIndicator();
+                updateReflectionGateUI();
+                showToast(adjusted ? '已完成翻譯並自動微調字體以符合明信片版面！' : '已完成翻譯！');
+            }
+        } catch (err) {
+            showToast('翻譯暫時無法連線，請確認網路連線。');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    }
+
+    let currentDictSelection = '';
+    let lastDictCoords = { x: 120, y: 120 };
+    let lastTranslatedLang = 'zh-TW';
+    let dictSourceInputEl = null;
+    let dictSourceRange = null;
+
+    function getSelectedTextWithContext(targetEl) {
+        if (targetEl && (targetEl.tagName === 'TEXTAREA' || targetEl.tagName === 'INPUT')) {
+            const start = targetEl.selectionStart;
+            const end = targetEl.selectionEnd;
+            if (typeof start === 'number' && typeof end === 'number' && end > start) {
+                const sel = targetEl.value.slice(start, end).trim();
+                if (sel) return { text: sel, inputEl: targetEl, start, end, rect: null };
+            }
+        }
+        const selection = window.getSelection ? window.getSelection() : null;
+        const text = selection ? selection.toString().trim() : '';
+        let rect = null;
+        try {
+            if (text && selection.rangeCount > 0) {
+                rect = selection.getRangeAt(0).getBoundingClientRect();
+            }
+        } catch (e) {}
+        return { text, inputEl: null, start: 0, end: 0, rect };
+    }
+
+    function hideTouchPill() {
+        const pill = document.getElementById('touch-translate-pill');
+        if (pill) pill.classList.remove('open');
+    }
+
+    function closeDictPopover() {
+        stopTTS();
+        const pop = document.getElementById('dict-result-popover');
+        if (pop) pop.classList.remove('open');
+    }
+
+    function positionPopoverSmart(el, clientX, clientY, selRect) {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const boxW = Math.min(360, vw - 24);
+        const estH = 235;
+
+        let left = clientX;
+        let top = clientY + 12;
+
+        if (selRect && selRect.width > 0 && selRect.height > 0) {
+            left = selRect.left;
+            // 優先放在選取範圍正下方，避免蓋住原文；下方空間不足則改放正上方
+            if (selRect.bottom + 10 + estH <= vh - 12) {
+                top = selRect.bottom + 10;
+            } else if (selRect.top - 10 - estH >= 12) {
+                top = selRect.top - 10 - estH;
+            } else {
+                top = Math.max(12, vh - estH - 12);
+            }
+        } else {
+            if (top + estH > vh - 12) top = Math.max(12, clientY - estH - 12);
+        }
+
+        el.style.left = Math.min(Math.max(12, left), Math.max(12, vw - boxW - 12)) + 'px';
+        el.style.top = Math.min(Math.max(12, top), Math.max(12, vh - estH - 12)) + 'px';
+    }
+
+    function positionFloatingBox(el, x, y) {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        el.style.left = Math.min(Math.max(10, x), Math.max(10, vw - 150)) + 'px';
+        el.style.top = Math.min(Math.max(10, y), Math.max(10, vh - 60)) + 'px';
+    }
+
+    function openDirectTranslateAndSpeakAt(x, y, text, meta = {}) {
+        let clipped = text;
+        if (clipped.length > 500) {
+            clipped = clipped.slice(0, 500).trim();
+            showToast('選取文字較長，已擷取前 500 字進行即時翻譯');
+        }
+        currentDictSelection = clipped;
+        lastDictCoords = { x, y };
+        dictSourceInputEl = meta.inputEl || null;
+        dictSourceRange = meta.inputEl ? { start: meta.start, end: meta.end } : null;
+
+        const hasChinese = /[\u4e00-\u9fff]/.test(clipped);
+        const targetLang = hasChinese ? 'en' : 'zh-TW';
+        translateSelectionDirectly(clipped, targetLang, x, y, false, meta.rect || null);
+    }
+
+    document.addEventListener('contextmenu', (e) => {
+        hideTouchPill();
+        const meta = getSelectedTextWithContext(e.target);
+        if (!meta.text) {
+            closeDictPopover();
+            return;
+        }
+        e.preventDefault();
+        openDirectTranslateAndSpeakAt(e.clientX, e.clientY, meta.text, meta);
+    });
+
+    // 手機／平板觸控反白選字時顯示快捷小膠囊
+    document.addEventListener('touchend', (e) => {
+        setTimeout(() => {
+            const meta = getSelectedTextWithContext(e.target);
+            const pill = document.getElementById('touch-translate-pill');
+            if (!pill) return;
+            if (!meta.text) {
+                hideTouchPill();
+                return;
+            }
+            const touch = (e.changedTouches && e.changedTouches[0]) || { clientX: 100, clientY: 160 };
+            currentDictSelection = meta.text;
+            lastDictCoords = { x: touch.clientX, y: touch.clientY };
+            dictSourceInputEl = meta.inputEl || null;
+            dictSourceRange = meta.inputEl ? { start: meta.start, end: meta.end } : null;
+            positionFloatingBox(pill, touch.clientX - 40, touch.clientY + 18);
+            pill.classList.add('open');
+        }, 60);
+    });
+
+    function openMenuFromTouchPill() {
+        hideTouchPill();
+        if (!currentDictSelection) return;
+        openDirectTranslateAndSpeakAt(lastDictCoords.x, lastDictCoords.y, currentDictSelection, {
+            inputEl: dictSourceInputEl,
+            start: dictSourceRange ? dictSourceRange.start : 0,
+            end: dictSourceRange ? dictSourceRange.end : 0
+        });
+    }
+
+    // 點擊卡片外部或按 Esc 鍵自動關閉翻譯框
+    document.addEventListener('mousedown', (e) => {
+        const pop = document.getElementById('dict-result-popover');
+        if (pop && pop.classList.contains('open') && !pop.contains(e.target)) {
+            closeDictPopover();
+        }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeDictPopover();
+    });
+    document.addEventListener('click', (e) => {
+        const pill = document.getElementById('touch-translate-pill');
+        if (pill && pill.classList.contains('open') && !pill.contains(e.target)) {
+            const sel = window.getSelection ? window.getSelection().toString().trim() : '';
+            if (!sel) hideTouchPill();
+        }
+    });
+
+    let lastDetectedSourceLang = '';
+
+    function guessLanguageByText(text) {
+        const s = String(text || '');
+        if (/[\u4e00-\u9fff]/.test(s)) return 'zh-TW';
+        if (/[\u0600-\u06ff]/.test(s)) return 'ar';
+        if (/[\u0400-\u04ff]/.test(s)) return 'ru';
+        if (/[¿¡ñ]/i.test(s)) return 'es';
+        if (/[àâæçéèêëîïôœùûüÿ]/i.test(s)) return 'fr';
+        return 'en';
+    }
+
+    function getShortLangName(code) {
+        const c = String(code || '').toLowerCase();
+        if (c.startsWith('zh')) return '中';
+        if (c.startsWith('en')) return '英';
+        if (c.startsWith('ar')) return '阿';
+        if (c.startsWith('fr')) return '法';
+        if (c.startsWith('es')) return '西';
+        if (c.startsWith('ru')) return '俄';
+        if (c.startsWith('ja')) return '日';
+        if (c.startsWith('ko')) return '韓';
+        return c ? c.toUpperCase() : '原文';
+    }
+
+    function getFullLangName(code) {
+        const c = String(code || '').toLowerCase();
+        if (c.startsWith('zh')) return '繁體中文';
+        if (c.startsWith('en')) return '英文';
+        if (c.startsWith('ar')) return '阿拉伯文';
+        if (c.startsWith('fr')) return '法文';
+        if (c.startsWith('es')) return '西班牙文';
+        if (c.startsWith('ru')) return '俄文';
+        if (c.startsWith('ja')) return '日文';
+        if (c.startsWith('ko')) return '韓文';
+        return c ? c.toUpperCase() : '自動偵測';
+    }
+
+    async function performSmartTranslateWithMeta(text, targetLang) {
+        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const localCfg = (typeof CandleTreeStorage !== 'undefined') ? CandleTreeStorage.getTeacherAiConfig() : { apiKey: '' };
+        const canUseTeacherAi = (localCfg && localCfg.apiKey) || (facMode === 'gemini' && targetBigScreenRoom);
+        let detectedLang = guessLanguageByText(text);
+
+        if (canUseTeacherAi) {
+            try {
+                let out = '';
+                if (localCfg && localCfg.apiKey && typeof ReflectionGuide !== 'undefined' && ReflectionGuide.translateSelectionStrict) {
+                    out = await ReflectionGuide.translateSelectionStrict({
+                        apiKey: localCfg.apiKey, model: localCfg.model, text, targetLang
+                    });
+                } else if (facMode === 'gemini' && targetBigScreenRoom) {
+                    const res = await requestTeacherBigScreenAI({
+                        type: 'ai-translate', text, targetLang, strictSelection: true
+                    });
+                    out = (res && res.translated) || '';
+                }
+                if (out) return { translated: out, detectedLang };
+            } catch (e) {}
+        }
+
+        if (typeof ReflectionGuide !== 'undefined' && ReflectionGuide.translateFreeWithDetect) {
+            const res = await ReflectionGuide.translateFreeWithDetect({ text, targetLang });
+            return { translated: res.translated, detectedLang: res.detectedLang || detectedLang };
+        }
+        const out = await performSmartTranslate(text, targetLang, false);
+        return { translated: out, detectedLang };
+    }
+
+    function onDictTargetLangChange() {
+        const sel = document.getElementById('dict-target-lang');
+        if (!sel || !currentDictSelection) return;
+        translateSelectionDirectly(currentDictSelection, sel.value, lastDictCoords.x, lastDictCoords.y, true);
+    }
+
+    async function translateSelectionDirectly(text, targetLang, x, y, keepPosition = false, selRect = null) {
+        const pop = document.getElementById('dict-result-popover');
+        const titleEl = document.getElementById('dict-popover-title');
+        const origLabelEl = document.getElementById('dict-orig-label');
+        const transLabelEl = document.getElementById('dict-trans-label');
+        const origEl = document.getElementById('dict-orig-text');
+        const transEl = document.getElementById('dict-trans-text');
+        const targetSel = document.getElementById('dict-target-lang');
+        const replaceBtn = document.getElementById('dict-btn-replace');
+        if (!pop || !origEl || !transEl) return;
+
+        lastTranslatedLang = targetLang;
+        lastDetectedSourceLang = guessLanguageByText(text);
+        currentTranslatedResult = '';
+        if (targetSel) targetSel.value = targetLang;
+        if (titleEl) titleEl.textContent = '即時翻譯';
+        if (replaceBtn) replaceBtn.style.display = (dictSourceInputEl && dictSourceRange) ? 'inline-flex' : 'none';
+
+        if (origLabelEl) origLabelEl.textContent = `原文（${getFullLangName(lastDetectedSourceLang)}）`;
+        if (transLabelEl) transLabelEl.textContent = `譯文（${getFullLangName(targetLang)}）`;
+
+        origEl.classList.remove('expanded');
+        origEl.textContent = text;
+        transEl.textContent = '翻譯中...';
+        if (!keepPosition) positionPopoverSmart(pop, x, y, selRect);
+        pop.classList.add('open');
+
+        try {
+            const res = await performSmartTranslateWithMeta(text, targetLang);
+            currentTranslatedResult = res.translated || '';
+            if (res.detectedLang) {
+                lastDetectedSourceLang = res.detectedLang;
+                if (origLabelEl) origLabelEl.textContent = `原文（${getFullLangName(res.detectedLang)}）`;
+            }
+            transEl.textContent = currentTranslatedResult || '無翻譯結果';
+        } catch (err) {
+            transEl.textContent = `翻譯失敗：${err.message || err}`;
+        }
+    }
+
+    function copyDictTranslated() {
+        if (!currentTranslatedResult) return;
+        navigator.clipboard?.writeText(currentTranslatedResult).then(() => {
+            showToast('已複製譯文！');
+        }).catch(() => {});
+    }
+
+    function replaceInputSelectionWithTranslation() {
+        if (!currentTranslatedResult || !dictSourceInputEl || !dictSourceRange) return;
+        const val = dictSourceInputEl.value;
+        const nextVal = val.slice(0, dictSourceRange.start) + currentTranslatedResult + val.slice(dictSourceRange.end);
+        if (dictSourceInputEl === inputBody && nextVal.length > 480) {
+            showToast('替換後字數超過明信片上限（480 字元），請精簡文字！');
+            return;
+        }
+        dictSourceInputEl.value = nextVal;
+        if (dictSourceInputEl === inputBody) {
+            updateCard();
+            updateReflectionGateUI();
+        }
+        closeDictPopover();
+        showToast('已將翻譯結果套用至選取段落！');
+    }
+
+    function speakPopoverOriginal() {
+        if (currentDictSelection) speakTextWithTTS(currentDictSelection, lastDetectedSourceLang);
+    }
+
+    function speakPopoverTranslated() {
+        if (currentTranslatedResult) speakTextWithTTS(currentTranslatedResult, lastTranslatedLang);
+    }
+
+    window.syncMainPageWithTeacherSettings = function syncMainPageWithTeacherSettings() {
+        if (typeof CandleTreeStorage === 'undefined') return;
+        const mode = CandleTreeStorage.getReflectionMode();
+        sessionStorage.setItem(FAC_MODE_SESSION_KEY, mode);
+        const aiMode = CandleTreeStorage.hasTeacherApiKey() ? 'gemini' : 'offline';
+        applyTeacherControlledMode(aiMode, false);
+        updateMainTeacherBtnState();
+    };
+
+    // 10. 主頁 Gemini API Key 與反思門檻快速設定（免密碼；管理樹上卡片才需管理員密碼）
+    function updateMainTeacherBtnState() {
+        const btn = document.getElementById('idx-teacher-btn');
+        const hasKey = (typeof CandleTreeStorage !== 'undefined') && CandleTreeStorage.hasTeacherApiKey();
+        if (btn) {
+            btn.classList.toggle('logged-in', hasKey);
+            btn.setAttribute('data-tip', hasKey ? 'AI 金鑰已啟用（點此修改）' : 'AI 金鑰與反思設定');
+        }
+    }
+
+    function openMainTeacherModal() {
+        if (typeof CandleTreeStorage !== 'undefined') {
+            const cfg = CandleTreeStorage.getTeacherAiConfig();
+            const keyEl = document.getElementById('mt-gemini-key');
+            const modelEl = document.getElementById('mt-gemini-model');
+            const modeEl = document.getElementById('mt-reflection-mode');
+            if (keyEl) keyEl.value = cfg.apiKey || '';
+            if (modelEl) modelEl.value = cfg.model || 'gemini-2.5-flash';
+            if (modeEl) modeEl.value = CandleTreeStorage.getReflectionMode();
+        }
+        const modal = document.getElementById('main-teacher-modal');
+        if (modal) modal.classList.add('open');
+    }
+
+    function closeMainTeacherModal() {
+        const modal = document.getElementById('main-teacher-modal');
+        if (modal) modal.classList.remove('open');
+    }
+
+    function saveMainTeacherSettings() {
+        if (typeof CandleTreeStorage === 'undefined') return;
+        const key = (document.getElementById('mt-gemini-key') || {}).value || '';
+        const model = (document.getElementById('mt-gemini-model') || {}).value || 'gemini-2.5-flash';
+        const refMode = (document.getElementById('mt-reflection-mode') || {}).value || 'gentle';
+
+        CandleTreeStorage.setTeacherAiConfig(key, model);
+        CandleTreeStorage.setReflectionMode(refMode);
+        window.syncMainPageWithTeacherSettings();
+        if (document.getElementById('index-qr-modal').classList.contains('open')) {
+            renderIndexQr();
+        }
+        closeMainTeacherModal();
+        showToast(key.trim()
+            ? '已儲存 Gemini AI 金鑰（安全保留於本機教師端），學生掃碼將自動啟用 AI 陪聊！'
+            : '未設定金鑰：已切換為「免金鑰 3 題反思引導」模式。');
+    }
+
+    function clearMainTeacherKey() {
+        if (typeof CandleTreeStorage === 'undefined') return;
+        const keyEl = document.getElementById('mt-gemini-key');
+        if (keyEl) keyEl.value = '';
+        CandleTreeStorage.setTeacherAiConfig('', (document.getElementById('mt-gemini-model') || {}).value || 'gemini-2.5-flash');
+        window.syncMainPageWithTeacherSettings();
+        if (document.getElementById('index-qr-modal').classList.contains('open')) {
+            renderIndexQr();
+        }
+        showToast('已清除 AI 金鑰，切回「免金鑰反思引導」模式。');
+    }
+
+    updateMainTeacherBtnState();
+
+    const facInputEl = document.getElementById('fac-user-input');
+    if (facInputEl) {
+        facInputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendFacilitatorMessage();
+            }
+        });
+    }
+
+    // 務必先讀取 ?room= 大螢幕房號、初始化教師控制模式與案例頁面
+    initTargetRoomFromUrl();
+    applyTeacherControlledMode(resolveInitialTeacherAiMode(), false);
+    initPage();
+
     if (typeof BigScreenHost !== 'undefined') {
         BigScreenHost.startHost();
         BigScreenHost.onStatusChange(() => {
@@ -1981,6 +3705,107 @@
         });
     }
 </script>
+<!-- 反白右鍵直接即時中英翻譯與喇叭播放卡片 -->
+<button type="button" class="touch-translate-pill" id="touch-translate-pill" onclick="openMenuFromTouchPill()">
+    <i class="fa-solid fa-language"></i> 翻譯
+</button>
+
+<div class="dict-result-popover" id="dict-result-popover" role="dialog" aria-label="即時翻譯">
+    <div class="dict-popover-head">
+        <span style="display:inline-flex; align-items:center; gap:6px;"><i class="fa-solid fa-language" style="color:#0f172a;"></i> <span id="dict-popover-title">即時翻譯</span></span>
+        <div style="display:inline-flex; align-items:center; gap:6px;">
+            <select id="dict-target-lang" class="dict-target-select" onchange="onDictTargetLangChange()" aria-label="切換目標語言">
+                <option value="zh-TW">譯為繁中</option>
+                <option value="en">譯為英文</option>
+                <option value="fr">譯為法文</option>
+                <option value="es">譯為西文</option>
+                <option value="ar">譯為阿文</option>
+                <option value="ru">譯為俄文</option>
+            </select>
+            <button type="button" class="dict-popover-close" onclick="closeDictPopover()" aria-label="關閉">×</button>
+        </div>
+    </div>
+    <div class="dict-popover-body">
+        <div class="dict-row-box">
+            <div class="dict-row-content">
+                <div class="dict-row-label" id="dict-orig-label">原文</div>
+                <div class="dict-row-text" id="dict-orig-text" dir="auto" onclick="this.classList.toggle('expanded')" title="點擊展開或收合"></div>
+            </div>
+            <button type="button" class="dict-tts-btn secondary" onclick="speakPopoverOriginal()" title="播放原文語音" aria-label="播放原文語音" style="flex-shrink:0; padding:7px 9px;">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+        <div class="dict-row-box translated">
+            <div class="dict-row-content">
+                <div class="dict-row-label" id="dict-trans-label">譯文</div>
+                <div class="dict-row-text" id="dict-trans-text" dir="auto"></div>
+            </div>
+            <button type="button" class="dict-tts-btn" onclick="speakPopoverTranslated()" title="播放譯文語音" aria-label="播放譯文語音" style="flex-shrink:0; padding:7px 9px;">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </div>
+    <div class="dict-footer-bar">
+        <button type="button" class="dict-mini-btn" onclick="copyDictTranslated()">
+            <i class="fa-regular fa-copy"></i> 複製譯文
+        </button>
+        <button type="button" class="dict-mini-btn primary" id="dict-btn-replace" style="display:none;" onclick="replaceInputSelectionWithTranslation()">
+            <i class="fa-solid fa-check"></i> 替換選取段
+        </button>
+    </div>
+</div>
+
+<!-- 主頁 AI 金鑰與反思模式快速設定彈窗（免密碼；管理卡片才需密碼） -->
+<div class="main-teacher-backdrop" id="main-teacher-modal" role="dialog" aria-label="AI 金鑰與反思模式設定">
+    <div class="main-teacher-box">
+        <div class="main-teacher-head">
+            <h3><i class="fa-solid fa-key"></i> AI 金鑰與反思模式設定</h3>
+            <button type="button" class="main-teacher-close" onclick="closeMainTeacherModal()" aria-label="關閉">×</button>
+        </div>
+
+        <div id="mt-config-pane">
+            <p style="font-size:0.82rem; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; padding:8px 10px; border-radius:8px; margin-bottom:12px;">
+                <i class="fa-solid fa-shield-halved"></i> 金鑰僅安全保留於教師本機瀏覽器，絕不會放入 QR Code 或傳給學生手機（如需編輯／刪除樹上卡片，請至 3D 蠟燭樹點右上角鎖頭登入）。
+            </p>
+            <div class="form-group">
+                <label for="mt-gemini-key">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Google Gemini API Key（選填）：
+                    <a href="#guide" onclick="event.preventDefault(); document.getElementById('mt-key-guide').style.display = (document.getElementById('mt-key-guide').style.display === 'none' ? 'block' : 'none');" style="font-size:0.78rem; color:#2563eb; margin-left:6px;">(如何免費取得？)</a>
+                </label>
+                <input type="password" id="mt-gemini-key" class="form-control" placeholder="留白則為免金鑰 3 題反思引導...">
+            </div>
+            <div id="mt-key-guide" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px; font-size:0.8rem; color:#334155; margin-bottom:10px; line-height:1.55;">
+                <strong>5 步驟免費取得 Gemini API 金鑰：</strong><br>
+                1. 前往 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style="color:#2563eb; text-decoration:underline;">Google AI Studio</a> 並登入 Google 帳號。<br>
+                2. 點擊「Create API key」。<br>
+                3. 選擇或建立一個 Google Cloud 專案。<br>
+                4. 複製產生的金鑰（<code>AIza...</code>）並貼到上方欄位。<br>
+                5. 按下方「儲存並套用」，學生掃碼即自動啟用 AI 陪聊！
+            </div>
+            <div class="form-group">
+                <label for="mt-gemini-model"><i class="fa-solid fa-microchip"></i> AI 模型：</label>
+                <select id="mt-gemini-model" class="form-control">
+                    <option value="gemini-2.5-flash">gemini-2.5-flash（推薦，快速免費額度高）</option>
+                    <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                    <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="mt-reflection-mode"><i class="fa-solid fa-scale-balanced"></i> 學生反思門檻模式：</label>
+                <select id="mt-reflection-mode" class="form-control">
+                    <option value="gentle">溫和版（明信片預設空白＋禁止照抄範本）</option>
+                    <option value="strict">嚴格版（完成反思後才解鎖送出與下載）</option>
+                </select>
+            </div>
+            <div class="main-teacher-btn-row">
+                <button type="button" class="mt-btn mt-btn-secondary" onclick="closeMainTeacherModal()">取消</button>
+                <button type="button" class="mt-btn mt-btn-danger" onclick="clearMainTeacherKey()"><i class="fa-solid fa-eraser"></i> 清除金鑰</button>
+                <button type="button" class="mt-btn mt-btn-primary" onclick="saveMainTeacherSettings()"><i class="fa-solid fa-check"></i> 儲存並套用</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- 載入 3D 蠟燭樹希望森林視圖模組 -->
 <script src="candle-tree-3d.js?v=20261213"></script>
 <script>

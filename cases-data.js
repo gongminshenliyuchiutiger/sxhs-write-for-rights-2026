@@ -1,4 +1,4 @@
-// 2026 寫信馬拉松（Write for Rights 2026）國際特赦組織台灣分會 8 大聲援案例教學資料庫
+// 2026 寫信馬拉松（Write for Rights 2026）國際特赦組織臺灣分會 8 大聲援案例教學資料庫
 
 const WRITE_FOR_RIGHTS_2026_CASES = [
     {
@@ -76,18 +76,18 @@ Yours sincerely,`,
         solidarity: {
             badge: "對象 2：阿亞齊・哈瑪米與他的家人",
             demand: "訴求：致敬他的勇氣並傳遞全球支持",
-            desc: "讓阿亞齊與他的家人知道，他在法庭內外為正義所做的堅持，正激勵著台灣與世界各地的人們。",
+            desc: "讓阿亞齊與他的家人知道，他在法庭內外為正義所做的堅持，正激勵著臺灣與世界各地的人們。",
             enLabel: "英文 / 法文聲援",
             enText: `Dear Ayachi,
 We stand with you from Taiwan. Your lifelong courage in defending justice and human rights inspires people around the world. You are not alone, and we will keep calling for your freedom!
 
 Cher Ayachi, nous sommes solidaires avec vous depuis Taïwan. Vous n'êtes pas seul !
-(法文：親愛的阿亞齊，我們在台灣與您同在。您並不孤單！)`,
+(法文：親愛的阿亞齊，我們在臺灣與您同在。您並不孤單！)`,
             zhLabel: "中文版本(參考用)",
             zhText: `親愛的阿亞齊與您的家人：
 聽見您為司法獨立與無辜者挺身而出的故事，我們深受感動。
 捍衛人權絕不是罪行，您的勇氣穿越國界，照亮了許多人的心。
-請一定要保重身體，我們在台灣與全球無數支持者會持續為您發聲，直到您重獲自由！`
+請一定要保重身體，我們在臺灣與全球無數支持者會持續為您發聲，直到您重獲自由！`
         },
         postcard: {
             fileSlug: "Ayachi_Hammami",
@@ -117,7 +117,7 @@ Cher Ayachi, nous sommes solidaires avec vous depuis Taïwan. Vous n'êtes pas s
             {
                 type: "child",
                 question: "如果你是一位熱愛祖先土地的原住民族青年...",
-                text: "你來自人數稀少的西伯利亞塞爾庫普原住民族，眼看著家鄉的傳統領域因氣候變遷與過度開發而逐漸消失，族語面臨失傳。你走上國際氣候舞台，溫和而堅定地為族人與地球發聲，卻在回國後被貼上「恐怖組織」的標籤，面臨長達 20 年的牢獄威脅……"
+                text: "你來自人數稀少的西伯利亞塞爾庫普原住民族，眼看著家鄉的傳統領域因氣候變遷與過度開發而逐漸消失，族語面臨失傳。你走上國際氣候舞臺，溫和而堅定地為族人與地球發聲，卻在回國後被貼上「恐怖組織」的標籤，面臨長達 20 年的牢獄威脅……"
             },
             {
                 type: "parent",
@@ -170,7 +170,7 @@ Yours sincerely,`,
         solidarity: {
             badge: "對象 2：達莉婭・葉格列娃與她的親友族人",
             demand: "訴求：向氣候與原權守護者致敬與打氣",
-            desc: "告訴達莉婭，台灣同樣有豐富多元的原住民族文化，我們深深理解守護土地與族語的珍貴，會與她站在一起。",
+            desc: "告訴達莉婭，臺灣同樣有豐富多元的原住民族文化，我們深深理解守護土地與族語的珍貴，會與她站在一起。",
             enLabel: "英文 / 俄文聲援",
             enText: `Dear Daria,
 We are sending you warmth and strength from Taiwan. Thank you for courageously defending Indigenous peoples' rights and our shared planet. Your voice matters, and the world is standing with you!
@@ -180,7 +180,7 @@ We are sending you warmth and strength from Taiwan. Thank you for courageously d
             zhLabel: "中文版本(參考用)",
             zhText: `親愛的達莉婭與您的家人：
 謝謝妳勇敢守護塞爾庫普族的文化、語言與我們的地球氣候。
-在遙遠的台灣，我們非常欽佩妳的溫柔與堅定。保護土地與族人從來不是犯罪！
+在遙遠的臺灣，我們非常欽佩妳的溫柔與堅定。保護土地與族人從來不是犯罪！
 請保持希望與力量，我們會持續為妳發聲，期待妳平安重獲自由的那一天。`
         },
         postcard: {
@@ -274,7 +274,7 @@ Tuko pamoja nanyi! Msiache matumaini!
             zhLabel: "中文版本(參考用)",
             zhText: `親愛的亨佛萊母親與家人：
 得知亨佛萊失蹤的消息，我們感到無比揪心與難過。
-請您知道，在遙遠的台灣有許多人正為亨佛萊祈禱，也持續寫信向當局要求公開真相、讓他平安回家。
+請您知道，在遙遠的臺灣有許多人正為亨佛萊祈禱，也持續寫信向當局要求公開真相、讓他平安回家。
 您並不孤單，世界沒有遺忘亨佛萊，我們會一直陪著您堅持下去。`
         },
         postcard: {
@@ -369,7 +369,7 @@ We are thinking of you both from Taiwan. Your fearless love for justice and your
             zhText: `親愛的伊曼與哈迪：
 聽見你們為弱勢發聲、彼此扶持卻被迫分離的故事，我們既心疼又深感敬佩。
 在網路上說真話、在法庭上守護無辜者，是世界上最珍貴的勇氣。
-我們在台灣為你們加油，願你們平安堅強，早日重獲自由、重新牽起彼此的手！`
+我們在臺灣為你們加油，願你們平安堅強，早日重獲自由、重新牽起彼此的手！`
         },
         postcard: {
             fileSlug: "Imaan_and_Hadi",
@@ -458,7 +458,7 @@ Yours sincerely,`,
 We are sending you our deepest love and warm hugs from Taiwan. Your kindness and courage have not been forgotten. We will keep calling for your freedom until you can hold each other at home again!
 
 أنتِ لستِ وحدكِ، نحن معكِ من تايوان!
-(阿拉伯語：妳並不孤單，我們在台灣與妳同在！)`,
+(阿拉伯語：妳並不孤單，我們在臺灣與妳同在！)`,
             zhLabel: "中文版本(參考用)",
             zhText: `親愛的瑪爾瓦與可愛的女兒：
 聽見妳們分離六年的故事，我們非常心疼。
@@ -552,13 +552,13 @@ Yours sincerely,`,
             enText: `Dear Owen,
 We are thinking of you from Taiwan. Your courage in standing up for freedom and dignity inspires people around the world. You are not forgotten, and you are not alone.
 
-鄒家成加油！我哋冇忘記你，喺台灣一直撐住你，願你平安保重！
-(粵語：鄒家成加油！我們沒有忘記你，在台灣一直支持著你，願你平安保重！)`,
+鄒家成加油！我哋冇忘記你，喺臺灣一直撐住你，願你平安保重！
+(粵語：鄒家成加油！我們沒有忘記你，在臺灣一直支持著你，願你平安保重！)`,
             zhLabel: "中文版本(參考用)",
             zhText: `親愛的鄒家成與您的親友：
 聽見您的故事，我們感到非常心痛，也深深敬佩您的勇氣。
 和平表達意見、爭取民主從來不是犯罪。
-我們在台灣持續關注著您，願這封信能穿越高牆，帶給您一點光亮與溫暖。
+我們在臺灣持續關注著您，願這封信能穿越高牆，帶給您一點光亮與溫暖。
 請一定要保重身體，不要放棄希望，我們與您同在。
 
 (你也可以畫上一根蠟燭或一朵小花在旁邊)`
@@ -643,16 +643,16 @@ Yours sincerely,`,
         solidarity: {
             badge: "對象 2：羅基亞圖・敦比亞（「甜椒玫瑰」）與她的親友",
             demand: "訴求：把跨越海洋的鼓勵送給溫暖的「甜椒玫瑰」",
-            desc: "寫信給羅基亞圖，謝謝她總是為弱勢女性與普通百姓發聲，並告訴她台灣有許多人正為她加油。",
+            desc: "寫信給羅基亞圖，謝謝她總是為弱勢女性與普通百姓發聲，並告訴她臺灣有許多人正為她加油。",
             enLabel: "英文 / 法文聲援",
             enText: `Dear Rokiatou,
 Greetings from Taiwan! Your compassion for women and your courage to speak the truth about daily life inspire people all around the world. You are not alone, and we are calling for your freedom!
 
 Chère Rokiatou, courage ! Nous pensons à vous depuis Taïwan et nous ne vous oublions pas !
-(法文：親愛的羅基亞圖，加油！我們在台灣惦記著妳，絕不會忘記妳！)`,
+(法文：親愛的羅基亞圖，加油！我們在臺灣惦記著妳，絕不會忘記妳！)`,
             zhLabel: "中文版本(參考用)",
             zhText: `親愛的「甜椒玫瑰」羅基亞圖：
-妳幫助弱勢女性、替普通百姓說出生活心聲的善良與勇氣，跨越了海洋感動了遠在台灣的我們！
+妳幫助弱勢女性、替普通百姓說出生活心聲的善良與勇氣，跨越了海洋感動了遠在臺灣的我們！
 關心人民的溫飽從來不是罪。請一定要保重身體、保持微笑，我們會持續為妳發聲，期待妳早日重獲自由！`
         },
         postcard: {
@@ -736,18 +736,18 @@ Yours sincerely,`,
         solidarity: {
             badge: "對象 2：露絲・洛佩茲與她的家人",
             demand: "訴求：跨越太平洋送去支持，向揭弊勇氣致敬",
-            desc: "寫信給露絲與她的家人，告訴她們「真理與勇氣不會被高牆關住」，台灣有許多人正為她發聲。",
+            desc: "寫信給露絲與她的家人，告訴她們「真理與勇氣不會被高牆關住」，臺灣有許多人正為她發聲。",
             enLabel: "英文 / 西班牙語聲援",
             enText: `Dear Ruth,
 We are sending you strength and solidarity from Taiwan. Your fearless commitment to truth, transparency, and human rights inspires us all. You are not alone!
 
 ¡Querida Ruth, no estás sola! Desde Taiwán exigimos tu libertad. ¡Mucha fuerza!
-(西班牙語：親愛的露絲，妳並不孤單！我們從台灣要求釋放妳，加油！)`,
+(西班牙語：親愛的露絲，妳並不孤單！我們從臺灣要求釋放妳，加油！)`,
             zhLabel: "中文版本(參考用)",
             zhText: `親愛的露絲與您的家人：
 謝謝妳在艱難的時刻依然勇敢揭露真相、守護人民的權利。
 清廉與正義需要像妳這樣無畏的守護者，妳的付出全世界都看見了！
-我們在台灣與妳同在，請保重身體，願妳早日平安回到家人身邊！`
+我們在臺灣與妳同在，請保重身體，願妳早日平安回到家人身邊！`
         },
         postcard: {
             fileSlug: "Ruth_Lopez",
