@@ -11,17 +11,23 @@
 
 <!-- 引入 Font Awesome 6 Free -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<!-- 引入 3D 蠟燭樹視圖作用域樣式 -->
+<link rel="stylesheet" href="tree-view.css?v=20261213" />
 
-<!-- 引入 html2canvas 用於截圖下載 -->
+<!-- 引入 html2canvas、QRCode、PeerJS、Three.js、jsPDF、JSZip -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<!-- 引入 QRCode.js 用於課堂學生掃描寫明信片 -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<!-- 引入 PeerJS 用於免帳號 P2P 直傳明信片至教室大螢幕 -->
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<!-- 引入 2026 全案例資料、3D 蠟燭樹共用儲存模組與 Lo-Fi 輕音樂 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<!-- 引入 2026 全案例資料、共用儲存、Lo-Fi 輕音樂與常駐大屏 P2P 模組 -->
 <script src="cases-data.js"></script>
 <script src="tree-storage.js"></script>
 <script src="lofi-music.js"></script>
+<script src="bigscreen-host.js"></script>
 
 <style>
     :root {
@@ -873,7 +879,7 @@
     .footer-fb-link i { font-size: 1.2rem; }
     .footer-copyright { color: #666; font-size: 0.92rem; }
 
-    .mascot-container { position: fixed; bottom: 24px; left: 24px; width: 124px; height: auto; z-index: 9999; cursor: grab; transition: transform 0.2s ease; touch-action: none; user-select: none; }
+    .mascot-container { position: fixed; bottom: 24px; left: 24px; width: 124px; height: auto; z-index: 10035; cursor: grab; transition: transform 0.2s ease; touch-action: none; user-select: none; }
     .mascot-container.dragging { cursor: grabbing; transition: none; }
     .mascot-img { width: 100%; height: auto; filter: drop-shadow(0 5px 5px rgba(0,0,0,0.3)); pointer-events: none; -webkit-user-drag: none; }
     .mascot-container:hover .mascot-img { animation: bounce 1s infinite alternate; }
@@ -942,7 +948,7 @@
             <div class="team-title">新北市立雙溪高中寫信馬拉松課程團隊</div>
             <div class="team-names">張雯瑛、馬久惠、紀筑婷、吳俊穎、邱俐瑜</div>
             <div>
-                <a href="tree.html" class="header-tree-cta">
+                <a href="#tree" onclick="event.preventDefault(); openCandleTreeView();" class="header-tree-cta">
                     <svg class="candle-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10.4 4.1 9.6 5.6 9.6 6.9a2.4 2.4 0 0 0 4.8 0C14.4 5.6 13.6 4.1 12 2zm-.6 7.8h1.2V11h-1.2V9.8zM8.5 11.5h7a1 1 0 0 1 1 1V20h1.5v2H6v-2h1.5v-7.5a1 1 0 0 1 1-1zm1.5 2.5v2.2c0 .6.4 1 1 1s1-.4 1-1V14h-2z"/></svg>
                     進入 3D 蠟燭樹希望森林
                     <i class="fa-solid fa-arrow-right"></i>
@@ -1217,7 +1223,7 @@
                 </div>
                 <div class="p2p-send-feedback" id="p2p-send-feedback"></div>
                 <div style="margin-top: 10px; text-align: center;">
-                    <a href="tree.html" style="color: #1b4332; font-weight: 700; font-size: 0.9rem; text-decoration: none;">
+                    <a href="#tree" onclick="event.preventDefault(); openCandleTreeView();" style="color: #1b4332; font-weight: 700; font-size: 0.9rem; text-decoration: none;">
                         <i class="fa-solid fa-cubes"></i> 直接前往 3D 蠟燭樹希望森林 <i class="fa-solid fa-arrow-right"></i>
                     </a>
                 </div>
@@ -1247,7 +1253,7 @@
 
 <!-- 右下角簡約純符號浮動按鈕群組 -->
 <div class="floating-action-stack">
-    <a href="tree.html" class="floating-circle-btn floating-tree-btn" data-tip="3D 蠟燭樹希望森林" aria-label="3D 蠟燭樹希望森林">
+    <a href="#tree" onclick="event.preventDefault(); openCandleTreeView();" class="floating-circle-btn floating-tree-btn" data-tip="3D 蠟燭樹希望森林" aria-label="3D 蠟燭樹希望森林">
         <svg class="candle-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10.4 4.1 9.6 5.6 9.6 6.9a2.4 2.4 0 0 0 4.8 0C14.4 5.6 13.6 4.1 12 2zm-.6 7.8h1.2V11h-1.2V9.8zM8.5 11.5h7a1 1 0 0 1 1 1V20h1.5v2H6v-2h1.5v-7.5a1 1 0 0 1 1-1zm1.5 2.5v2.2c0 .6.4 1 1 1s1-.4 1-1V14h-2z"/></svg>
     </a>
     <button type="button" class="floating-circle-btn floating-music-btn" id="idx-lofi-btn" onclick="toggleIndexLofi()" data-tip="Lo-Fi 輕音樂" aria-label="Lo-Fi 輕音樂">
@@ -1559,7 +1565,9 @@
             const hangLabel = document.getElementById('hang-tree-label');
             if (banner) banner.classList.add('active');
             if (bannerText) bannerText.textContent = `正在連線至教室大螢幕（房號 ${targetBigScreenRoom.slice(-6)}）...`;
-            if (hangIcon) hangIcon.className = 'fa-solid fa-paper-plane';
+            if (hangIcon && hangIcon.tagName.toLowerCase() === 'i') {
+                hangIcon.className = 'fa-solid fa-paper-plane';
+            }
             if (hangLabel) hangLabel.textContent = '傳送到大螢幕 3D 蠟燭樹';
 
             // 進入頁面立即預先連線與握手，確保按下送出時秒傳到大螢幕！
@@ -1734,9 +1742,9 @@
             return;
         }
 
-        // 一般單機模式：跳轉至本機 3D 蠟燭樹頁面
-        const encoded = CandleTreeStorage.encodeCardForUrl(savedCard);
-        window.location.href = `tree.html?focus=${encodeURIComponent(c.id)}&new=${encodeURIComponent(savedCard.id)}&payload=${encodeURIComponent(encoded)}`;
+        // 一般單機／大屏本機模式：直接無縫開啟 3D 蠟燭樹並聚焦該棵樹！
+        openCandleTreeView(c.id, savedCard.id);
+        showToast(`你的明信片已掛上「${c.region}・${c.name}」的 3D 蠟燭樹！`);
     }
 
     // 5. 初始化（支援 URL #case=xxx 直接開啟指定案例）
@@ -1827,20 +1835,21 @@
         if (!base.endsWith('/')) base += '/';
         const target = document.getElementById('idx-qr-target').value;
 
-        // 自動讀取本機大屏（tree.html）已建立的房號，或目前網址上的房號
-        const activeHostRoom = targetBigScreenRoom || localStorage.getItem('sxhs_w4r_2026_active_host_room') || '';
+        // 直接讀取本頁常駐大屏 P2P 房號（免另開分頁！）
+        const hostRoom = (typeof BigScreenHost !== 'undefined' && BigScreenHost.getRoomId()) || '';
+        const activeHostRoom = targetBigScreenRoom || hostRoom || localStorage.getItem('sxhs_w4r_2026_active_host_room') || '';
         const statusEl = document.getElementById('idx-qr-room-status');
         if (statusEl) {
             if (activeHostRoom) {
                 statusEl.style.background = '#dcfce7';
                 statusEl.style.color = '#14532d';
                 statusEl.style.border = '1px solid #22c55e';
-                statusEl.innerHTML = `<i class="fa-solid fa-tower-broadcast"></i> 已綁定大屏（房號 ${activeHostRoom.slice(-6)}）<br><span style="font-weight:500; font-size:0.74rem;">請務必同時保持 <a href="tree.html" target="_blank" style="color:#14532d; text-decoration:underline; font-weight:700;">3D 蠟燭樹（tree.html）</a> 開啟，學生才能即時上傳！</span>`;
+                statusEl.innerHTML = `<i class="fa-solid fa-tower-broadcast"></i> 大屏即時收件中（房號 ${activeHostRoom.slice(-6)}）｜免開第二分頁，學生送出將直接掛上本頁 3D 蠟燭樹！`;
             } else {
                 statusEl.style.background = '#fef9c3';
                 statusEl.style.color = '#713f12';
                 statusEl.style.border = '1px solid #eab308';
-                statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> 需同時開啟 <a href="tree.html" target="_blank" style="color:#000; text-decoration:underline; font-weight:900;">3D 蠟燭樹（tree.html）</a> 才能讓學生掃碼上傳至大屏！`;
+                statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 正在啟動大屏即時收件房號...`;
             }
         }
 
@@ -1848,7 +1857,7 @@
         let caption = '2026 寫信馬拉松｜掃描寫明信片';
         const roomQuery = activeHostRoom ? `?room=${encodeURIComponent(activeHostRoom)}` : '';
         if (target === 'tree-all') {
-            url = base + 'tree.html';
+            url = base + 'index.html?view=tree';
             caption = '2026 3D 蠟燭樹希望森林';
         } else if (target.startsWith('case:')) {
             const cid = target.slice(5);
@@ -1940,13 +1949,56 @@
     function toggleIndexLofi() {
         if (typeof LofiMusicPlayer === 'undefined') return;
         const playing = LofiMusicPlayer.toggle();
-        const btn = document.getElementById('idx-lofi-btn');
-        if (btn) {
-            btn.classList.toggle('playing', playing);
-            btn.setAttribute('data-tip', playing ? 'Lo-Fi 播放中（點擊暫停）' : 'Lo-Fi 輕音樂');
-        }
         showToast(playing ? '已開啟溫馨 Lo-Fi 輕音樂' : '已暫停 Lo-Fi 輕音樂');
     }
+
+    if (typeof LofiMusicPlayer !== 'undefined') {
+        LofiMusicPlayer.onChange((playing) => {
+            const btn = document.getElementById('idx-lofi-btn');
+            if (btn) {
+                btn.classList.toggle('playing', playing);
+                btn.setAttribute('data-tip', playing ? 'Lo-Fi 播放中（點擊暫停）' : 'Lo-Fi 輕音樂');
+            }
+        });
+    }
+
+    function openCandleTreeView(focusCaseId = 'all', newCardId = null) {
+        if (typeof window.CandleTreeView !== 'undefined') {
+            window.CandleTreeView.open(focusCaseId, newCardId);
+        }
+    }
+
+    if (typeof BigScreenHost !== 'undefined') {
+        BigScreenHost.startHost();
+        BigScreenHost.onStatusChange(() => {
+            if (document.getElementById('index-qr-modal').classList.contains('open')) {
+                renderIndexQr();
+            }
+        });
+        BigScreenHost.onCardReceived((saved) => {
+            const c = WRITE_FOR_RIGHTS_2026_CASES.find(x => x.id === saved.caseId) || WRITE_FOR_RIGHTS_2026_CASES[0];
+            showToast(`收到「${saved.from || '同學'}」的明信片，已掛上 ${c.region}・${c.name} 3D 蠟燭樹！`);
+        });
+    }
+</script>
+<!-- 載入 3D 蠟燭樹希望森林視圖模組 -->
+<script src="candle-tree-3d.js?v=20261213"></script>
+<script>
+    (function checkInitialTreeViewParam() {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('view') === 'tree') {
+            const focus = params.get('focus') || 'all';
+            const newId = params.get('new') || null;
+            const payload = params.get('payload');
+            if (payload && typeof CandleTreeStorage !== 'undefined') {
+                const dec = CandleTreeStorage.decodeCardFromUrl(payload);
+                if (dec && dec.id && !CandleTreeStorage.getCards().some(c => c.id === dec.id)) {
+                    CandleTreeStorage.addCard(dec);
+                }
+            }
+            setTimeout(() => openCandleTreeView(focus, newId), 80);
+        }
+    })();
 </script>
 </body>
 </html>
