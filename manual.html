@@ -6,8 +6,9 @@
     <title>教師使用說明書｜2026 寫信馬拉松 Write for Rights</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="i18n.js?v=20261217"></script>
     <style>
         :root {
             --primary-yellow: #ffeb00;
@@ -18,11 +19,38 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            font-family: 'Noto Sans TC', sans-serif;
+            font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif;
             background: var(--bg-cream);
             color: #1e293b;
             line-height: 1.75;
         }
+        html[data-lang="ko"] body,
+        html[data-lang="ko"] button {
+            font-family: 'Noto Sans KR', 'Noto Sans TC', sans-serif;
+        }
+        .lang-switcher {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1.5px solid rgba(255, 235, 0, 0.55);
+            border-radius: 999px;
+            padding: 3px;
+        }
+        .lang-btn {
+            background: transparent;
+            color: #e2e8f0;
+            border: none;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif;
+            transition: all 0.16s ease;
+        }
+        .lang-btn:hover { color: var(--primary-yellow); }
+        .lang-btn.active { background: var(--primary-yellow); color: #000; }
         .top-nav {
             position: sticky;
             top: 0;
@@ -317,34 +345,39 @@
 <nav class="top-nav">
     <div class="brand">
         <i class="fa-solid fa-book-open"></i>
-        <span>教師使用說明書｜2026 寫信馬拉松 Write for Rights</span>
+        <span data-i18n="manual.brand">教師使用說明書｜2026 寫信馬拉松 Write for Rights</span>
     </div>
-    <div class="nav-actions">
-        <a href="index.html" class="nav-btn">
-            <i class="fa-solid fa-pen-to-square"></i> 回到寫明信片主頁
+    <div class="nav-actions" style="align-items:center;">
+        <div class="lang-switcher" role="group" aria-label="Language">
+            <button type="button" class="lang-btn" data-lang-btn="zh" onclick="I18n.setLang('zh')">繁中</button>
+            <button type="button" class="lang-btn" data-lang-btn="en" onclick="I18n.setLang('en')">EN</button>
+            <button type="button" class="lang-btn" data-lang-btn="ko" onclick="I18n.setLang('ko')">한국어</button>
+        </div>
+        <a href="index.html" class="nav-btn" id="manual-home-link">
+            <i class="fa-solid fa-pen-to-square"></i> <span data-i18n="manual.backHome">回到寫明信片主頁</span>
         </a>
-        <a href="index.html?view=tree" class="nav-btn primary">
-            <i class="fa-solid fa-tree"></i> 進入 3D 蠟燭樹森林
+        <a href="index.html?view=tree" class="nav-btn primary" id="manual-tree-link">
+            <i class="fa-solid fa-tree"></i> <span data-i18n="manual.enterTree">進入 3D 蠟燭樹森林</span>
         </a>
     </div>
 </nav>
 
 <header class="hero">
-    <span class="hero-badge"><i class="fa-solid fa-chalkboard-user"></i> 跨校推廣教師指南</span>
-    <h1>教師使用說明書｜2026 寫信馬拉松 Write for Rights</h1>
-    <p>免帳號、各校大螢幕獨立運作的課堂工具：完整收錄 2026 年國際特赦組織臺灣分會 8 大聲援案例，整合人權思考帶領人、語音輸入／即時翻譯、P2P 掃碼直傳與 3D 蠟燭樹希望森林。</p>
+    <span class="hero-badge"><i class="fa-solid fa-chalkboard-user"></i> <span data-i18n="manual.heroBadge">跨校推廣教師指南</span></span>
+    <h1 data-i18n="manual.heroTitle">教師使用說明書｜2026 寫信馬拉松 Write for Rights</h1>
+    <p data-i18n="manual.heroDesc">免帳號、各校大螢幕獨立運作的課堂工具：完整收錄 2026 年國際特赦組織臺灣分會 8 大聲援案例，整合人權思考帶領人、語音輸入／即時翻譯、P2P 掃碼直傳與 3D 蠟燭樹希望森林。</p>
 </header>
 
 <main class="container">
     <div class="toc-box">
-        <h2><i class="fa-solid fa-compass"></i> 快速導覽目錄</h2>
+        <h2><i class="fa-solid fa-compass"></i> <span data-i18n="manual.tocTitle">快速導覽目錄</span></h2>
         <div class="toc-links">
-            <a href="#sec-overview">1. 各校獨立運作原理</a>
-            <a href="#sec-prep">2. 課前 3 步驟準備</a>
-            <a href="#sec-student">3. 課中學生操作流程</a>
-            <a href="#sec-tools">4. 語音輸入與即時翻譯</a>
-            <a href="#sec-tree">5. 3D 蠟燭樹管理與匯出</a>
-            <a href="#sec-faq">6. 常見問題 FAQ</a>
+            <a href="#sec-overview" data-i18n="manual.toc1">1. 各校獨立運作原理</a>
+            <a href="#sec-prep" data-i18n="manual.toc2">2. 課前 3 步驟準備</a>
+            <a href="#sec-student" data-i18n="manual.toc3">3. 課中學生操作流程</a>
+            <a href="#sec-tools" data-i18n="manual.toc4">4. 語音輸入與即時翻譯</a>
+            <a href="#sec-tree" data-i18n="manual.toc5">5. 3D 蠟燭樹管理與匯出</a>
+            <a href="#sec-faq" data-i18n="manual.toc6">6. 常見問題 FAQ</a>
         </div>
     </div>
 
@@ -352,24 +385,24 @@
     <section class="section-card" id="sec-overview">
         <div class="section-title">
             <i class="fa-solid fa-school"></i>
-            <span>1. 各校獨立運作原理（免註冊、不混雜）</span>
+            <span data-i18n="manual.sec1Title">1. 各校獨立運作原理（免註冊、不混雜）</span>
         </div>
-        <p>本網站採用「<strong>純前端瀏覽器儲存 ＋ P2P 點對點即時傳輸</strong>」設計，任何學校的老師只要打開同一個網址，都能各自獨立帶班使用：</p>
+        <p data-i18n-html="manual.sec1IntroHtml">本網站採用「<strong>純前端瀏覽器儲存 ＋ P2P 點對點即時傳輸</strong>」設計，任何學校的老師只要打開同一個網址，都能各自獨立帶班使用：</p>
         <div class="step-grid">
             <div class="step-item">
-                <span class="step-num">特色 01</span>
-                <h3>每間教室專屬房號</h3>
-                <p>老師開啟網頁後，大螢幕會自動產生一組當次課堂的 P2P 房號。學生掃描您螢幕上的 QR Code 後，明信片只會傳進您這部大螢幕，不會送到別校。</p>
+                <span class="step-num" data-i18n="manual.feat1Tag">特色 01</span>
+                <h3 data-i18n="manual.feat1Title">每間教室專屬房號</h3>
+                <p data-i18n="manual.feat1Desc">老師開啟網頁後，大螢幕會自動產生一組當次課堂的 P2P 房號。學生掃描您螢幕上的 QR Code 後，明信片只會傳進您這部大螢幕，不會送到別校。</p>
             </div>
             <div class="step-item">
-                <span class="step-num">特色 02</span>
-                <h3>免開分頁同時收件</h3>
-                <p>在主頁顯示 QR Code 讓全班掃描的同時，背景已自動開啟大螢幕收件通道；學生送出後會立刻收到 Toast 通知，進入「3D 蠟燭樹希望森林」就能看到全部作品。</p>
+                <span class="step-num" data-i18n="manual.feat2Tag">特色 02</span>
+                <h3 data-i18n="manual.feat2Title">免開分頁同時收件</h3>
+                <p data-i18n="manual.feat2Desc">在主頁顯示 QR Code 讓全班掃描的同時，背景已自動開啟大螢幕收件通道；學生送出後會立刻收到 Toast 通知，進入「3D 蠟燭樹希望森林」就能看到全部作品。</p>
             </div>
             <div class="step-item">
-                <span class="step-num">特色 03</span>
-                <h3>跨電腦帶著走</h3>
-                <p>資料存放在教師電腦瀏覽器中；下課後可一鍵匯出 <code>JSON</code> 備份檔、明信片圖檔或合併 <code>PDF</code>，換教室或備課電腦也能匯入還原。</p>
+                <span class="step-num" data-i18n="manual.feat3Tag">特色 03</span>
+                <h3 data-i18n="manual.feat3Title">跨電腦帶著走</h3>
+                <p data-i18n-html="manual.feat3DescHtml">資料存放在教師電腦瀏覽器中；下課後可一鍵匯出 <code>JSON</code> 備份檔、明信片圖檔或合併 <code>PDF</code>，換教室或備課電腦也能匯入還原。</p>
             </div>
         </div>
     </section>
@@ -378,33 +411,33 @@
     <section class="section-card" id="sec-prep">
         <div class="section-title">
             <i class="fa-solid fa-sliders"></i>
-            <span>2. 課前 3 步驟準備（約 1 分鐘）</span>
+            <span data-i18n="manual.sec2Title">2. 課前 3 步驟準備（約 1 分鐘）</span>
         </div>
         <div class="step-grid">
             <div class="step-item">
-                <span class="step-num">步驟 1</span>
-                <h3>選擇反思模式與是否啟用 AI</h3>
-                <p>點擊主頁右下角 <strong>鑰匙按鈕（<i class="fa-solid fa-key"></i>）</strong>（免輸密碼即可開啟），可選擇學生寫信門檻：</p>
+                <span class="step-num" data-i18n="manual.step1Tag">步驟 1</span>
+                <h3 data-i18n="manual.step1Title">選擇反思模式與是否啟用 AI</h3>
+                <p data-i18n-html="manual.step1DescHtml">點擊主頁右下角 <strong>鑰匙按鈕（<i class="fa-solid fa-key"></i>）</strong>（免輸密碼即可開啟），可選擇學生寫信門檻：</p>
                 <ul class="clean-list" style="margin-top:6px;">
-                    <li><strong>溫和版</strong>：明信片預設空白、禁止完全照抄範例，需至少 15 字。</li>
-                    <li><strong>嚴格版</strong>：須先完成上方思考引導對話，才解鎖下載與掛上 3D 蠟燭樹。</li>
+                    <li data-i18n-html="manual.step1Li1Html"><strong>溫和版</strong>：明信片預設空白、禁止完全照抄範例，需至少 15 字。</li>
+                    <li data-i18n-html="manual.step1Li2Html"><strong>嚴格版</strong>：須先完成上方思考引導對話，才解鎖下載與掛上 3D 蠟燭樹。</li>
                 </ul>
             </div>
             <div class="step-item">
-                <span class="step-num">步驟 2</span>
-                <h3>（選填）貼上教師 Gemini 金鑰</h3>
-                <p>若希望全班學生使用 AI 自由陪聊，老師可於本機貼上自己的 Google Gemini API Key（彈窗內附 5 步驟免費申請教學）。<strong>若不輸入金鑰，系統自動使用內建「免金鑰 3 題反思引導」，完全免費可用。</strong></p>
+                <span class="step-num" data-i18n="manual.step2Tag">步驟 2</span>
+                <h3 data-i18n="manual.step2Title">（選填）貼上教師 Gemini 金鑰</h3>
+                <p data-i18n-html="manual.step2DescHtml">若希望全班學生使用 AI 自由陪聊，老師可於本機貼上自己的 Google Gemini API Key（彈窗內附 5 步驟免費申請教學）。<strong>若不輸入金鑰，系統自動使用內建「免金鑰 3 題反思引導」，完全免費可用。</strong></p>
             </div>
             <div class="step-item">
-                <span class="step-num">步驟 3</span>
-                <h3>投影掃碼 QR Code</h3>
-                <p>點擊主頁右下角 <strong>QR Code 按鈕（<i class="fa-solid fa-qrcode"></i>）</strong>，可選擇讓學生「自由選 8 案」或「鎖定特定案例」寫信。學生掃碼後無須登入即可開始。</p>
+                <span class="step-num" data-i18n="manual.step3Tag">步驟 3</span>
+                <h3 data-i18n="manual.step3Title">投影掃碼 QR Code</h3>
+                <p data-i18n-html="manual.step3DescHtml">點擊主頁右下角 <strong>QR Code 按鈕（<i class="fa-solid fa-qrcode"></i>）</strong>，可選擇讓學生「自由選 8 案」或「鎖定特定案例」寫信。學生掃碼後無須登入即可開始。</p>
             </div>
         </div>
 
         <div class="callout callout-green">
             <i class="fa-solid fa-shield-halved"></i>
-            <div>
+            <div data-i18n-html="manual.sec2CalloutHtml">
                 <strong>金鑰安全防護設計：</strong>教師輸入的 Gemini API Key <strong>只會儲存在教師大螢幕電腦中，絕不會放進 QR Code 或傳送到學生手機</strong>。學生手機透過 P2P 加密通道請教師大螢幕代為呼叫 AI，且學生介面完全沒有金鑰輸入框與模式切換鈕，確保課堂安全。
             </div>
         </div>
@@ -414,24 +447,24 @@
     <section class="section-card" id="sec-student">
         <div class="section-title">
             <i class="fa-solid fa-user-graduate"></i>
-            <span>3. 課中學生操作流程</span>
+            <span data-i18n="manual.sec3Title">3. 課中學生操作流程</span>
         </div>
         <ol style="padding-left:20px; font-size:0.95rem;">
-            <li style="margin-bottom:10px;"><strong>認識案例與觀看影片：</strong>從頂部案例牆選擇 8 位當事人之一，直接在網頁上觀看紀錄片、閱讀同理心換位故事與相關國際人權公約。</li>
-            <li style="margin-bottom:10px;"><strong>與「人權思考帶領人」對話（避免直接照抄）：</strong>
+            <li style="margin-bottom:10px;" data-i18n-html="manual.sec3Li1Html"><strong>認識案例與觀看影片：</strong>從頂部案例牆選擇 8 位當事人之一，直接在網頁上觀看紀錄片、閱讀同理心換位故事與相關國際人權公約。</li>
+            <li style="margin-bottom:10px;"><strong data-i18n="manual.sec3Li2Title">與「人權思考帶領人」對話（避免直接照抄）：</strong>
                 <div class="mode-compare">
                     <div class="mode-box">
-                        <h4><i class="fa-solid fa-compass"></i> 免金鑰 3 題反思引導</h4>
-                        <p style="font-size:0.88rem; color:#475569;">帶領人依「觀察與感受 → 權利與同理 → 行動與聲援」循序提問，並附思考起手式按鈕；完成 3 題後可一鍵組合成個人化草稿。</p>
+                        <h4><i class="fa-solid fa-compass"></i> <span data-i18n="manual.sec3Mode1Title">免金鑰 3 題反思引導</span></h4>
+                        <p style="font-size:0.88rem; color:#475569;" data-i18n="manual.sec3Mode1Desc">帶領人依「觀察與感受 → 權利與同理 → 行動與聲援」循序提問，並附思考起手式按鈕；完成 3 題後可一鍵組合成個人化草稿。</p>
                     </div>
                     <div class="mode-box highlight">
-                        <h4><i class="fa-solid fa-wand-magic-sparkles"></i> Gemini AI 自由陪聊（教師啟用）</h4>
-                        <p style="font-size:0.88rem; color:#475569;">學生可自由提問或分享感受，AI 陪聊至少 2 輪後可選擇繁體中文或英文一鍵生成專屬草稿。</p>
+                        <h4><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="manual.sec3Mode2Title">Gemini AI 自由陪聊（教師啟用）</span></h4>
+                        <p style="font-size:0.88rem; color:#475569;" data-i18n="manual.sec3Mode2Desc">學生可自由提問或分享感受，AI 陪聊至少 2 輪後可選擇繁體中文、英文或韓文一鍵生成專屬草稿。</p>
                     </div>
                 </div>
             </li>
-            <li style="margin-bottom:10px;"><strong>切換寫信對象並調整字體：</strong>在明信片區點選「寫給政府／當局」或「寫給當事人／親友」，兩側會各自保存不同語氣與草稿內容，還可自由切換手寫風、英文草寫等字體與大小。</li>
-            <li><strong>送出掛上大螢幕 3D 蠟燭樹：</strong>填寫署名後點擊「傳送到大螢幕 3D 蠟燭樹」（亦可下載 PNG 明信片留念），作品會即時掛上該案例對應的蠟燭樹並點亮光芒！</li>
+            <li style="margin-bottom:10px;" data-i18n-html="manual.sec3Li3Html"><strong>切換寫信對象並調整字體：</strong>在明信片區點選「寫給政府／當局」或「寫給當事人／親友」，兩側會各自保存不同語氣與草稿內容，還可自由切換手寫風、英文草寫等字體與大小。</li>
+            <li data-i18n-html="manual.sec3Li4Html"><strong>送出掛上大螢幕 3D 蠟燭樹：</strong>填寫署名後點擊「傳送到大螢幕 3D 蠟燭樹」（亦可下載 PNG 明信片留念），作品會即時掛上該案例對應的蠟燭樹並點亮光芒！</li>
         </ol>
     </section>
 
@@ -439,19 +472,19 @@
     <section class="section-card" id="sec-tools">
         <div class="section-title">
             <i class="fa-solid fa-microphone-lines"></i>
-            <span>4. 語音輸入、即時翻譯與語音朗讀（皆可免 AI 使用）</span>
+            <span data-i18n="manual.sec4Title">4. 語音輸入、即時翻譯與語音朗讀（皆可免 AI 使用）</span>
         </div>
         <ul class="clean-list">
-            <li><strong><i class="fa-solid fa-microphone"></i> 語音輸入（麥克風）：</strong>在「人權思考帶領人對話框」與「明信片想說的話」皆設有麥克風按鈕，點擊即可口述輸入繁體中文（建議使用 Chrome、Edge 或 Safari 並允許麥克風權限）。</li>
-            <li><strong><i class="fa-solid fa-language"></i> 反白右鍵即時翻譯 ＋ 喇叭朗讀：</strong>在網頁任何地方（含案例英文信件與輸入框）反白選取字詞並按滑鼠右鍵（手機／平板反白後點浮動「翻譯」小膠囊），會直接跳出翻譯小卡片：
+            <li data-i18n-html="manual.sec4Li1Html"><strong><i class="fa-solid fa-microphone"></i> 語音輸入（麥克風）：</strong>在「人權思考帶領人對話框」與「明信片想說的話」皆設有麥克風按鈕，點擊即可依目前介面語系口述輸入（建議使用 Chrome、Edge 或 Safari 並允許麥克風權限）。</li>
+            <li><span data-i18n-html="manual.sec4Li2Html"><strong><i class="fa-solid fa-language"></i> 反白右鍵即時翻譯 ＋ 喇叭朗讀：</strong>在網頁任何地方（含案例英文信件與輸入框）反白選取字詞並按滑鼠右鍵（手機／平板反白後點浮動「翻譯」小膠囊），會直接跳出翻譯小卡片：</span>
                 <ul class="clean-list">
-                    <li>自動識別原文語言（中、英、法、西、阿、俄等）並翻為中文或英文，可隨時切換目標語言。</li>
-                    <li>原文與譯文右側皆附 <strong>喇叭圖示（<i class="fa-solid fa-volume-high"></i>）</strong>，點擊即可念出聲音。</li>
-                    <li>若在明信片輸入框內反白，卡片底部可一鍵「替換選取段」。</li>
+                    <li data-i18n="manual.sec4Sub1">自動識別原文語言（中、英、韓、法、西、阿、俄等）並即時翻譯，可隨時切換目標語言。</li>
+                    <li data-i18n-html="manual.sec4Sub2Html">原文與譯文右側皆附 <strong>喇叭圖示（<i class="fa-solid fa-volume-high"></i>）</strong>，點擊即可念出聲音。</li>
+                    <li data-i18n="manual.sec4Sub3">若在明信片輸入框內反白，卡片底部可一鍵「替換選取段」。</li>
                 </ul>
             </li>
-            <li><strong><i class="fa-solid fa-text-width"></i> 明信片整段翻譯與字數保護：</strong>在明信片「想說的話」下方選擇目標語言並按「翻譯」，可將整封信翻成英文、法文、西班牙文、阿拉伯文或俄文；系統會即時偵測字數與明信片高度，避免文字溢出被裁切。</li>
-            <li><strong><i class="fa-solid fa-music"></i> Lo-Fi 輕音樂：</strong>右下角音樂按鈕可播放柔和的無版權背景輕音樂，營造專注寫信氛圍。</li>
+            <li data-i18n-html="manual.sec4Li3Html"><strong><i class="fa-solid fa-text-width"></i> 明信片整段翻譯與字數保護：</strong>在明信片「想說的話」下方選擇目標語言並按「翻譯」，可將整封信翻成英文、韓文、法文、西班牙文、阿拉伯文、俄文或繁體中文；系統會即時偵測字數與明信片高度，避免文字溢出被裁切。</li>
+            <li data-i18n-html="manual.sec4Li4Html"><strong><i class="fa-solid fa-music"></i> Lo-Fi 輕音樂：</strong>右下角音樂按鈕可播放柔和的無版權背景輕音樂，營造專注寫信氛圍。</li>
         </ul>
     </section>
 
@@ -459,19 +492,19 @@
     <section class="section-card" id="sec-tree">
         <div class="section-title">
             <i class="fa-solid fa-tree"></i>
-            <span>5. 3D 蠟燭樹希望森林：管理、匯出與備份</span>
+            <span data-i18n="manual.sec5Title">5. 3D 蠟燭樹希望森林：管理、匯出與備份</span>
         </div>
-        <p>點擊右下角蠟燭按鈕即可切換至 <strong>3D 蠟燭樹希望森林</strong>（8 棵案例樹環繞中央希望大蠟燭，點擊任意明信片可閱讀完整內容，並支援鍵盤或按鈕在同案例間切換）。</p>
+        <p data-i18n-html="manual.sec5IntroHtml">點擊右下角蠟燭按鈕即可切換至 <strong>3D 蠟燭樹希望森林</strong>（8 棵案例樹環繞中央希望大蠟燭，點擊任意明信片可閱讀完整內容，並支援鍵盤或按鈕在同案例間切換）。</p>
         <div class="callout callout-yellow">
             <i class="fa-solid fa-lock"></i>
-            <div>
+            <div data-i18n-html="manual.sec5CalloutHtml">
                 <strong>管理員操作權限（需密碼）：</strong>瀏覽與調整 AI 金鑰免密碼；但若要「編輯／刪除單張明信片」、「開啟 3D 拖曳移動位置」、「批次修改」、「匯出圖檔／PDF」或「清空學生資料」，請點擊 3D 視圖右上角 <strong>管理員鎖頭（<i class="fa-solid fa-lock"></i>）</strong> 登入。教師管理密碼請向原校承辦或課程推廣團隊洽詢。
             </div>
         </div>
         <ul class="clean-list">
-            <li><strong>匯出圖檔／PDF：</strong>登入後可複選案例與學生名單、自由決定是否包含範例明信片，一鍵打包為個別 PNG 或合併 PDF 供展覽／成果報告使用。</li>
-            <li><strong>匯出／匯入 JSON：</strong>任何使用者皆可匯出 JSON 檔案作為備份，或於另一部電腦匯入還原完整樹上作品。</li>
-            <li><strong>清空全部：</strong>一鍵清除所有學生資料並自動保留 8 棵樹的範例明信片，方便下一班次重新開始。</li>
+            <li data-i18n-html="manual.sec5Li1Html"><strong>匯出圖檔／PDF：</strong>登入後可複選案例與學生名單、自由決定是否包含範例明信片，一鍵打包為個別 PNG 或合併 PDF 供展覽／成果報告使用。</li>
+            <li data-i18n-html="manual.sec5Li2Html"><strong>匯出／匯入 JSON：</strong>任何使用者皆可匯出 JSON 檔案作為備份，或於另一部電腦匯入還原完整樹上作品。</li>
+            <li data-i18n-html="manual.sec5Li3Html"><strong>清空全部：</strong>一鍵清除所有學生資料並自動保留 8 棵樹的範例明信片，方便下一班次重新開始。</li>
         </ul>
     </section>
 
@@ -479,23 +512,23 @@
     <section class="section-card" id="sec-faq">
         <div class="section-title">
             <i class="fa-solid fa-circle-question"></i>
-            <span>6. 常見問題 FAQ</span>
+            <span data-i18n="manual.sec6Title">6. 常見問題 FAQ</span>
         </div>
         <div class="faq-item">
-            <div class="faq-q"><i class="fa-solid fa-q"></i> 為什麼學生掃碼後一直顯示「等待大螢幕連線」或傳送逾時？</div>
-            <div class="faq-a">請確認老師的大螢幕瀏覽器分頁仍維持開啟（不要關閉或讓電腦休眠）。部分校園 Wi-Fi 若封鎖 WebRTC 點對點連線，請學生改用手機 4G/5G 行動網路，或開啟教師電腦手機熱點即可秒傳。</div>
+            <div class="faq-q"><i class="fa-solid fa-q"></i> <span data-i18n="manual.faq1Q">為什麼學生掃碼後一直顯示「等待大螢幕連線」或傳送逾時？</span></div>
+            <div class="faq-a" data-i18n="manual.faq1A">請確認老師的大螢幕瀏覽器分頁仍維持開啟（不要關閉或讓電腦休眠）。部分校園 Wi-Fi 若封鎖 WebRTC 點對點連線，請學生改用手機 4G/5G 行動網路，或開啟教師電腦手機熱點即可秒傳。</div>
         </div>
         <div class="faq-item">
-            <div class="faq-q"><i class="fa-solid fa-q"></i> 為什麼學生手機上看不到輸入 API Key 的地方？</div>
-            <div class="faq-a">這是刻意的安全設計！金鑰僅由教師在自己電腦上輸入與管理。只要教師大螢幕已設定金鑰，學生掃碼進入後就會自動透過教師大螢幕使用 AI 陪聊，完全不會暴露老師的金鑰。</div>
+            <div class="faq-q"><i class="fa-solid fa-q"></i> <span data-i18n="manual.faq2Q">為什麼學生手機上看不到輸入 API Key 的地方？</span></div>
+            <div class="faq-a" data-i18n="manual.faq2A">這是刻意的安全設計！金鑰僅由教師在自己電腦上輸入與管理。只要教師大螢幕已設定金鑰，學生掃碼進入後就會自動透過教師大螢幕使用 AI 陪聊，完全不會暴露老師的金鑰。</div>
         </div>
         <div class="faq-item">
-            <div class="faq-q"><i class="fa-solid fa-q"></i> 沒有申請 Gemini API Key 可以帶這堂課嗎？</div>
-            <div class="faq-a">完全可以！未輸入金鑰時，系統自動啟用「免金鑰 3 題反思引導」，且反白即時翻譯、語音朗讀與語音輸入全部都能正常運作。</div>
+            <div class="faq-q"><i class="fa-solid fa-q"></i> <span data-i18n="manual.faq3Q">沒有申請 Gemini API Key 可以帶這堂課嗎？</span></div>
+            <div class="faq-a" data-i18n="manual.faq3A">完全可以！未輸入金鑰時，系統自動啟用「免金鑰 3 題反思引導」，且反白即時翻譯、語音朗讀與語音輸入全部都能正常運作。</div>
         </div>
         <div class="faq-item">
-            <div class="faq-q"><i class="fa-solid fa-q"></i> 學生按了「寫給政府／當局」或「寫給當事人／親友」但只寫到一半怎麼辦？</div>
-            <div class="faq-a">系統會為每則案例分別保存兩種對象的草稿，切換時不會覆蓋您原本寫好的內容，切回來即可繼續編輯。</div>
+            <div class="faq-q"><i class="fa-solid fa-q"></i> <span data-i18n="manual.faq4Q">學生按了「寫給政府／當局」或「寫給當事人／親友」但只寫到一半怎麼辦？</span></div>
+            <div class="faq-a" data-i18n="manual.faq4A">系統會為每則案例分別保存兩種對象的草稿，切換時不會覆蓋您原本寫好的內容，切回來即可繼續編輯。</div>
         </div>
     </section>
 </main>
@@ -507,11 +540,25 @@
     <div class="footer-copy">Copyright © Liyuchiutiger Gongminshen</div>
 </footer>
 
-<div class="mascot-container" id="draggable-mascot" title="按住我可拖曳到畫面任何地方！">
+<div class="mascot-container" id="draggable-mascot" data-i18n-title="mascot.title" title="按住我可拖曳到畫面任何地方！">
     <img src="image/LiyuChillGuy.svg" alt="Liyu Chill Guy Mascot" class="mascot-img" draggable="false">
 </div>
 
 <script>
+    (function initManualI18n() {
+        if (typeof I18n === 'undefined') return;
+        function syncManualLang() {
+            const lang = I18n.getLang();
+            document.title = I18n.t('meta.manualTitle');
+            I18n.applyToDOM(document);
+            const homeLink = document.getElementById('manual-home-link');
+            const treeLink = document.getElementById('manual-tree-link');
+            if (homeLink) homeLink.href = lang === 'zh' ? 'index.html' : `index.html?lang=${encodeURIComponent(lang)}`;
+            if (treeLink) treeLink.href = lang === 'zh' ? 'index.html?view=tree' : `index.html?view=tree&lang=${encodeURIComponent(lang)}`;
+        }
+        I18n.onChange(syncManualLang);
+        syncManualLang();
+    })();
     (function enableManualMascotDrag() {
         const el = document.getElementById('draggable-mascot');
         if (!el) return;

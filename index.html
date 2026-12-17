@@ -7,7 +7,7 @@
 <!-- 引入 Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Klee+One:wght@400;600&family=Noto+Sans+TC:wght@300;400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Klee+One:wght@400;600&family=Noto+Sans+KR:wght@300;400;700;900&family=Noto+Sans+TC:wght@300;400;700;900&display=swap" rel="stylesheet">
 
 <!-- 引入 Font Awesome 6 Free -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -23,12 +23,14 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
-<!-- 引入 2026 全案例資料、共用儲存、Lo-Fi 輕音樂、AI 帶領人與常駐大屏 P2P 模組 -->
+<!-- 引入多語核心、2026 全案例資料、共用儲存、Lo-Fi 輕音樂、AI 帶領人與常駐大屏 P2P 模組 -->
+<script src="i18n.js?v=20261217"></script>
 <script src="cases-data.js"></script>
+<script src="cases-data-i18n.js?v=20261217"></script>
 <script src="tree-storage.js"></script>
 <script src="lofi-music.js"></script>
-<script src="reflection-guide.js"></script>
-<script src="bigscreen-host.js"></script>
+<script src="reflection-guide.js?v=20261217"></script>
+<script src="bigscreen-host.js?v=20261217"></script>
 
 <style>
     :root {
@@ -68,7 +70,7 @@
     }
 
     body {
-        font-family: 'Noto Sans TC', sans-serif;
+        font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif;
         line-height: 1.8;
         color: var(--text-dark);
         background: var(--gradient-bg);
@@ -76,6 +78,58 @@
         overflow-x: hidden;
         position: relative;
         overflow-wrap: break-word;
+    }
+    html[data-lang="ko"] body,
+    html[data-lang="ko"] button,
+    html[data-lang="ko"] input,
+    html[data-lang="ko"] select,
+    html[data-lang="ko"] textarea {
+        font-family: 'Noto Sans KR', 'Noto Sans TC', sans-serif;
+    }
+
+    /* 頂部中英韓語言切換膠囊 */
+    .lang-switcher-bar {
+        position: absolute;
+        top: 16px;
+        right: 18px;
+        z-index: 10;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 2px solid #000;
+        border-radius: 999px;
+        padding: 4px;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+    .lang-switch-btn {
+        background: transparent;
+        color: #f8fafc;
+        border: none;
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 0.82rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif;
+        line-height: 1.2;
+    }
+    .lang-switch-btn:hover {
+        color: var(--primary-yellow);
+    }
+    .lang-switch-btn.active {
+        background: var(--primary-yellow);
+        color: #000;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    @media (max-width: 640px) {
+        .lang-switcher-bar {
+            position: relative;
+            top: auto;
+            right: auto;
+            margin-bottom: 14px;
+        }
     }
 
     /* 背景漂浮粒子特效 */
@@ -1477,17 +1531,22 @@
 <div class="toast-notice" id="toast-notice"></div>
 
 <header>
+    <div class="lang-switcher-bar" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-switch-btn active" data-lang-btn="zh" onclick="I18n.setLang('zh')">繁中</button>
+        <button type="button" class="lang-switch-btn" data-lang-btn="en" onclick="I18n.setLang('en')">EN</button>
+        <button type="button" class="lang-switch-btn" data-lang-btn="ko" onclick="I18n.setLang('ko')">한국어</button>
+    </div>
     <div class="reveal active">
-        <h1>解救被刺網纏繞的蠟燭：<br>作伙寫信馬拉松</h1>
-        <p class="subtitle">2026 Write for Rights 25th Anniversary · 全球 8 大聲援案例</p>
+        <h1 data-i18n-html="header.titleHtml">解救被刺網纏繞的蠟燭：<br>作伙寫信馬拉松</h1>
+        <p class="subtitle" data-i18n="header.subtitle">2026 Write for Rights 25th Anniversary · 全球 8 大聲援案例</p>
         
         <div class="team-section">
-            <div class="team-title">新北市立雙溪高中寫信馬拉松課程團隊</div>
-            <div class="team-names">張雯瑛、馬久惠、紀筑婷、吳俊穎、邱俐瑜</div>
+            <div class="team-title" data-i18n="header.teamTitle">新北市立雙溪高中寫信馬拉松課程團隊</div>
+            <div class="team-names" data-i18n="header.teamNames">張雯瑛、馬久惠、紀筑婷、吳俊穎、邱俐瑜</div>
             <div>
                 <a href="#tree" onclick="event.preventDefault(); openCandleTreeView();" class="header-tree-cta">
                     <svg class="candle-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10.4 4.1 9.6 5.6 9.6 6.9a2.4 2.4 0 0 0 4.8 0C14.4 5.6 13.6 4.1 12 2zm-.6 7.8h1.2V11h-1.2V9.8zM8.5 11.5h7a1 1 0 0 1 1 1V20h1.5v2H6v-2h1.5v-7.5a1 1 0 0 1 1-1zm1.5 2.5v2.2c0 .6.4 1 1 1s1-.4 1-1V14h-2z"/></svg>
-                    進入 3D 蠟燭樹希望森林
+                    <span data-i18n="header.treeCta">進入 3D 蠟燭樹希望森林</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </a>
             </div>
@@ -1499,21 +1558,21 @@
     
     <!-- 1. 活動緣起 -->
     <section id="about-ai" class="reveal">
-        <h2>這不只是一封信，這是光</h2>
+        <h2 data-i18n="intro.heading">這不只是一封信，這是光</h2>
         <div class="ai-intro-box">
             <div class="candle-icon" aria-hidden="true"><svg class="candle-svg" viewBox="0 0 24 24"><path d="M12 2C10.4 4.1 9.6 5.6 9.6 6.9a2.4 2.4 0 0 0 4.8 0C14.4 5.6 13.6 4.1 12 2zm-.6 7.8h1.2V11h-1.2V9.8zM8.5 11.5h7a1 1 0 0 1 1 1V20h1.5v2H6v-2h1.5v-7.5a1 1 0 0 1 1-1zm1.5 2.5v2.2c0 .6.4 1 1 1s1-.4 1-1V14h-2z"/></svg></div>
-            <h3>為什麼我們需要你？（2026 寫信馬拉松 25 週年）</h3>
-            <p>在世界的各個角落，有人正因為說出真話而被囚禁，有人因守護原住民族土地與氣候正義面臨 20 年重刑，有人因揭發貪腐或批評物價高漲遭到關押，甚至有人在自家門內憑空「強迫失蹤」。</p>
-            <p>當權者希望這些事情在黑暗中被遺忘。但我們拒絕遺忘。</p>
-            <p><strong>國際特赦組織 (Amnesty International)</strong> 的標誌是一根「被刺網纏繞的蠟燭」。刺網代表絕望與壓迫，但燭光代表希望與真相。寫信馬拉松 (Write for Rights) 在 2026 年迎來第 25 週年，透過全球數百萬封信件的雪片力量，向當權者施壓，並溫暖受苦者的心。</p>
-            <p style="margin-top: 15px; color: var(--primary-yellow); font-weight: bold;">請從下方 8 個 2026 年度案例中，點選你想聲援的故事——你的文字，真的具有改變世界的力量。</p>
+            <h3 data-i18n="intro.subHeading">為什麼我們需要你？（2026 寫信馬拉松 25 週年）</h3>
+            <p data-i18n="intro.p1">在世界的各個角落，有人正因為說出真話而被囚禁，有人因守護原住民族土地與氣候正義面臨 20 年重刑，有人因揭發貪腐或批評物價高漲遭到關押，甚至有人在自家門內憑空「強迫失蹤」。</p>
+            <p data-i18n="intro.p2">當權者希望這些事情在黑暗中被遺忘。但我們拒絕遺忘。</p>
+            <p data-i18n-html="intro.p3Html"><strong>國際特赦組織 (Amnesty International)</strong> 的標誌是一根「被刺網纏繞的蠟燭」。刺網代表絕望與壓迫，但燭光代表希望與真相。寫信馬拉松 (Write for Rights) 在 2026 年迎來第 25 週年，透過全球數百萬封信件的雪片力量，向當權者施壓，並溫暖受苦者的心。</p>
+            <p style="margin-top: 15px; color: var(--primary-yellow); font-weight: bold;" data-i18n="intro.p4">請從下方 8 個 2026 年度案例中，點選你想聲援的故事——你的文字，真的具有改變世界的力量。</p>
         </div>
     </section>
 
     <!-- 2. 2026 全案例選擇牆 -->
     <section id="case-selector" class="reveal">
-        <h2>選擇 2026 聲援案例（共 8 案）</h2>
-        <p class="case-selector-intro">本頁完整收錄 <strong>2026 寫信馬拉松</strong> 國際特赦組織臺灣分會全部 8 大聲援個案。點擊任一張卡片，下方的 YouTube 官方影片、同理心思考、人權公約解析、雙語寫信範本與明信片產生器將立即同步切換！</p>
+        <h2 data-i18n="selector.heading">選擇 2026 聲援案例（共 8 案）</h2>
+        <p class="case-selector-intro" data-i18n-html="selector.introHtml">本頁完整收錄 <strong>2026 寫信馬拉松</strong> 國際特赦組織臺灣分會全部 8 大聲援個案。點擊任一張卡片，下方的 YouTube 官方影片、同理心思考、人權公約解析、雙語寫信範本與明信片產生器將立即同步切換！</p>
         <div class="case-grid" id="case-grid">
             <!-- 由 JavaScript 動態產生 8 張案例卡片 -->
         </div>
@@ -1529,18 +1588,18 @@
             </div>
             <div class="case-nav-btns">
                 <button type="button" class="btn-nav-case secondary" onclick="switchRelativeCase(-1)">
-                    <i class="fa-solid fa-chevron-left"></i> 上一個案例
+                    <i class="fa-solid fa-chevron-left"></i> <span data-i18n="banner.prev">上一個案例</span>
                 </button>
                 <button type="button" class="btn-nav-case" onclick="switchRelativeCase(1)">
-                    下一個案例 <i class="fa-solid fa-chevron-right"></i>
+                    <span data-i18n="banner.next">下一個案例</span> <i class="fa-solid fa-chevron-right"></i>
                 </button>
             </div>
         </div>
 
         <!-- 3. 影像紀錄 -->
         <section id="video-intro" class="reveal active">
-            <h2>影像紀錄：看見真相</h2>
-            <p>透過影像，我們看見數字背後的真實生命。你可以直接在下方播放器觀看 2026 寫信馬拉松的真實故事。</p>
+            <h2 data-i18n="video.heading">影像紀錄：看見真相</h2>
+            <p data-i18n="video.intro">透過影像，我們看見數字背後的真實生命。你可以直接在下方播放器觀看 2026 寫信馬拉松的真實故事。</p>
             <div class="video-link-box">
                 <h3 class="video-title-heading">
                     <i class="fa-solid fa-film"></i>
@@ -1556,17 +1615,17 @@
                         allowfullscreen>
                     </iframe>
                 </div>
-                <p id="video-note" style="color: #bbb; font-size: 0.86rem; margin-bottom: 6px; text-align: center;">若無法直接播放，可點擊下方按鈕前往 YouTube 觀看</p>
+                <p id="video-note" data-i18n="video.fallbackNote" style="color: #bbb; font-size: 0.86rem; margin-bottom: 6px; text-align: center;">若無法直接播放，可點擊下方按鈕前往 YouTube 觀看</p>
                 <a id="video-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-video">
                     <i class="fa-brands fa-youtube"></i>
-                    <span id="video-btn-text">在 YouTube 開啟影片</span>
+                    <span id="video-btn-text" data-i18n="video.openBtn">在 YouTube 開啟影片</span>
                 </a>
             </div>
         </section>
 
         <!-- 4. 同理心引導 -->
         <section id="empathy" class="reveal active">
-            <h2>閉上眼，感受他們的痛</h2>
+            <h2 data-i18n="empathy.heading">閉上眼，感受他們的痛</h2>
             <div class="empathy-container" id="empathy-container">
                 <!-- 動態填入兩個同理心視角 -->
             </div>
@@ -1597,9 +1656,9 @@
                     <p id="convention-intro" style="font-size: 0.98rem;"></p>
                     <ul class="info-list" id="convention-list"></ul>
                     <hr style="border:0; border-top:1px dashed #aad4ef; margin: 15px 0;">
-                    <p style="font-size: 0.92rem;">想了解更多 2026 寫信馬拉松聲援個案與人權議題？請參閱國際特赦組織臺灣分會：</p>
+                    <p style="font-size: 0.92rem;" data-i18n="caseStudy.moreInfo">想了解更多 2026 寫信馬拉松聲援個案與人權議題？請參閱國際特赦組織臺灣分會：</p>
                     <a href="https://www.amnesty.tw/take-action/writeforrights/2026" target="_blank" rel="noopener noreferrer" class="crc-link-btn">
-                        了解 2026 寫信馬拉松 <i class="fa-solid fa-arrow-right"></i>
+                        <span data-i18n="caseStudy.moreBtn">了解 2026 寫信馬拉松</span> <i class="fa-solid fa-arrow-right"></i>
                     </a>
                 </div>
             </div>
@@ -1607,15 +1666,15 @@
 
         <!-- 6. 雙對象寫信範本 -->
         <section id="action" class="reveal active">
-            <h2>現在，提起你的筆</h2>
-            <p>我們的一封信或許微不足道，但當我們集結在一起，聲量將震耳欲聾。你可以直接點擊「一鍵帶入明信片」快速套用到下方明信片產生器！</p>
+            <h2 data-i18n="action.heading">現在，提起你的筆</h2>
+            <p data-i18n="action.intro">我們的一封信或許微不足道，但當我們集結在一起，聲量將震耳欲聾。你可以直接點擊「設為收件對象」快速設定下方明信片產生器！</p>
 
             <!-- 對象 1：政府/司法當局 -->
             <div class="action-card">
                 <div class="action-header-row">
                     <span class="target-badge"><i class="fa-solid fa-landmark"></i><span id="auth-badge"></span></span>
                     <button type="button" class="btn-apply-postcard" onclick="selectRecipientOnly('authority', true)">
-                        <i class="fa-solid fa-user-check"></i> 設為收件對象（內文請自行反思）
+                        <i class="fa-solid fa-user-check"></i> <span data-i18n="action.setRecipient">設為收件對象（內文請自行反思）</span>
                     </button>
                 </div>
                 <h3 id="auth-demand"></h3>
@@ -1643,7 +1702,7 @@
                         <i class="fa-solid fa-hand-holding-heart"></i><span id="sol-badge"></span>
                     </span>
                     <button type="button" class="btn-apply-postcard" onclick="selectRecipientOnly('solidarity', true)">
-                        <i class="fa-solid fa-heart"></i> 設為收件對象（內文請自行反思）
+                        <i class="fa-solid fa-heart"></i> <span data-i18n="action.setRecipient">設為收件對象（內文請自行反思）</span>
                     </button>
                 </div>
                 <h3 id="sol-demand"></h3>
@@ -1668,8 +1727,8 @@
 
     <!-- 6.5 教師端控制之雙模式「人權思考帶領人」 -->
     <section id="ai-facilitator" class="reveal">
-        <h2>人權思考帶領人：先聊一聊，寫出屬於你的話</h2>
-        <p>每一封有溫度的明信片都來自真實的思考！請先和帶領人聊聊看完這個案例的感受，完成後即可把你自己的想法整理成獨一無二的明信片。</p>
+        <h2 data-i18n="fac.heading">人權思考帶領人：先聊一聊，寫出屬於你的話</h2>
+        <p data-i18n="fac.intro">每一封有溫度的明信片都來自真實的思考！請先和帶領人聊聊看完這個案例的感受，完成後即可把你自己的想法整理成獨一無二的明信片。</p>
 
         <div class="facilitator-box">
             <div class="facilitator-top">
@@ -1685,12 +1744,12 @@
 
             <!-- 感受標記列 -->
             <div class="fac-mood-bar">
-                <span class="fac-mood-label"><i class="fa-solid fa-face-smile"></i> 看完這則案例，你此刻的感受：</span>
-                <button type="button" class="fac-mood-btn" data-mood="心痛不捨" onclick="toggleFacMood(this)"><i class="fa-solid fa-heart-crack"></i> 心痛不捨</button>
-                <button type="button" class="fac-mood-btn" data-mood="憤怒不公" onclick="toggleFacMood(this)"><i class="fa-solid fa-bolt"></i> 憤怒不公</button>
-                <button type="button" class="fac-mood-btn" data-mood="敬佩勇氣" onclick="toggleFacMood(this)"><i class="fa-solid fa-hand-fist"></i> 敬佩勇氣</button>
-                <button type="button" class="fac-mood-btn" data-mood="震撼無奈" onclick="toggleFacMood(this)"><i class="fa-solid fa-cloud"></i> 震撼無奈</button>
-                <button type="button" class="fac-mood-btn" data-mood="想為他發聲" onclick="toggleFacMood(this)"><i class="fa-solid fa-bullhorn"></i> 想為他發聲</button>
+                <span class="fac-mood-label"><i class="fa-solid fa-face-smile"></i> <span data-i18n="fac.moodLabel">看完這則案例，你此刻的感受：</span></span>
+                <button type="button" class="fac-mood-btn" data-mood-key="fac.mood.heartbroken" onclick="toggleFacMood(this)"><i class="fa-solid fa-heart-crack"></i> <span data-i18n="fac.mood.heartbroken">心痛不捨</span></button>
+                <button type="button" class="fac-mood-btn" data-mood-key="fac.mood.angry" onclick="toggleFacMood(this)"><i class="fa-solid fa-bolt"></i> <span data-i18n="fac.mood.angry">憤怒不公</span></button>
+                <button type="button" class="fac-mood-btn" data-mood-key="fac.mood.admire" onclick="toggleFacMood(this)"><i class="fa-solid fa-hand-fist"></i> <span data-i18n="fac.mood.admire">敬佩勇氣</span></button>
+                <button type="button" class="fac-mood-btn" data-mood-key="fac.mood.helpless" onclick="toggleFacMood(this)"><i class="fa-solid fa-cloud"></i> <span data-i18n="fac.mood.helpless">震撼無奈</span></button>
+                <button type="button" class="fac-mood-btn" data-mood-key="fac.mood.speakup" onclick="toggleFacMood(this)"><i class="fa-solid fa-bullhorn"></i> <span data-i18n="fac.mood.speakup">想為他發聲</span></button>
             </div>
 
             <!-- 對話記錄區 -->
@@ -1701,12 +1760,12 @@
 
             <!-- 對話輸入列 -->
             <div class="fac-input-bar">
-                <textarea id="fac-user-input" rows="2" placeholder="輸入你的想法與感受（可用文字或右側麥克風語音輸入，按 Enter 送出）..."></textarea>
-                <button type="button" class="fac-mic-btn" id="fac-mic-btn" onclick="toggleSpeechInput('fac-user-input', 'fac-mic-btn')" title="語音輸入" aria-label="語音輸入">
+                <textarea id="fac-user-input" rows="2" data-i18n-placeholder="fac.inputPlaceholder" placeholder="輸入你的想法與感受（可用文字或右側麥克風語音輸入，按 Enter 送出）..."></textarea>
+                <button type="button" class="fac-mic-btn" id="fac-mic-btn" onclick="toggleSpeechInput('fac-user-input', 'fac-mic-btn')" data-i18n-title="fac.micTitle" data-i18n-aria="fac.micTitle" title="語音輸入" aria-label="語音輸入">
                     <i class="fa-solid fa-microphone"></i>
                 </button>
                 <button type="button" class="fac-send-btn" id="fac-send-btn" onclick="sendFacilitatorMessage()">
-                    <i class="fa-solid fa-paper-plane"></i> 送出
+                    <i class="fa-solid fa-paper-plane"></i> <span data-i18n="fac.send">送出</span>
                 </button>
             </div>
 
@@ -1714,23 +1773,24 @@
             <div class="fac-footer-bar">
                 <div class="fac-generate-group">
                     <select id="fac-gen-target" class="form-control" style="width:auto; padding:7px 10px; font-size:0.86rem;">
-                        <option value="solidarity">寫給當事人／親友（溫暖聲援）</option>
-                        <option value="authority">寫給政府／當局（施壓訴求）</option>
+                        <option value="solidarity" data-i18n="fac.targetSolidarity">寫給當事人／親友（溫暖聲援）</option>
+                        <option value="authority" data-i18n="fac.targetAuthority">寫給政府／當局（施壓訴求）</option>
                     </select>
                     <select id="fac-gen-lang" class="form-control" style="width:auto; padding:7px 10px; font-size:0.86rem; display:none;">
-                        <option value="zh">繁體中文</option>
-                        <option value="en">英文</option>
+                        <option value="zh" data-i18n="fac.genLangZh">繁體中文</option>
+                        <option value="en" data-i18n="fac.genLangEn">英文</option>
+                        <option value="ko" data-i18n="fac.genLangKo">韓文</option>
                     </select>
                     <button type="button" class="fac-gen-btn" id="fac-gen-btn" onclick="applyReflectionToPostcard()" disabled>
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> 整理我的反思帶入明信片
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="fac.genBtn">整理我的反思帶入明信片</span>
                     </button>
                 </div>
                 <div style="display:flex; gap:8px;">
                     <button type="button" class="btn-preset" style="padding:6px 12px; font-size:0.82rem;" onclick="exportReflectionLog()">
-                        <i class="fa-solid fa-file-lines"></i> 匯出反思紀錄
+                        <i class="fa-solid fa-file-lines"></i> <span data-i18n="fac.exportLog">匯出反思紀錄</span>
                     </button>
                     <button type="button" class="btn-preset" style="padding:6px 12px; font-size:0.82rem;" onclick="resetFacilitatorChat()">
-                        <i class="fa-solid fa-rotate-left"></i> 重新開始
+                        <i class="fa-solid fa-rotate-left"></i> <span data-i18n="fac.reset">重新開始</span>
                     </button>
                 </div>
             </div>
@@ -1739,14 +1799,14 @@
 
     <!-- 7. 明信片產生器 -->
     <section id="postcard-generator" class="reveal">
-        <h2>製作你的專屬聲援明信片</h2>
-        <p>請用自己的話寫下對這則案例的訴求或溫暖鼓勵（或由上方「人權思考帶領人」協助整理帶入），再自由調整字體並送出！</p>
+        <h2 data-i18n="pc.heading">製作你的專屬聲援明信片</h2>
+        <p data-i18n="pc.intro">請用自己的話寫下對這則案例的訴求或溫暖鼓勵（或由上方「人權思考帶領人」協助整理帶入），再自由調整字體並送出！</p>
 
         <!-- 反思模式狀態提醒條（依管理員設定顯示溫和版或嚴格版） -->
         <div class="reflection-gate-banner gentle-info" id="reflection-gate-banner">
             <span id="reflection-gate-text"></span>
             <a href="#ai-facilitator" style="color:inherit; font-weight:900; text-decoration:underline; white-space:nowrap;">
-                <i class="fa-solid fa-comments"></i> 前往帶領人陪聊
+                <i class="fa-solid fa-comments"></i> <span data-i18n="pc.goFacilitator">前往帶領人陪聊</span>
             </a>
         </div>
 
@@ -1754,18 +1814,18 @@
         <div class="p2p-room-banner" id="p2p-room-banner">
             <span class="p2p-room-badge">
                 <i class="fa-solid fa-tower-broadcast"></i>
-                <span id="p2p-room-banner-text">已連線至教室大螢幕</span>
+                <span id="p2p-room-banner-text" data-i18n="pc.p2pBannerTitle">已連線至教室大螢幕</span>
             </span>
-            <span style="font-size:0.86rem; color:#d1fae5;">寫完按「傳送到大螢幕 3D 蠟燭樹」，你的明信片就會即時掛上大螢幕！</span>
+            <span style="font-size:0.86rem; color:#d1fae5;" data-i18n="pc.p2pBannerSub">寫完按「傳送到大螢幕 3D 蠟燭樹」，你的明信片就會即時掛上大螢幕！</span>
         </div>
 
         <div class="postcard-preset-bar">
-            <span class="postcard-preset-label"><i class="fa-solid fa-envelope"></i> 切換收件對象（內文請自行書寫）：</span>
+            <span class="postcard-preset-label"><i class="fa-solid fa-envelope"></i> <span data-i18n="pc.presetLabel">切換收件對象（內文請自行書寫）：</span></span>
             <button type="button" class="btn-preset active" id="preset-btn-authority" onclick="selectRecipientOnly('authority', false)">
-                <i class="fa-solid fa-landmark"></i> 寫給政府／當局
+                <i class="fa-solid fa-landmark"></i> <span data-i18n="pc.presetAuthority">寫給政府／當局</span>
             </button>
             <button type="button" class="btn-preset" id="preset-btn-solidarity" onclick="selectRecipientOnly('solidarity', false)">
-                <i class="fa-solid fa-heart"></i> 寫給當事人／親友
+                <i class="fa-solid fa-heart"></i> <span data-i18n="pc.presetSolidarity">寫給當事人／親友</span>
             </button>
         </div>
 
@@ -1773,65 +1833,66 @@
             <!-- 左側控制區 -->
             <div class="postcard-controls">
                 <div class="form-group">
-                    <label for="input-to"><i class="fa-solid fa-envelope-open-text"></i> 收件對象 (To):</label>
+                    <label for="input-to"><i class="fa-solid fa-envelope-open-text"></i> <span data-i18n="pc.labelTo">收件對象 (To):</span></label>
                     <input type="text" id="input-to" class="form-control" value="">
                 </div>
 
                 <!-- 字體與大小控制 -->
                 <div class="control-row">
                     <div class="form-group" style="flex:1;">
-                        <label for="font-family"><i class="fa-solid fa-font"></i> 選擇字體:</label>
+                        <label for="font-family"><i class="fa-solid fa-font"></i> <span data-i18n="pc.labelFont">選擇字體:</span></label>
                         <select id="font-family" class="form-control">
-                            <option value="'Klee One', cursive">手寫風</option>
-                            <option value="'Caveat', cursive">英文草寫</option>
-                            <option value="'Noto Sans TC', sans-serif">標準黑體</option>
-                            <option value="'Courier New', monospace">打字機風</option>
+                            <option value="'Klee One', cursive" data-i18n="pc.fontHandwriting">手寫風</option>
+                            <option value="'Caveat', cursive" data-i18n="pc.fontCursive">英文草寫</option>
+                            <option value="'Noto Sans TC', 'Noto Sans KR', sans-serif" data-i18n="pc.fontSans">標準黑體</option>
+                            <option value="'Courier New', monospace" data-i18n="pc.fontMono">打字機風</option>
                         </select>
                     </div>
                     <div class="form-group" style="flex:1;">
-                        <label for="font-size"><i class="fa-solid fa-text-height"></i> 文字大小:</label>
+                        <label for="font-size"><i class="fa-solid fa-text-height"></i> <span data-i18n="pc.labelSize">文字大小:</span></label>
                         <select id="font-size" class="form-control">
-                            <option value="1.2rem">大 (強調)</option>
-                            <option value="1rem" selected>中 (標準)</option>
-                            <option value="0.9rem">小 (寫多一點)</option>
-                            <option value="0.8rem">特小 (長文專用)</option>
-                            <option value="0.7rem">極小 (塞滿滿)</option>
+                            <option value="1.2rem" data-i18n="pc.sizeLg">大 (強調)</option>
+                            <option value="1rem" selected data-i18n="pc.sizeMd">中 (標準)</option>
+                            <option value="0.9rem" data-i18n="pc.sizeSm">小 (寫多一點)</option>
+                            <option value="0.8rem" data-i18n="pc.sizeXs">特小 (長文專用)</option>
+                            <option value="0.7rem" data-i18n="pc.sizeXxs">極小 (塞滿滿)</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="form-group">
                     <div class="body-label-row">
-                        <label for="input-body" style="margin-bottom:0;"><i class="fa-solid fa-pen-fancy"></i> 想說的話 (Message):</label>
-                        <button type="button" class="body-mic-btn" id="body-mic-btn" onclick="toggleSpeechInput('input-body', 'body-mic-btn')" title="語音輸入明信片內容">
-                            <i class="fa-solid fa-microphone"></i> 語音輸入
+                        <label for="input-body" style="margin-bottom:0;"><i class="fa-solid fa-pen-fancy"></i> <span data-i18n="pc.labelBody">想說的話 (Message):</span></label>
+                        <button type="button" class="body-mic-btn" id="body-mic-btn" onclick="toggleSpeechInput('input-body', 'body-mic-btn')" data-i18n-title="pc.micTitle" title="語音輸入明信片內容">
+                            <i class="fa-solid fa-microphone"></i> <span data-i18n="pc.micBtn">語音輸入</span>
                         </button>
                     </div>
-                    <textarea id="input-body" class="form-control" rows="6" maxlength="480" placeholder="寫下你的訴求或鼓勵..."></textarea>
+                    <textarea id="input-body" class="form-control" rows="6" maxlength="480" data-i18n-placeholder="pc.bodyPlaceholder" placeholder="寫下你的訴求或鼓勵..."></textarea>
                     <div class="char-limit-bar" id="postcard-char-counter">
                         <span id="postcard-char-text">字數：0 / 420 字元</span>
                         <button type="button" class="btn-shrink-font" id="btn-shrink-font" style="display:none;" onclick="shrinkPostcardFont()">
-                            <i class="fa-solid fa-compress"></i> 自動縮小字體
+                            <i class="fa-solid fa-compress"></i> <span data-i18n="pc.shrinkFontBtn">自動縮小字體</span>
                         </button>
                     </div>
                     <div class="translate-helper-bar">
-                        <span style="font-weight:800; color:#334155;"><i class="fa-solid fa-language"></i> 協助翻譯：</span>
-                        <select id="pc-translate-lang" aria-label="選擇翻譯目標語言">
-                            <option value="en">英文 (English)</option>
-                            <option value="fr">法文 (Français)</option>
-                            <option value="es">西班牙文 (Español)</option>
-                            <option value="ar">阿拉伯文 (العربية)</option>
-                            <option value="ru">俄文 (Русский)</option>
-                            <option value="zh-TW">繁體中文</option>
+                        <span style="font-weight:800; color:#334155;"><i class="fa-solid fa-language"></i> <span data-i18n="pc.translateLabel">協助翻譯：</span></span>
+                        <select id="pc-translate-lang" aria-label="Target language">
+                            <option value="en" data-i18n="pc.langEn">英文 (English)</option>
+                            <option value="ko" data-i18n="pc.langKo">韓文 (한국어)</option>
+                            <option value="fr" data-i18n="pc.langFr">法文 (Français)</option>
+                            <option value="es" data-i18n="pc.langEs">西班牙文 (Español)</option>
+                            <option value="ar" data-i18n="pc.langAr">阿拉伯文 (العربية)</option>
+                            <option value="ru" data-i18n="pc.langRu">俄文 (Русский)</option>
+                            <option value="zh-TW" data-i18n="pc.langZh">繁體中文</option>
                         </select>
                         <button type="button" class="btn-translate-action" id="btn-ai-translate" onclick="translateCurrentPostcard()">
-                            <i class="fa-solid fa-language"></i> 翻譯
+                            <i class="fa-solid fa-language"></i> <span data-i18n="pc.translateBtn">翻譯</span>
                         </button>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="input-from"><i class="fa-solid fa-signature"></i> 署名 (From):</label>
-                    <input type="text" id="input-from" class="form-control" value="Student from Taiwan" placeholder="你的名字">
+                    <label for="input-from"><i class="fa-solid fa-signature"></i> <span data-i18n="pc.labelFrom">署名 (From):</span></label>
+                    <input type="text" id="input-from" class="form-control" value="Student from Taiwan" data-i18n-placeholder="pc.fromPlaceholder" placeholder="你的名字">
                 </div>
             </div>
 
@@ -1855,17 +1916,17 @@
                 </div>
                 <div class="postcard-action-btns">
                     <button type="button" class="btn-download" id="btn-download-postcard" onclick="downloadPostcard()">
-                        <i class="fa-solid fa-download"></i> 下載明信片圖檔
+                        <i class="fa-solid fa-download"></i> <span data-i18n="pc.btnDownload">下載明信片圖檔</span>
                     </button>
                     <button type="button" class="btn-hang-tree" id="btn-hang-tree" onclick="hangOnCandleTree()">
                         <i class="fa-solid fa-tree" id="hang-tree-icon"></i>
-                        <span id="hang-tree-label">掛上 3D 蠟燭樹</span>
+                        <span id="hang-tree-label" data-i18n="pc.btnHangTree">掛上 3D 蠟燭樹</span>
                     </button>
                 </div>
                 <div class="p2p-send-feedback" id="p2p-send-feedback"></div>
                 <div style="margin-top: 10px; text-align: center;">
                     <a href="#tree" onclick="event.preventDefault(); openCandleTreeView();" style="color: #1b4332; font-weight: 700; font-size: 0.9rem; text-decoration: none;">
-                        <i class="fa-solid fa-cubes"></i> 直接前往 3D 蠟燭樹希望森林 <i class="fa-solid fa-arrow-right"></i>
+                        <i class="fa-solid fa-cubes"></i> <span data-i18n="pc.goTreeLink">直接前往 3D 蠟燭樹希望森林</span> <i class="fa-solid fa-arrow-right"></i>
                     </a>
                 </div>
             </div>
@@ -1876,40 +1937,40 @@
     <section id="official-link" class="btn-container reveal">
         <div class="bottom-nav-group">
             <button type="button" class="btn-nav-case" style="background:#000; color:var(--primary-yellow);" onclick="switchRelativeCase(-1, true)">
-                <i class="fa-solid fa-chevron-left"></i> 聲援上一個案例
+                <i class="fa-solid fa-chevron-left"></i> <span data-i18n="bottom.prevCase">聲援上一個案例</span>
             </button>
             <a href="#case-selector" class="btn-nav-case">
-                <i class="fa-solid fa-list-ul"></i> 查看全部 8 個案例
+                <i class="fa-solid fa-list-ul"></i> <span data-i18n="bottom.allCases">查看全部 8 個案例</span>
             </a>
             <button type="button" class="btn-nav-case" style="background:#000; color:var(--primary-yellow);" onclick="switchRelativeCase(1, true)">
-                聲援下一個案例 <i class="fa-solid fa-chevron-right"></i>
+                <span data-i18n="bottom.nextCase">聲援下一個案例</span> <i class="fa-solid fa-chevron-right"></i>
             </button>
         </div>
-        <p style="font-size: 1.15rem; font-weight: bold; text-align: center;">準備好成為那道光了嗎？</p>
+        <p style="font-size: 1.15rem; font-weight: bold; text-align: center;" data-i18n="bottom.ready">準備好成為那道光了嗎？</p>
         <a href="https://www.amnesty.tw/take-action/writeforrights/2026" target="_blank" rel="noopener noreferrer" class="btn">
-            <i class="fa-solid fa-pen-nib"></i> 前往 2026 寫信馬拉松官網連署
+            <i class="fa-solid fa-pen-nib"></i> <span data-i18n="bottom.officialCta">前往 2026 寫信馬拉松官網連署</span>
         </a>
     </section>
 </div>
 
 <!-- 右下角簡約純符號浮動按鈕群組 -->
 <div class="floating-action-stack">
-    <a href="manual.html" target="_blank" rel="noopener noreferrer" class="floating-circle-btn floating-manual-btn" id="idx-manual-btn" data-tip="教師使用說明書" aria-label="教師使用說明書">
+    <a href="manual.html" target="_blank" rel="noopener noreferrer" class="floating-circle-btn floating-manual-btn" id="idx-manual-btn" data-i18n-tip="float.manual" data-i18n-aria="float.manual" data-tip="教師使用說明書" aria-label="教師使用說明書">
         <i class="fa-solid fa-book-open"></i>
     </a>
-    <button type="button" class="floating-circle-btn floating-teacher-btn" id="idx-teacher-btn" onclick="openMainTeacherModal()" data-tip="AI 金鑰與反思設定" aria-label="AI 金鑰與反思設定">
+    <button type="button" class="floating-circle-btn floating-teacher-btn" id="idx-teacher-btn" onclick="openMainTeacherModal()" data-i18n-tip="float.teacher" data-i18n-aria="float.teacher" data-tip="AI 金鑰與反思設定" aria-label="AI 金鑰與反思設定">
         <i class="fa-solid fa-key" id="idx-teacher-icon"></i>
     </button>
-    <a href="#tree" onclick="event.preventDefault(); openCandleTreeView();" class="floating-circle-btn floating-tree-btn" data-tip="3D 蠟燭樹希望森林" aria-label="3D 蠟燭樹希望森林">
+    <a href="#tree" onclick="event.preventDefault(); openCandleTreeView();" class="floating-circle-btn floating-tree-btn" data-i18n-tip="float.tree" data-i18n-aria="float.tree" data-tip="3D 蠟燭樹希望森林" aria-label="3D 蠟燭樹希望森林">
         <svg class="candle-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10.4 4.1 9.6 5.6 9.6 6.9a2.4 2.4 0 0 0 4.8 0C14.4 5.6 13.6 4.1 12 2zm-.6 7.8h1.2V11h-1.2V9.8zM8.5 11.5h7a1 1 0 0 1 1 1V20h1.5v2H6v-2h1.5v-7.5a1 1 0 0 1 1-1zm1.5 2.5v2.2c0 .6.4 1 1 1s1-.4 1-1V14h-2z"/></svg>
     </a>
-    <button type="button" class="floating-circle-btn floating-music-btn" id="idx-lofi-btn" onclick="toggleIndexLofi()" data-tip="Lo-Fi 輕音樂" aria-label="Lo-Fi 輕音樂">
+    <button type="button" class="floating-circle-btn floating-music-btn" id="idx-lofi-btn" onclick="toggleIndexLofi()" data-i18n-tip="float.lofi" data-i18n-aria="float.lofi" data-tip="Lo-Fi 輕音樂" aria-label="Lo-Fi 輕音樂">
         <i class="fa-solid fa-music"></i>
     </button>
-    <button type="button" class="floating-circle-btn floating-qr-btn" onclick="openIndexQrModal()" data-tip="掃碼寫信" aria-label="掃碼寫信">
+    <button type="button" class="floating-circle-btn floating-qr-btn" onclick="openIndexQrModal()" data-i18n-tip="float.qr" data-i18n-aria="float.qr" data-tip="掃碼寫信" aria-label="掃碼寫信">
         <i class="fa-solid fa-qrcode"></i>
     </button>
-    <a href="#case-selector" class="floating-circle-btn floating-cases-btn" data-tip="切換案例 (8)" aria-label="切換案例">
+    <a href="#case-selector" class="floating-circle-btn floating-cases-btn" data-i18n-tip="float.cases" data-i18n-aria="float.cases" data-tip="切換案例 (8)" aria-label="切換案例">
         <i class="fa-solid fa-layer-group"></i>
     </a>
 </div>
@@ -1917,16 +1978,16 @@
 <!-- 學生掃描 QR Code 浮動小視窗（無遮罩、可拖曳、不影響閱讀主頁） -->
 <div class="qr-modal-backdrop" id="index-qr-modal">
     <div class="qr-modal-box">
-        <div class="qr-modal-head" id="idx-qr-drag-handle" title="按住可拖曳至任意角落">
-            <h3><i class="fa-solid fa-qrcode"></i> 掃碼寫明信片</h3>
+        <div class="qr-modal-head" id="idx-qr-drag-handle" data-i18n-title="qr.dragTitle" title="按住可拖曳至任意角落">
+            <h3><i class="fa-solid fa-qrcode"></i> <span data-i18n="qr.title">掃碼寫明信片</span></h3>
             <div style="display:flex; gap:5px;">
-                <button type="button" class="qr-close-btn" onclick="openMainTeacherModal()" title="設定 Gemini AI 金鑰／反思模式" aria-label="設定 Gemini AI 金鑰與反思模式">
+                <button type="button" class="qr-close-btn" onclick="openMainTeacherModal()" data-i18n-title="qr.teacherTip" data-i18n-aria="qr.teacherTip" title="設定 Gemini AI 金鑰／反思模式" aria-label="設定 Gemini AI 金鑰與反思模式">
                     <i class="fa-solid fa-key"></i>
                 </button>
-                <button type="button" class="qr-close-btn" onclick="document.getElementById('idx-qr-settings').classList.toggle('open')" title="切換案例或網址">
+                <button type="button" class="qr-close-btn" onclick="document.getElementById('idx-qr-settings').classList.toggle('open')" data-i18n-title="qr.settingsTip" title="切換案例或網址">
                     <i class="fa-solid fa-gear"></i>
                 </button>
-                <button type="button" class="qr-close-btn" onclick="closeIndexQrModal()" aria-label="關閉">
+                <button type="button" class="qr-close-btn" onclick="closeIndexQrModal()" data-i18n-aria="common.close" aria-label="關閉">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -1938,22 +1999,22 @@
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
             <button type="button" class="btn-apply-postcard" style="padding:5px 10px; font-size:0.78rem;" onclick="copyIndexQrUrl()">
-                <i class="fa-solid fa-copy"></i> 複製
+                <i class="fa-solid fa-copy"></i> <span data-i18n="common.copy">複製</span>
             </button>
             <button type="button" class="btn-download" style="margin-top:0; padding:5px 10px; font-size:0.78rem;" onclick="downloadIndexQrPng()">
-                <i class="fa-solid fa-download"></i> 下載
+                <i class="fa-solid fa-download"></i> <span data-i18n="common.download">下載</span>
             </button>
             <button type="button" class="btn-apply-postcard" style="padding:5px 10px; font-size:0.78rem; background:#fff;" onclick="document.getElementById('idx-qr-settings').classList.toggle('open')">
-                <i class="fa-solid fa-sliders"></i> 切換案例
+                <i class="fa-solid fa-sliders"></i> <span data-i18n="qr.switchCase">切換案例</span>
             </button>
         </div>
         <div class="idx-qr-settings" id="idx-qr-settings">
             <div class="form-group" style="margin-bottom:8px;">
-                <label for="idx-qr-target" style="font-size:0.8rem;">選擇掃描目標：</label>
+                <label for="idx-qr-target" style="font-size:0.8rem;" data-i18n="qr.selectTarget">選擇掃描目標：</label>
                 <select id="idx-qr-target" class="form-control" style="padding:6px 8px; font-size:0.84rem;" onchange="renderIndexQr()"></select>
             </div>
             <div class="form-group" style="margin-bottom:8px;">
-                <label for="idx-qr-base" style="font-size:0.8rem;">網站網址（上線自動帶入）：</label>
+                <label for="idx-qr-base" style="font-size:0.8rem;" data-i18n="qr.baseUrlLabel">網站網址（上線自動帶入）：</label>
                 <input type="url" id="idx-qr-base" class="form-control" style="padding:6px 8px; font-size:0.8rem;" oninput="localStorage.setItem('sxhs_w4r_2026_custom_base_url', this.value.trim()); renderIndexQr();">
             </div>
             <div class="qr-url-text" id="idx-qr-url"></div>
@@ -1961,7 +2022,7 @@
     </div>
 </div>
 
-<div class="mascot-container" id="draggable-mascot" title="按住我可拖曳到畫面任何地方！">
+<div class="mascot-container" id="draggable-mascot" data-i18n-title="mascot.title" title="按住我可拖曳到畫面任何地方！">
     <img src="image/LiyuChillGuy.svg" alt="Liyu Chill Guy Mascot" class="mascot-img" draggable="false">
 </div>
 
@@ -1994,9 +2055,28 @@
     }, { threshold: 0.08 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-    // 2. 全案例管理與渲染邏輯
+    // 2. 全案例管理與渲染邏輯（多語系支援）
     let currentCaseIndex = 0;
     let currentPresetMode = 'authority';
+
+    function tr(key, vars) {
+        return (typeof I18n !== 'undefined') ? I18n.t(key, vars) : key;
+    }
+    function getCurrentCase() {
+        return (typeof getLocalizedCase === 'function')
+            ? getLocalizedCase(currentCaseIndex)
+            : WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+    }
+    function getAllCases() {
+        return (typeof getLocalizedCases === 'function')
+            ? getLocalizedCases()
+            : WRITE_FOR_RIGHTS_2026_CASES;
+    }
+    function getCaseLocalizedById(id) {
+        return (typeof getLocalizedCase === 'function')
+            ? getLocalizedCase(id)
+            : (WRITE_FOR_RIGHTS_2026_CASES.find(x => x.id === id) || WRITE_FOR_RIGHTS_2026_CASES[0]);
+    }
 
     const inputTo = document.getElementById('input-to');
     const inputBody = document.getElementById('input-body');
@@ -2018,7 +2098,7 @@
 
     function renderCaseGrid() {
         const grid = document.getElementById('case-grid');
-        grid.innerHTML = WRITE_FOR_RIGHTS_2026_CASES.map((c, idx) => `
+        grid.innerHTML = getAllCases().map((c, idx) => `
             <button type="button" class="case-card ${idx === currentCaseIndex ? 'active' : ''}" onclick="selectCase(${idx}, true)" aria-pressed="${idx === currentCaseIndex}">
                 <div>
                     <div class="case-card-top">
@@ -2037,41 +2117,31 @@
         `).join('');
     }
 
-    function selectCase(index, shouldScroll = false) {
-        if (index < 0) index = WRITE_FOR_RIGHTS_2026_CASES.length - 1;
-        if (index >= WRITE_FOR_RIGHTS_2026_CASES.length) index = 0;
-        currentCaseIndex = index;
-
-        const c = WRITE_FOR_RIGHTS_2026_CASES[index];
-        renderCaseGrid();
-
-        // 更新 URL Hash 方便老師分組分享（務必保留 ?room=... 大螢幕連線參數！）
-        if (window.history && window.history.replaceState) {
-            const keepSearch = window.location.search || '';
-            window.history.replaceState(null, '', keepSearch + '#case=' + c.id);
-        }
-
-        // 切換動畫
-        const root = document.getElementById('dynamic-case-root');
-        root.classList.remove('case-switching');
-        void root.offsetWidth;
-        root.classList.add('case-switching');
-
+    function renderActiveCaseContent(c, preserveDraft = false) {
         // 更新導覽條
-        document.getElementById('banner-label').textContent = `目前瀏覽案例 ${c.number} / 0${WRITE_FOR_RIGHTS_2026_CASES.length} · ${c.badge}`;
-        document.getElementById('banner-title').textContent = `${c.region}｜${c.name} (${c.nameEn})`;
+        document.getElementById('banner-label').textContent = tr('banner.label', {
+            num: c.number,
+            total: WRITE_FOR_RIGHTS_2026_CASES.length,
+            badge: c.badge
+        });
+        document.getElementById('banner-title').textContent = (c.name === c.nameEn)
+            ? `${c.region}｜${c.name}`
+            : `${c.region}｜${c.name} (${c.nameEn})`;
 
         // 更新影像紀錄（內嵌 YouTube 直接播放 + 備用外連按鈕）
         document.getElementById('video-title').textContent = c.video.title;
         const ytMatch = c.video.url.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
         const videoIframe = document.getElementById('video-iframe');
         if (ytMatch && ytMatch[1]) {
-            videoIframe.src = `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?rel=0`;
+            const targetSrc = `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?rel=0`;
+            if (!preserveDraft || videoIframe.src !== targetSrc) {
+                videoIframe.src = targetSrc;
+            }
             videoIframe.title = c.video.title;
         }
         const videoLink = document.getElementById('video-link');
         videoLink.href = c.video.url;
-        document.getElementById('video-btn-text').textContent = '在 YouTube 開啟影片';
+        document.getElementById('video-btn-text').textContent = tr('video.openBtn');
 
         // 更新同理心區塊
         document.getElementById('empathy-container').innerHTML = c.empathy.map(item => `
@@ -2114,6 +2184,29 @@
         document.getElementById('sol-en-text').textContent = c.solidarity.enText;
         document.getElementById('sol-zh-label').textContent = c.solidarity.zhLabel;
         document.getElementById('sol-zh-text').textContent = c.solidarity.zhText;
+    }
+
+    function selectCase(index, shouldScroll = false) {
+        if (index < 0) index = WRITE_FOR_RIGHTS_2026_CASES.length - 1;
+        if (index >= WRITE_FOR_RIGHTS_2026_CASES.length) index = 0;
+        currentCaseIndex = index;
+
+        const c = getCurrentCase();
+        renderCaseGrid();
+
+        // 更新 URL Hash 方便老師分組分享（務必保留 ?room=... 大螢幕連線參數！）
+        if (window.history && window.history.replaceState) {
+            const keepSearch = window.location.search || '';
+            window.history.replaceState(null, '', keepSearch + '#case=' + c.id);
+        }
+
+        // 切換動畫
+        const root = document.getElementById('dynamic-case-root');
+        root.classList.remove('case-switching');
+        void root.offsetWidth;
+        root.classList.add('case-switching');
+
+        renderActiveCaseContent(c, false);
 
         // 同步更新明信片收件人（正文維持空白，避免學生直接照抄範本）
         selectRecipientOnly('authority', false);
@@ -2137,7 +2230,12 @@
         const clean = String(sourceText || '').trim();
         if (!clean) return '';
         const isCJK = /[\u4e00-\u9fff]/.test(clean);
+        const isKo = /[\uac00-\ud7af]/.test(clean);
         if (targetMode === 'authority') {
+            if (isKo) {
+                const toTitle = (caseData.postcard && caseData.postcard.authorityTo) || `${caseData.region} 당국`;
+                return `존경하는 ${toTitle}께:\n${clean}\n${caseData.name}님을 즉각 석방하고 국제 인권 의무를 준수해 주십시오.`;
+            }
             if (isCJK) {
                 const toTitle = (caseData.postcard && caseData.postcard.authorityTo) || `${caseData.region} 相關當局`;
                 const demand = (caseData.authority && caseData.authority.demand) || `呼籲立即釋放 ${caseData.name}`;
@@ -2145,16 +2243,19 @@
             }
             return `Your Excellency,\n${clean}\nPlease release ${caseData.nameEn || caseData.name} immediately and uphold international human rights.`;
         }
+        if (isKo) {
+            return `친애하는 ${caseData.name}님과 가족분들께:\n${clean}\n꼭 건강하시고 힘내세요. 당신은 혼자가 아닙니다!`;
+        }
         if (isCJK) {
             return `親愛的 ${caseData.name} 與您的家人：\n${clean}\n請一定要保重，我們在臺灣會一直與您同在，您並不孤單！`;
         }
-        return `Dear ${caseData.nameEn || caseData.name} and family,\n${clean}\nPlease stay strong. We stand with you from Taiwan — you are not alone!`;
+        return `Dear ${caseData.nameEn || caseData.name} and family,\n${clean}\nPlease stay strong. We stand with you — you are not alone!`;
     }
 
     // 3. 明信片互動邏輯（切換寫信對象時同步切換對應對象的內容草稿）
     function selectRecipientOnly(mode, scrollToPostcard = false) {
         const prevMode = currentPresetMode;
-        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const c = getCurrentCase();
         if (!caseTargetDrafts[c.id]) caseTargetDrafts[c.id] = { authority: '', solidarity: '' };
 
         // 先保存切換前這一側的內容
@@ -2172,10 +2273,10 @@
 
         if (mode === 'authority') {
             inputTo.value = c.postcard.authorityTo;
-            inputBody.placeholder = `請寫下給政府／當局的呼籲（正式訴求、引用人權保障，禁止照抄範例，至少 15 字）...`;
+            inputBody.placeholder = tr('pc.bodyPlaceholderAuth');
         } else {
             inputTo.value = c.postcard.solidarityTo;
-            inputBody.placeholder = `請寫下給 ${c.name} 或親友的溫暖聲援（陪伴鼓勵、跨國祝福，禁止照抄範例，至少 15 字）...`;
+            inputBody.placeholder = tr('pc.bodyPlaceholderSol', { name: c.name });
         }
 
         if (prevMode !== mode) {
@@ -2202,7 +2303,7 @@
         if (scrollToPostcard) {
             const targetEl = document.getElementById('ai-facilitator') || document.getElementById('postcard-generator');
             if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            showToast(`已切換收件對象為「${mode === 'authority' ? '政府／當局' : '當事人／親友'}」！`);
+            showToast(tr('pc.toastSwitchedRecipient', { target: mode === 'authority' ? tr('pc.recipientAuth') : tr('pc.recipientSol') }));
         }
     }
 
@@ -2225,16 +2326,14 @@
         bar.className = 'char-limit-bar';
         if (overflow || len > 420) {
             bar.classList.add('over');
-            txt.textContent = overflow
-                ? `⚠ 字數過多（${len} 字元）已超出明信片版面，請精簡文字或縮小字體`
-                : `⚠ 已達 ${len} / 420 字元上限，建議精簡以維持明信片美觀`;
+            txt.textContent = overflow ? tr('pc.charOverflow', { len }) : tr('pc.charOverLimit', { len });
             if (shrinkBtn) shrinkBtn.style.display = overflow && fontSizeSelect.selectedIndex < fontSizeSelect.options.length - 1 ? 'inline-block' : 'none';
         } else if (len >= 320) {
             bar.classList.add('warn');
-            txt.textContent = `字數：${len} / 420 字元（接近版面上限）`;
+            txt.textContent = tr('pc.charWarn', { len });
             if (shrinkBtn) shrinkBtn.style.display = 'none';
         } else {
-            txt.textContent = `字數：${len} / 420 字元（建議精簡書寫）`;
+            txt.textContent = tr('pc.charNormal', { len });
             if (shrinkBtn) shrinkBtn.style.display = 'none';
         }
     }
@@ -2245,7 +2344,7 @@
             fontSizeSelect.selectedIndex += 1;
             updateStyle();
             updatePostcardCharIndicator();
-            showToast('已自動調小字體以容納更多內容！');
+            showToast(tr('pc.toastShrunk'));
         }
     }
 
@@ -2274,26 +2373,26 @@
     // 4. 下載與上傳掛上 3D 蠟燭樹功能
     function validatePostcardBeforeAction() {
         const bodyText = inputBody.value.trim();
-        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const c = getCurrentCase();
 
         if (!bodyText) {
-            showToast('請先寫下你的聲援內容！可先在上方與思考帶領人聊聊。');
+            showToast(tr('pc.valEmpty'));
             inputBody.focus();
             return false;
         }
         if (typeof ReflectionGuide !== 'undefined' && ReflectionGuide.isCopiedFromTemplate(bodyText, c)) {
-            showToast('偵測到與範例明信片過於相似，請用自己的話改寫屬於你的聲援！');
+            showToast(tr('pc.valCopied'));
             inputBody.focus();
             return false;
         }
         if (bodyText.length < 15) {
-            showToast('內容至少需 15 個字，請多寫幾句具體的想法或鼓勵吧！');
+            showToast(tr('pc.valTooShort'));
             inputBody.focus();
             return false;
         }
         if (typeof getActiveReflectionMode === 'function' && getActiveReflectionMode() === 'strict') {
             if (typeof completedReflectionCaseIds !== 'undefined' && !completedReflectionCaseIds.has(c.id)) {
-                showToast('目前為「嚴格反思模式」，請先完成上方思考引導對話再送出或下載！');
+                showToast(tr('pc.valStrictLock'));
                 const facEl = document.getElementById('ai-facilitator');
                 if (facEl) facEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 return false;
@@ -2304,7 +2403,7 @@
 
     function downloadPostcard() {
         if (!validatePostcardBeforeAction()) return;
-        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const c = getCurrentCase();
         const postcardElement = document.getElementById('postcard-canvas');
         html2canvas(postcardElement, {
             scale: 2, backgroundColor: '#fdfbf7'
@@ -2313,7 +2412,7 @@
             link.download = `My_Letter_For_${c.postcard.fileSlug}_2026.png`;
             link.href = canvas.toDataURL('image/png');
             link.click();
-            showToast(`已下載 ${c.name} 的聲援明信片！`);
+            showToast(tr('pc.toastDownloaded', { name: c.name }));
         });
     }
 
@@ -2348,11 +2447,11 @@
             const hangIcon = document.getElementById('hang-tree-icon');
             const hangLabel = document.getElementById('hang-tree-label');
             if (banner) banner.classList.add('active');
-            if (bannerText) bannerText.textContent = `正在連線至教室大螢幕（房號 ${targetBigScreenRoom.slice(-6)}）...`;
+            if (bannerText) bannerText.textContent = tr('pc.p2pConnecting', { room: targetBigScreenRoom.slice(-6) });
             if (hangIcon && hangIcon.tagName.toLowerCase() === 'i') {
                 hangIcon.className = 'fa-solid fa-paper-plane';
             }
-            if (hangLabel) hangLabel.textContent = '傳送到大螢幕 3D 蠟燭樹';
+            if (hangLabel) hangLabel.textContent = tr('pc.btnSendBigScreen');
 
             // 進入頁面立即預先連線與握手，確保按下送出時秒傳到大螢幕！
             preConnectToBigScreen();
@@ -2378,7 +2477,7 @@
             studentConn.on('data', (resp) => {
                 if (resp && resp.type === 'pong' && resp.ok) {
                     studentConnReady = true;
-                    if (bannerText) bannerText.textContent = `已連通教室大螢幕（房號 ${targetBigScreenRoom.slice(-6)}）`;
+                    if (bannerText) bannerText.textContent = tr('pc.p2pConnected', { room: targetBigScreenRoom.slice(-6) });
                     if (resp.reflectionMode && typeof FAC_MODE_SESSION_KEY !== 'undefined') {
                         sessionStorage.setItem(FAC_MODE_SESSION_KEY, resp.reflectionMode);
                     }
@@ -2399,7 +2498,7 @@
 
         studentPeer.on('error', () => {
             studentConnReady = false;
-            if (bannerText) bannerText.textContent = `等待大螢幕連線（房號 ${targetBigScreenRoom.slice(-6)}，送出時將自動重連）`;
+            if (bannerText) bannerText.textContent = tr('pc.p2pWaiting', { room: targetBigScreenRoom.slice(-6) });
         });
     }
 
@@ -2413,7 +2512,7 @@
     function sendCardToBigScreenP2P(roomId, card) {
         return new Promise((resolve, reject) => {
             if (typeof Peer === 'undefined') {
-                reject(new Error('P2P 連線模組尚未載入，請確認網路連線。'));
+                reject(new Error(tr('p2p.errNoModule')));
                 return;
             }
 
@@ -2456,7 +2555,7 @@
                 if (settled) return;
                 settled = true;
                 try { peer.destroy(); } catch (e) {}
-                reject(new Error('連線逾時：請確認教室大螢幕仍開著 3D 蠟燭樹希望森林（index.html?view=tree），或改用手機 4G/5G 網路再按一次重試。'));
+                reject(new Error(tr('p2p.errTimeout')));
             }, 15000);
 
             const finishOk = () => {
@@ -2486,15 +2585,15 @@
                     }
                 });
                 conn.on('error', () => {
-                    finishErr('無法傳送到大螢幕，請確認網路並再試一次。');
+                    finishErr(tr('p2p.errSendFailed'));
                 });
             });
 
             peer.on('error', (err) => {
                 if (err && err.type === 'peer-unavailable') {
-                    finishErr('找不到教室大螢幕房號：請確認老師是從大螢幕頁面開啟 QR Code，並請重新掃描。');
+                    finishErr(tr('p2p.errPeerUnavailable'));
                 } else {
-                    finishErr('P2P 連線失敗，請稍候再按一次重試。');
+                    finishErr(tr('p2p.errGeneral'));
                 }
             });
         });
@@ -2503,7 +2602,7 @@
     async function hangOnCandleTree() {
         if (!validatePostcardBeforeAction()) return;
         const bodyText = inputBody.value.trim();
-        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const c = getCurrentCase();
         const savedCard = CandleTreeStorage.addCard({
             caseId: c.id,
             to: inputTo.value.trim() || c.postcard.authorityTo,
@@ -2517,11 +2616,11 @@
         if (targetBigScreenRoom) {
             const btn = document.getElementById('btn-hang-tree');
             if (btn) btn.disabled = true;
-            setP2PFeedback('sending', '<i class="fa-solid fa-spinner fa-spin"></i> 正在將你的明信片即時傳送到教室大螢幕...');
+            setP2PFeedback('sending', `<i class="fa-solid fa-spinner fa-spin"></i> ${tr('pc.p2pSending')}`);
             try {
                 await sendCardToBigScreenP2P(targetBigScreenRoom, savedCard);
-                setP2PFeedback('success', `<i class="fa-solid fa-circle-check"></i> 傳送成功！快抬頭看教室大螢幕，你的明信片已掛上「${c.region}・${c.name}」的蠟燭樹囉！`);
-                showToast('明信片已成功掛上教室大螢幕！');
+                setP2PFeedback('success', `<i class="fa-solid fa-circle-check"></i> ${tr('pc.p2pSuccessHtml', { region: c.region, name: c.name })}`);
+                showToast(tr('pc.toastP2pSuccess'));
             } catch (err) {
                 setP2PFeedback('error', `<i class="fa-solid fa-triangle-exclamation"></i> ${err.message}`);
             } finally {
@@ -2532,7 +2631,7 @@
 
         // 一般單機／大屏本機模式：直接無縫開啟 3D 蠟燭樹並聚焦該棵樹！
         openCandleTreeView(c.id, savedCard.id);
-        showToast(`你的明信片已掛上「${c.region}・${c.name}」的 3D 蠟燭樹！`);
+        showToast(tr('pc.toastHungTree', { region: c.region, name: c.name }));
     }
 
     // 5. 初始化（支援 URL #case=xxx 直接開啟指定案例；實際呼叫置於腳本底部以確保所有狀態變數完成初始化）
@@ -2591,13 +2690,18 @@
 
     // 7. 課堂 QR Code 分享功能
     let indexCurrentQrUrl = '';
-    function openIndexQrModal() {
+    function populateIndexQrTargets(keepVal) {
         const sel = document.getElementById('idx-qr-target');
-        const caseOpts = WRITE_FOR_RIGHTS_2026_CASES.map(c =>
+        if (!sel) return;
+        const prev = keepVal ? sel.value : 'write-all';
+        const caseOpts = getAllCases().map(c =>
             `<option value="case:${c.id}">CASE ${c.number}｜${c.region}・${c.name}</option>`
         ).join('');
-        sel.innerHTML = `<option value="write-all">全部 8 案自由選（主頁寫明信片）</option>${caseOpts}<option value="tree-all">3D 蠟燭樹希望森林</option>`;
-        sel.value = 'write-all';
+        sel.innerHTML = `<option value="write-all">${tr('qr.optAll')}</option>${caseOpts}<option value="tree-all">${tr('qr.optTree')}</option>`;
+        sel.value = prev || 'write-all';
+    }
+    function openIndexQrModal() {
+        populateIndexQrTargets(false);
 
         const saved = localStorage.getItem('sxhs_w4r_2026_custom_base_url');
         const baseUrl = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
@@ -2628,33 +2732,35 @@
                 statusEl.style.background = '#dcfce7';
                 statusEl.style.color = '#14532d';
                 statusEl.style.border = '1px solid #22c55e';
-                statusEl.innerHTML = `<i class="fa-solid fa-tower-broadcast"></i> 大屏即時收件中（房號 ${activeHostRoom.slice(-6)}）｜免開第二分頁，學生送出將直接掛上本頁 3D 蠟燭樹！`;
+                statusEl.innerHTML = tr('qr.statusOnlineHtml', { room: activeHostRoom.slice(-6) });
             } else {
                 statusEl.style.background = '#fef9c3';
                 statusEl.style.color = '#713f12';
                 statusEl.style.border = '1px solid #eab308';
-                statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 正在啟動大屏即時收件房號...`;
+                statusEl.innerHTML = tr('qr.statusStartingHtml');
             }
         }
 
         let url = base + 'index.html#postcard-generator';
-        let caption = '2026 寫信馬拉松｜掃描寫明信片';
+        let caption = tr('qr.captionDefault');
         const mode = (typeof CandleTreeStorage !== 'undefined') ? CandleTreeStorage.getReflectionMode() : 'gentle';
         const aiParam = (typeof CandleTreeStorage !== 'undefined' && CandleTreeStorage.hasTeacherApiKey()) ? 'gemini' : 'offline';
+        const langParam = (typeof I18n !== 'undefined') ? I18n.getLang() : 'zh';
         const queryParts = [];
         if (activeHostRoom) queryParts.push(`room=${encodeURIComponent(activeHostRoom)}`);
         queryParts.push(`mode=${encodeURIComponent(mode)}`);
         queryParts.push(`ai=${encodeURIComponent(aiParam)}`);
+        if (langParam && langParam !== 'zh') queryParts.push(`lang=${encodeURIComponent(langParam)}`);
         const roomQuery = queryParts.length ? `?${queryParts.join('&')}` : '';
 
         if (target === 'tree-all') {
-            url = base + 'index.html?view=tree';
-            caption = '2026 3D 蠟燭樹希望森林';
+            url = base + 'index.html?view=tree' + (langParam !== 'zh' ? `&lang=${encodeURIComponent(langParam)}` : '');
+            caption = tr('tree.title');
         } else if (target.startsWith('case:')) {
             const cid = target.slice(5);
-            const c = WRITE_FOR_RIGHTS_2026_CASES.find(x => x.id === cid) || WRITE_FOR_RIGHTS_2026_CASES[0];
+            const c = getCaseLocalizedById(cid);
             url = `${base}index.html${roomQuery}#case=${encodeURIComponent(cid)}`;
-            caption = `CASE ${c.number}｜${c.region}・${c.name} 聲援寫信`;
+            caption = tr('qr.captionCase', { num: c.number, region: c.region, name: c.name });
         } else {
             url = `${base}index.html${roomQuery}#postcard-generator`;
         }
@@ -2708,7 +2814,7 @@
     function copyIndexQrUrl() {
         if (!indexCurrentQrUrl) return;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(indexCurrentQrUrl).then(() => showToast('已複製分享網址！'));
+            navigator.clipboard.writeText(indexCurrentQrUrl).then(() => showToast(tr('qr.toastCopied')));
         }
     }
 
@@ -2724,23 +2830,23 @@
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 500, 580);
         ctx.strokeStyle = '#000000'; ctx.lineWidth = 10; ctx.strokeRect(8, 8, 484, 564);
         ctx.fillStyle = '#FFFF00'; ctx.fillRect(13, 13, 474, 66);
-        ctx.fillStyle = '#000000'; ctx.font = '900 24px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('2026 寫信馬拉松｜掃描寫明信片', 250, 55);
+        ctx.fillStyle = '#000000'; ctx.font = '900 22px "Noto Sans TC", "Noto Sans KR", sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(tr('qr.captionDefault'), 250, 55);
         if (qrCanvas) ctx.drawImage(qrCanvas, 50, 96, 400, 400);
         else if (qrImg) ctx.drawImage(qrImg, 50, 96, 400, 400);
-        ctx.font = 'bold 19px "Noto Sans TC", sans-serif';
+        ctx.font = 'bold 18px "Noto Sans TC", "Noto Sans KR", sans-serif';
         ctx.fillText(caption, 250, 540);
         const link = document.createElement('a');
         link.download = 'W4R_2026_QRCode.png';
         link.href = out.toDataURL('image/png');
         link.click();
-        showToast('已下載 QR Code 圖檔！');
+        showToast(tr('qr.toastDownloaded'));
     }
 
     function toggleIndexLofi() {
         if (typeof LofiMusicPlayer === 'undefined') return;
         const playing = LofiMusicPlayer.toggle();
-        showToast(playing ? '已開啟溫馨 Lo-Fi 輕音樂' : '已暫停 Lo-Fi 輕音樂');
+        showToast(playing ? tr('toast.lofiOn') : tr('toast.lofiOff'));
     }
 
     if (typeof LofiMusicPlayer !== 'undefined') {
@@ -2748,7 +2854,7 @@
             const btn = document.getElementById('idx-lofi-btn');
             if (btn) {
                 btn.classList.toggle('playing', playing);
-                btn.setAttribute('data-tip', playing ? 'Lo-Fi 播放中（點擊暫停）' : 'Lo-Fi 輕音樂');
+                btn.setAttribute('data-tip', playing ? tr('float.lofiPlaying') : tr('float.lofi'));
             }
         });
     }
@@ -2799,8 +2905,8 @@
         }
         if (titleEl) {
             titleEl.textContent = nextMode === 'gemini'
-                ? '人權思考帶領人（教師已啟用 Gemini AI 自由陪聊）'
-                : '人權思考帶領人（免金鑰 3 題反思引導）';
+                ? tr('fac.modeTitleGemini')
+                : tr('fac.modeTitleOffline');
         }
         if (langEl) {
             langEl.style.display = (nextMode === 'gemini') ? 'inline-block' : 'none';
@@ -2826,7 +2932,7 @@
     }
 
     function updateReflectionGateUI() {
-        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const c = getCurrentCase();
         const mode = getActiveReflectionMode();
         const completed = completedReflectionCaseIds.has(c.id);
         const banner = document.getElementById('reflection-gate-banner');
@@ -2835,13 +2941,15 @@
         const btnHang = document.getElementById('btn-hang-tree');
 
         if (banner && bannerText) {
-            banner.className = 'reflection-gate-banner ' + (completed ? 'unlocked' : (mode === 'strict' ? 'strict' : 'gentle'));
+            banner.className = 'reflection-gate-banner ' + (completed ? 'unlocked' : (mode === 'strict' ? 'strict-locked' : 'gentle-info'));
             if (completed) {
-                bannerText.innerHTML = `<strong>已完成「${c.name}」反思對話！</strong> 你現在可以編修下方明信片、下載圖檔或掛上 3D 蠟燭樹。`;
+                bannerText.innerHTML = tr('pc.gateCompletedHtml', { name: c.name });
             } else if (mode === 'strict') {
-                bannerText.innerHTML = `<strong>嚴格反思模式（教師設定）：</strong> 請先完成上方 ${facMode === 'gemini' ? '至少 2 輪 AI 對話' : '3 題思考引導'}，才會解鎖「下載明信片」與「掛上 3D 蠟燭樹」。`;
+                bannerText.innerHTML = tr('pc.gateStrictHtml', {
+                    req: facMode === 'gemini' ? tr('pc.gateStrictReqGemini') : tr('pc.gateStrictReqOffline')
+                });
             } else {
-                bannerText.innerHTML = `<strong>溫和反思模式（教師設定）：</strong> 明信片預設空白且禁止照抄範本，建議先與上方帶領人聊聊再寫下至少 15 字的真心話。`;
+                bannerText.innerHTML = tr('pc.gateGentleHtml');
             }
         }
 
@@ -2858,9 +2966,9 @@
             pill.classList.toggle('done', completed);
             if (facMode === 'offline') {
                 const doneCount = Math.min(offlineStep, 3);
-                pillText.textContent = completed ? '反思完成：3 / 3 題' : `反思進度：${doneCount} / 3 題`;
+                pillText.textContent = completed ? tr('fac.progressOfflineDone') : tr('fac.progressOffline', { done: doneCount });
             } else {
-                pillText.textContent = completed ? `AI 對話已完成（${userTurns} 輪）` : `AI 對話進度：${userTurns} / 2 輪`;
+                pillText.textContent = completed ? tr('fac.progressGeminiDone', { turns: userTurns }) : tr('fac.progressGemini', { turns: userTurns });
             }
         }
         if (genBtn) {
@@ -2871,13 +2979,14 @@
 
     function toggleFacMood(btnEl) {
         if (!btnEl) return;
-        const mood = btnEl.dataset ? btnEl.dataset.mood : '';
+        const moodKey = btnEl.getAttribute('data-mood-key');
+        const mood = moodKey ? tr(moodKey) : (btnEl.textContent || '').trim();
         if (!mood) return;
         facMood = mood;
         document.querySelectorAll('.fac-mood-btn').forEach(btn => {
             btn.classList.toggle('selected', btn === btnEl);
         });
-        showToast(`已標記此刻感受：「${mood}」`);
+        showToast(tr('fac.toastMood', { mood }));
     }
 
     function formatNowTime() {
@@ -2910,12 +3019,17 @@
         renderFacilitatorStarters();
     }
 
-    const OFFLINE_STAGE_LABELS = ['觀察與感受', '權利與同理', '行動與聲援'];
+    function getOfflineStageLabel(stepIdx) {
+        if (stepIdx === 0) return tr('fac.stage1');
+        if (stepIdx === 1) return tr('fac.stage2');
+        if (stepIdx === 2) return tr('fac.stage3');
+        return tr('fac.stageDeep');
+    }
 
     function renderFacilitatorStarters() {
         const box = document.getElementById('fac-starters');
         if (!box) return;
-        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const c = getCurrentCase();
         let chips = [];
         if (facMode === 'offline') {
             if (offlineStep < 3 && typeof ReflectionGuide !== 'undefined') {
@@ -2923,13 +3037,13 @@
                 const item = prompts[offlineStep];
                 chips = (item && (item.starters || item.chips)) || [];
             } else {
-                chips = ['幫我換個角度補充', '我想開始生成明信片草稿'];
+                chips = [tr('fac.doneStarters1'), tr('fac.doneStarters2')];
             }
         } else {
             chips = [
-                `我對 ${c.name} 的處境最有感觸的是什麼？`,
-                '如果我是他／她的家人，我現在最需要什麼力量？',
-                '寫給政府／當局時，哪項訴求最有說服力？'
+                tr('fac.geminiStarter1', { name: c.name }),
+                tr('fac.geminiStarter2'),
+                tr('fac.geminiStarter3')
             ];
         }
         box.innerHTML = chips.map(() => `<button type="button" class="fac-starter-btn"></button>`).join('');
@@ -2946,7 +3060,7 @@
     }
 
     function resetFacilitatorChat() {
-        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const c = getCurrentCase();
         facHistory = [];
         offlineStep = 0;
         offlineAnswers = ['', '', ''];
@@ -2957,13 +3071,13 @@
             const firstQ = prompts[0] ? (prompts[0].q || prompts[0].question || '') : '';
             facHistory.push({
                 role: 'assistant',
-                text: `你好！我是陪你一起為「${c.region}・${c.name}」思考的帶領人。\n在動筆寫信前，我們先花一分鐘聊聊。\n\n【第 1 題／共 3 題｜${OFFLINE_STAGE_LABELS[0]}】\n${firstQ}`,
+                text: tr('fac.welcomeOffline', { region: c.region, name: c.name, stage: getOfflineStageLabel(0), q: firstQ }),
                 time: formatNowTime()
             });
         } else {
             facHistory.push({
                 role: 'assistant',
-                text: `你好！我是這次寫信馬拉松的 AI 思考帶領人（教師已啟用 Gemini AI 陪聊）。\n我們一起來聊聊「${c.region}・${c.name}」的故事——剛才看完影片或案例後，哪一個細節最讓你印象深刻或感到不平？`,
+                text: tr('fac.welcomeGemini', { region: c.region, name: c.name }),
                 time: formatNowTime()
             });
         }
@@ -2974,7 +3088,7 @@
     function requestTeacherBigScreenAI(payload) {
         return new Promise((resolve, reject) => {
             if (!targetBigScreenRoom || typeof Peer === 'undefined') {
-                reject(new Error('尚未連通教師大螢幕，無法使用教師代理 AI'));
+                reject(new Error(tr('p2p.errNoHostAi')));
                 return;
             }
             const reqId = 'ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
@@ -2992,7 +3106,7 @@
                     if (done) return;
                     done = true;
                     if (cleanupPeer) try { cleanupPeer.destroy(); } catch (e) {}
-                    reject(new Error('教師大螢幕 AI 回應逾時，請稍後再試'));
+                    reject(new Error(tr('p2p.errAiTimeout')));
                 }, 25000);
 
                 const onData = (resp) => {
@@ -3003,10 +3117,10 @@
                     conn.off('data', onData);
                     if (cleanupPeer) try { cleanupPeer.destroy(); } catch (e) {}
                     if (resp.ok) resolve(resp);
-                    else reject(new Error(resp.error || 'AI 服務發生錯誤'));
+                    else reject(new Error(resp.error || tr('p2p.errAiFailed')));
                 };
                 conn.on('data', onData);
-                conn.send(Object.assign({}, payload, { reqId }));
+                conn.send(Object.assign({}, payload, { reqId, lang: (typeof I18n !== 'undefined' ? I18n.getLang() : 'zh') }));
             };
 
             if (studentConn && studentConn.open && studentConnReady) {
@@ -3020,12 +3134,12 @@
                 conn.on('open', () => sendOverConn(conn, tempPeer));
                 conn.on('error', () => {
                     try { tempPeer.destroy(); } catch (e) {}
-                    reject(new Error('無法連線至教師大螢幕'));
+                    reject(new Error(tr('p2p.errNoHostConn')));
                 });
             });
             tempPeer.on('error', () => {
                 try { tempPeer.destroy(); } catch (e) {}
-                reject(new Error('P2P 連線建立失敗'));
+                reject(new Error(tr('p2p.errConnInit')));
             });
         });
     }
@@ -3037,7 +3151,7 @@
         if (!text) return;
         inp.value = '';
 
-        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const c = getCurrentCase();
         facHistory.push({ role: 'user', text, time: formatNowTime() });
         renderFacilitatorLog();
 
@@ -3049,17 +3163,17 @@
             if (offlineStep < 3 && typeof ReflectionGuide !== 'undefined') {
                 const prompts = ReflectionGuide.getPromptsForCase(c.id);
                 const nextQ = prompts[offlineStep] ? (prompts[offlineStep].q || prompts[offlineStep].question || '') : '';
-                const stageLabel = OFFLINE_STAGE_LABELS[offlineStep] || '深入思考';
+                const stageLabel = getOfflineStageLabel(offlineStep);
                 facHistory.push({
                     role: 'assistant',
-                    text: `謝謝你的分享！\n\n【第 ${offlineStep + 1} 題／共 3 題｜${stageLabel}】\n${nextQ}`,
+                    text: tr('fac.nextQ', { step: offlineStep + 1, stage: stageLabel, q: nextQ }),
                     time: formatNowTime()
                 });
             } else {
                 completedReflectionCaseIds.add(c.id);
                 facHistory.push({
                     role: 'assistant',
-                    text: `太棒了，你已經完成了 3 個層次的反思！\n現在可以選擇下方寫信對象，按下「依對話生成明信片草稿」，把你的想法化為實際聲援（生成後還可自由潤飾）。`,
+                    text: tr('fac.offlineComplete'),
                     time: formatNowTime()
                 });
             }
@@ -3068,7 +3182,7 @@
             return;
         }
 
-        // Gemini AI 模式：本機教師端直接呼叫；手機學生端經由教師大螢幕安全代理（學生端不接觸金鑰）
+        // Gemini AI 模式
         facBusy = true;
         const sendBtn = document.getElementById('fac-send-btn');
         if (sendBtn) sendBtn.disabled = true;
@@ -3082,7 +3196,8 @@
                     caseData: c,
                     mood: facMood,
                     history: facHistory.slice(0, -1),
-                    userMessage: text
+                    userMessage: text,
+                    lang: (typeof I18n !== 'undefined' ? I18n.getLang() : 'zh')
                 });
             } else {
                 replyObj = await requestTeacherBigScreenAI({
@@ -3096,7 +3211,7 @@
 
             facHistory.push({
                 role: 'assistant',
-                text: replyObj.reply || '謝謝你的分享，我們可以再多聊聊你的看法。',
+                text: replyObj.reply || tr('fac.fallbackReply'),
                 time: formatNowTime()
             });
             const userTurns = facHistory.filter(m => m.role === 'user').length;
@@ -3106,7 +3221,7 @@
         } catch (err) {
             facHistory.push({
                 role: 'assistant',
-                text: `（AI 連線暫時異常：${err.message || err}；系統仍保留你的對話紀錄，也可改用免金鑰反思或手動撰寫明信片）`,
+                text: tr('fac.aiError', { err: err.message || err }),
                 time: formatNowTime()
             });
         } finally {
@@ -3118,17 +3233,17 @@
     }
 
     async function applyReflectionToPostcard() {
-        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const c = getCurrentCase();
         const targetEl = document.getElementById('fac-gen-target');
         const langEl = document.getElementById('fac-gen-lang');
         const targetType = targetEl ? targetEl.value : 'authority';
-        const language = langEl ? langEl.value : 'zh';
+        const language = langEl ? langEl.value : (typeof I18n !== 'undefined' ? I18n.getLang() : 'zh');
 
         selectRecipientOnly(targetType, false);
 
         if (facMode === 'offline') {
             if (offlineAnswers.every(a => !a.trim())) {
-                showToast('請先在上方回答至少 1 個引導提問，再生成專屬明信片草稿！');
+                showToast(tr('fac.toastNeedAnswerOffline'));
                 const inp = document.getElementById('fac-user-input');
                 if (inp) inp.focus();
                 return;
@@ -3140,14 +3255,14 @@
                 updateCard();
                 updateReflectionGateUI();
                 document.getElementById('postcard-generator').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                showToast(`已依你的反思整理「${targetType === 'authority' ? '寫給政府／當局' : '寫給當事人／親友'}」草稿，歡迎自由潤飾！`);
+                showToast(tr('fac.toastOfflineGenerated', { target: targetType === 'authority' ? tr('pc.presetAuthority') : tr('pc.presetSolidarity') }));
             }
             return;
         }
 
         const userMsgs = facHistory.filter(m => m.role === 'user');
         if (userMsgs.length === 0) {
-            showToast('請先與 AI 帶領人至少對話一次，再生成個人化草稿！');
+            showToast(tr('fac.toastNeedChatGemini'));
             const inp = document.getElementById('fac-user-input');
             if (inp) inp.focus();
             return;
@@ -3184,24 +3299,25 @@
                 completedReflectionCaseIds.add(c.id);
                 updateReflectionGateUI();
                 document.getElementById('postcard-generator').scrollIntoView({ behavior: 'smooth', block: 'start' });
-                showToast('AI 已依你的對話整理出專屬明信片草稿，請再檢視與簽名！');
+                showToast(tr('fac.toastGeminiGenerated'));
             }
         } catch (err) {
-            showToast(`生成草稿失敗：${err.message || err}`);
+            showToast(tr('fac.toastGenFailed', { err: err.message || err }));
         } finally {
             if (genBtn) genBtn.disabled = false;
         }
     }
 
     function exportReflectionLog() {
-        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const c = getCurrentCase();
+        const locale = (typeof I18n !== 'undefined') ? I18n.getLocale() : 'zh-TW';
         const lines = [
-            `2026 寫信馬拉松｜人權思考反思紀錄`,
-            `案例：CASE ${c.number} ${c.region}・${c.name} (${c.nameEn})`,
-            `模式：${facMode === 'gemini' ? 'Gemini AI 自由陪聊' : '免金鑰 3 題反思引導'}`,
-            `匯出時間：${new Date().toLocaleString('zh-TW')}`,
+            tr('fac.logHeader'),
+            tr('fac.logCase', { num: c.number, region: c.region, name: c.name, nameEn: c.nameEn }),
+            tr('fac.logMode', { mode: facMode === 'gemini' ? tr('fac.logModeGemini') : tr('fac.logModeOffline') }),
+            tr('fac.logTime', { time: new Date().toLocaleString(locale) }),
             `========================================`,
-            ...facHistory.map(m => `[${m.time || ''}] ${m.role === 'user' ? '學生' : '帶領人'}：\n${m.text}\n`)
+            ...facHistory.map(m => `[${m.time || ''}] ${m.role === 'user' ? tr('fac.logStudent') : tr('fac.logGuide')}：\n${m.text}\n`)
         ];
         const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
         const a = document.createElement('a');
@@ -3209,7 +3325,7 @@
         a.download = `Reflection_${c.postcard.fileSlug}_2026.txt`;
         a.click();
         URL.revokeObjectURL(a.href);
-        showToast('已匯出本次思考對話紀錄！');
+        showToast(tr('fac.toastLogExported'));
     }
 
     // 9. 明信片即時翻譯（免 AI 也能用）、語音朗讀（TTS）與反白右鍵翻譯選單
@@ -3218,9 +3334,10 @@
     function detectSpeechLang(text, preferredLang = '') {
         const clean = String(text || '').trim();
         if (preferredLang) {
-            const map = { 'zh-TW': 'zh-TW', en: 'en-US', fr: 'fr-FR', es: 'es-ES', ar: 'ar-SA', ru: 'ru-RU' };
+            const map = { 'zh-TW': 'zh-TW', en: 'en-US', ko: 'ko-KR', fr: 'fr-FR', es: 'es-ES', ar: 'ar-SA', ru: 'ru-RU' };
             if (map[preferredLang]) return map[preferredLang];
         }
+        if (/[\uac00-\ud7af]/.test(clean)) return 'ko-KR';
         if (/[\u4e00-\u9fff]/.test(clean)) return 'zh-TW';
         if (/[\u0600-\u06ff]/.test(clean)) return 'ar-SA';
         if (/[\u0400-\u04ff]/.test(clean)) return 'ru-RU';
@@ -3236,11 +3353,11 @@
     function speakTextWithTTS(text, preferredLang = '') {
         const clean = String(text || '').trim();
         if (!clean) {
-            showToast('沒有可朗讀的文字內容！');
+            showToast(tr('tts.noText'));
             return;
         }
         if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-            showToast('您的瀏覽器不支援語音朗讀功能。');
+            showToast(tr('tts.unsupported'));
             return;
         }
         try {
@@ -3253,29 +3370,29 @@
             const matched = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(langCode.slice(0, 2).toLowerCase()));
             if (matched) utter.voice = matched;
             window.speechSynthesis.speak(utter);
-            showToast(`正在朗讀（${langCode.startsWith('zh') ? '中文' : langCode}）...`);
+            showToast(tr('tts.speaking', { lang: getFullLangName(langCode) }));
         } catch (err) {
-            showToast('語音朗讀啟動失敗。');
+            showToast(tr('tts.failed'));
         }
     }
 
     function speakPostcardBody() {
         const text = (inputBody.value || '').trim();
         if (!text) {
-            showToast('請先寫下或帶入明信片內容再點擊朗讀！');
+            showToast(tr('dict.toastNeedBody'));
             inputBody.focus();
             return;
         }
         if (window.speechSynthesis && window.speechSynthesis.speaking) {
             stopTTS();
-            showToast('已停止朗讀');
+            showToast(tr('tts.stopped'));
             return;
         }
         speakTextWithTTS(text);
     }
 
     async function performSmartTranslate(text, targetLang, bilingual = false) {
-        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+        const c = getCurrentCase();
         const localCfg = (typeof CandleTreeStorage !== 'undefined') ? CandleTreeStorage.getTeacherAiConfig() : { apiKey: '' };
         const canUseTeacherAi = (localCfg && localCfg.apiKey) || (facMode === 'gemini' && targetBigScreenRoom);
 
@@ -3301,9 +3418,7 @@
                     });
                     if (res && res.translated) return res.translated;
                 }
-            } catch (e) {
-                // 若教師 AI 暫時失敗，自動退回免金鑰翻譯確保功能不中斷
-            }
+            } catch (e) {}
         }
 
         if (typeof ReflectionGuide !== 'undefined' && ReflectionGuide.translateFreeWithoutKey) {
@@ -3313,13 +3428,13 @@
             }
             return out;
         }
-        throw new Error('翻譯引擎尚未就緒');
+        throw new Error(tr('dict.toastTransErr'));
     }
 
     async function translateCurrentPostcard() {
         const text = (inputBody.value || '').trim();
         if (!text) {
-            showToast('請先寫下或帶入明信片內容再進行翻譯！');
+            showToast(tr('dict.toastNeedBody'));
             inputBody.focus();
             return;
         }
@@ -3333,10 +3448,9 @@
                     translated = translated.slice(0, 477).trim() + '...';
                 }
                 inputBody.value = translated;
-                const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
+                const c = getCurrentCase();
                 if (c && caseTargetDrafts[c.id]) caseTargetDrafts[c.id][currentPresetMode] = translated;
                 updateCard();
-                // 若翻譯後字數超出明信片格子，自動縮字一至二階確保完整印出
                 let adjusted = false;
                 while (isPreviewOverflowing() && fontSizeSelect.selectedIndex < fontSizeSelect.options.length - 1) {
                     fontSizeSelect.selectedIndex += 1;
@@ -3345,10 +3459,10 @@
                 }
                 updatePostcardCharIndicator();
                 updateReflectionGateUI();
-                showToast(adjusted ? '已完成翻譯並自動微調字體以符合明信片版面！' : '已完成翻譯！');
+                showToast(adjusted ? tr('dict.toastTransAdjusted') : tr('dict.toastTransDone'));
             }
         } catch (err) {
-            showToast('翻譯暫時無法連線，請確認網路連線。');
+            showToast(tr('dict.toastTransErr'));
         } finally {
             if (btn) btn.disabled = false;
         }
@@ -3429,15 +3543,24 @@
         let clipped = text;
         if (clipped.length > 500) {
             clipped = clipped.slice(0, 500).trim();
-            showToast('選取文字較長，已擷取前 500 字進行即時翻譯');
+            showToast(tr('dict.toastClipped'));
         }
         currentDictSelection = clipped;
         lastDictCoords = { x, y };
         dictSourceInputEl = meta.inputEl || null;
         dictSourceRange = meta.inputEl ? { start: meta.start, end: meta.end } : null;
 
+        const uiLang = (typeof I18n !== 'undefined') ? I18n.getLang() : 'zh';
         const hasChinese = /[\u4e00-\u9fff]/.test(clipped);
-        const targetLang = hasChinese ? 'en' : 'zh-TW';
+        const hasKorean = /[\uac00-\ud7af]/.test(clipped);
+        let targetLang = 'en';
+        if (uiLang === 'ko') {
+            targetLang = hasKorean ? 'en' : 'ko';
+        } else if (uiLang === 'en') {
+            targetLang = (!hasChinese && !hasKorean) ? 'zh-TW' : 'en';
+        } else {
+            targetLang = hasChinese ? 'en' : 'zh-TW';
+        }
         translateSelectionDirectly(clipped, targetLang, x, y, false, meta.rect || null);
     }
 
@@ -3504,6 +3627,7 @@
 
     function guessLanguageByText(text) {
         const s = String(text || '');
+        if (/[\uac00-\ud7af]/.test(s)) return 'ko';
         if (/[\u4e00-\u9fff]/.test(s)) return 'zh-TW';
         if (/[\u0600-\u06ff]/.test(s)) return 'ar';
         if (/[\u0400-\u04ff]/.test(s)) return 'ru';
@@ -3512,34 +3636,20 @@
         return 'en';
     }
 
-    function getShortLangName(code) {
-        const c = String(code || '').toLowerCase();
-        if (c.startsWith('zh')) return '中';
-        if (c.startsWith('en')) return '英';
-        if (c.startsWith('ar')) return '阿';
-        if (c.startsWith('fr')) return '法';
-        if (c.startsWith('es')) return '西';
-        if (c.startsWith('ru')) return '俄';
-        if (c.startsWith('ja')) return '日';
-        if (c.startsWith('ko')) return '韓';
-        return c ? c.toUpperCase() : '原文';
-    }
-
     function getFullLangName(code) {
         const c = String(code || '').toLowerCase();
-        if (c.startsWith('zh')) return '繁體中文';
-        if (c.startsWith('en')) return '英文';
-        if (c.startsWith('ar')) return '阿拉伯文';
-        if (c.startsWith('fr')) return '法文';
-        if (c.startsWith('es')) return '西班牙文';
-        if (c.startsWith('ru')) return '俄文';
-        if (c.startsWith('ja')) return '日文';
-        if (c.startsWith('ko')) return '韓文';
-        return c ? c.toUpperCase() : '自動偵測';
+        if (c.startsWith('zh')) return tr('dict.langName.zh');
+        if (c.startsWith('en')) return tr('dict.langName.en');
+        if (c.startsWith('ko')) return tr('dict.langName.ko');
+        if (c.startsWith('ar')) return tr('dict.langName.ar');
+        if (c.startsWith('fr')) return tr('dict.langName.fr');
+        if (c.startsWith('es')) return tr('dict.langName.es');
+        if (c.startsWith('ru')) return tr('dict.langName.ru');
+        if (c.startsWith('ja')) return tr('dict.langName.ja');
+        return c ? c.toUpperCase() : tr('dict.langName.auto');
     }
 
     async function performSmartTranslateWithMeta(text, targetLang) {
-        const c = WRITE_FOR_RIGHTS_2026_CASES[currentCaseIndex];
         const localCfg = (typeof CandleTreeStorage !== 'undefined') ? CandleTreeStorage.getTeacherAiConfig() : { apiKey: '' };
         const canUseTeacherAi = (localCfg && localCfg.apiKey) || (facMode === 'gemini' && targetBigScreenRoom);
         let detectedLang = guessLanguageByText(text);
@@ -3590,15 +3700,15 @@
         lastDetectedSourceLang = guessLanguageByText(text);
         currentTranslatedResult = '';
         if (targetSel) targetSel.value = targetLang;
-        if (titleEl) titleEl.textContent = '即時翻譯';
+        if (titleEl) titleEl.textContent = tr('dict.title');
         if (replaceBtn) replaceBtn.style.display = (dictSourceInputEl && dictSourceRange) ? 'inline-flex' : 'none';
 
-        if (origLabelEl) origLabelEl.textContent = `原文（${getFullLangName(lastDetectedSourceLang)}）`;
-        if (transLabelEl) transLabelEl.textContent = `譯文（${getFullLangName(targetLang)}）`;
+        if (origLabelEl) origLabelEl.textContent = tr('dict.origWithLang', { lang: getFullLangName(lastDetectedSourceLang) });
+        if (transLabelEl) transLabelEl.textContent = tr('dict.transWithLang', { lang: getFullLangName(targetLang) });
 
         origEl.classList.remove('expanded');
         origEl.textContent = text;
-        transEl.textContent = '翻譯中...';
+        transEl.textContent = tr('dict.translating');
         if (!keepPosition) positionPopoverSmart(pop, x, y, selRect);
         pop.classList.add('open');
 
@@ -3607,18 +3717,18 @@
             currentTranslatedResult = res.translated || '';
             if (res.detectedLang) {
                 lastDetectedSourceLang = res.detectedLang;
-                if (origLabelEl) origLabelEl.textContent = `原文（${getFullLangName(res.detectedLang)}）`;
+                if (origLabelEl) origLabelEl.textContent = tr('dict.origWithLang', { lang: getFullLangName(res.detectedLang) });
             }
-            transEl.textContent = currentTranslatedResult || '無翻譯結果';
+            transEl.textContent = currentTranslatedResult || tr('dict.noResult');
         } catch (err) {
-            transEl.textContent = `翻譯失敗：${err.message || err}`;
+            transEl.textContent = tr('dict.failed', { err: err.message || err });
         }
     }
 
     function copyDictTranslated() {
         if (!currentTranslatedResult) return;
         navigator.clipboard?.writeText(currentTranslatedResult).then(() => {
-            showToast('已複製譯文！');
+            showToast(tr('dict.toastCopied'));
         }).catch(() => {});
     }
 
@@ -3627,7 +3737,7 @@
         const val = dictSourceInputEl.value;
         const nextVal = val.slice(0, dictSourceRange.start) + currentTranslatedResult + val.slice(dictSourceRange.end);
         if (dictSourceInputEl === inputBody && nextVal.length > 480) {
-            showToast('替換後字數超過明信片上限（480 字元），請精簡文字！');
+            showToast(tr('dict.toastOverLimit'));
             return;
         }
         dictSourceInputEl.value = nextVal;
@@ -3636,7 +3746,7 @@
             updateReflectionGateUI();
         }
         closeDictPopover();
-        showToast('已將翻譯結果套用至選取段落！');
+        showToast(tr('dict.toastReplaced'));
     }
 
     function speakPopoverOriginal() {
@@ -3654,95 +3764,6 @@
         const aiMode = CandleTreeStorage.hasTeacherApiKey() ? 'gemini' : 'offline';
         applyTeacherControlledMode(aiMode, false);
         updateMainTeacherBtnState();
-
-    // 11. 對話框與明信片區語音輸入（Web Speech API，免 AI 金鑰即可使用）
-    let activeSpeechRec = null;
-    let activeSpeechBtnId = null;
-
-    function stopActiveSpeechInput() {
-        if (activeSpeechRec) {
-            try { activeSpeechRec.stop(); } catch (e) {}
-            activeSpeechRec = null;
-        }
-        if (activeSpeechBtnId) {
-            const prevBtn = document.getElementById(activeSpeechBtnId);
-            if (prevBtn) {
-                prevBtn.classList.remove('recording');
-                if (prevBtn.id === 'body-mic-btn') prevBtn.innerHTML = '<i class="fa-solid fa-microphone"></i> 語音輸入';
-            }
-            activeSpeechBtnId = null;
-        }
-    }
-
-    function toggleSpeechInput(targetInputId, btnId) {
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) {
-            showToast('目前瀏覽器不支援語音輸入，建議改用 Chrome、Edge 或 Safari！');
-            return;
-        }
-
-        // 若點同一顆麥克風則停止錄音
-        if (activeSpeechRec && activeSpeechBtnId === btnId) {
-            stopActiveSpeechInput();
-            showToast('已停止語音輸入');
-            return;
-        }
-        stopActiveSpeechInput();
-
-        const targetEl = document.getElementById(targetInputId);
-        const btnEl = document.getElementById(btnId);
-        if (!targetEl || !btnEl) return;
-
-        const baseText = targetEl.value || '';
-        const separator = (baseText && !baseText.endsWith(' ') && !baseText.endsWith('\n')) ? ' ' : '';
-
-        const rec = new SpeechRec();
-        rec.lang = 'zh-TW';
-        rec.interimResults = true;
-        rec.continuous = false;
-
-        activeSpeechRec = rec;
-        activeSpeechBtnId = btnId;
-        btnEl.classList.add('recording');
-        if (btnId === 'body-mic-btn') btnEl.innerHTML = '<i class="fa-solid fa-stop"></i> 停止錄音';
-        showToast('請開始說話（語音辨識中，再按一次停止）...');
-
-        rec.onresult = (event) => {
-            let transcript = '';
-            for (let i = 0; i < event.results.length; i++) {
-                transcript += event.results[i][0].transcript;
-            }
-            let nextVal = baseText + separator + transcript;
-            if (targetInputId === 'input-body' && nextVal.length > 480) {
-                nextVal = nextVal.slice(0, 480);
-            }
-            targetEl.value = nextVal;
-            if (targetInputId === 'input-body') {
-                updateCard();
-                if (typeof updateReflectionGateUI === 'function') updateReflectionGateUI();
-            }
-        };
-
-        rec.onerror = (ev) => {
-            if (ev && ev.error === 'not-allowed') {
-                showToast('請允許瀏覽器使用麥克風權限才能語音輸入！');
-            } else if (ev && ev.error !== 'aborted') {
-                showToast('語音辨識暫時中斷，請再試一次。');
-            }
-            stopActiveSpeechInput();
-        };
-
-        rec.onend = () => {
-            stopActiveSpeechInput();
-        };
-
-        try {
-            rec.start();
-        } catch (e) {
-            stopActiveSpeechInput();
-            showToast('無法啟動麥克風語音輸入。');
-        }
-    }
     };
 
     // 10. 主頁 Gemini API Key 與反思門檻快速設定（免密碼；管理樹上卡片才需管理員密碼）
@@ -3751,7 +3772,7 @@
         const hasKey = (typeof CandleTreeStorage !== 'undefined') && CandleTreeStorage.hasTeacherApiKey();
         if (btn) {
             btn.classList.toggle('logged-in', hasKey);
-            btn.setAttribute('data-tip', hasKey ? 'AI 金鑰已啟用（點此修改）' : 'AI 金鑰與反思設定');
+            btn.setAttribute('data-tip', hasKey ? tr('float.teacherActive') : tr('float.teacher'));
         }
     }
 
@@ -3787,9 +3808,7 @@
             renderIndexQr();
         }
         closeMainTeacherModal();
-        showToast(key.trim()
-            ? '已儲存 Gemini AI 金鑰（安全保留於本機教師端），學生掃碼將自動啟用 AI 陪聊！'
-            : '未設定金鑰：已切換為「免金鑰 3 題反思引導」模式。');
+        showToast(key.trim() ? tr('mt.toastSavedKey') : tr('mt.toastSavedNoKey'));
     }
 
     function clearMainTeacherKey() {
@@ -3801,12 +3820,12 @@
         if (document.getElementById('index-qr-modal').classList.contains('open')) {
             renderIndexQr();
         }
-        showToast('已清除 AI 金鑰，切回「免金鑰反思引導」模式。');
+        showToast(tr('mt.toastCleared'));
     }
 
     updateMainTeacherBtnState();
 
-    // 11. 對話框與明信片區語音輸入（Web Speech API，免 AI 金鑰即可使用）
+    // 11. 對話框與明信片區語音輸入（Web Speech API，免 AI 金鑰即可使用，依目前語系切換辨識語言）
     let activeSpeechRec = null;
     let activeSpeechBtnId = null;
 
@@ -3819,7 +3838,7 @@
             const prevBtn = document.getElementById(activeSpeechBtnId);
             if (prevBtn) {
                 prevBtn.classList.remove('recording');
-                if (prevBtn.id === 'body-mic-btn') prevBtn.innerHTML = '<i class="fa-solid fa-microphone"></i> 語音輸入';
+                if (prevBtn.id === 'body-mic-btn') prevBtn.innerHTML = `<i class="fa-solid fa-microphone"></i> ${tr('pc.micBtn')}`;
             }
             activeSpeechBtnId = null;
         }
@@ -3828,14 +3847,13 @@
     function toggleSpeechInput(targetInputId, btnId) {
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRec) {
-            showToast('目前瀏覽器不支援語音輸入，建議改用 Chrome、Edge 或 Safari！');
+            showToast(tr('speech.unsupported'));
             return;
         }
 
-        // 若點同一顆麥克風則停止錄音
         if (activeSpeechRec && activeSpeechBtnId === btnId) {
             stopActiveSpeechInput();
-            showToast('已停止語音輸入');
+            showToast(tr('speech.stopped'));
             return;
         }
         stopActiveSpeechInput();
@@ -3848,15 +3866,15 @@
         const separator = (baseText && !baseText.endsWith(' ') && !baseText.endsWith('\n')) ? ' ' : '';
 
         const rec = new SpeechRec();
-        rec.lang = 'zh-TW';
+        rec.lang = (typeof I18n !== 'undefined') ? I18n.getSpeechLocale() : 'zh-TW';
         rec.interimResults = true;
         rec.continuous = false;
 
         activeSpeechRec = rec;
         activeSpeechBtnId = btnId;
         btnEl.classList.add('recording');
-        if (btnId === 'body-mic-btn') btnEl.innerHTML = '<i class="fa-solid fa-stop"></i> 停止錄音';
-        showToast('請開始說話（語音辨識中，再按一次停止）...');
+        if (btnId === 'body-mic-btn') btnEl.innerHTML = `<i class="fa-solid fa-stop"></i> ${tr('pc.micStop')}`;
+        showToast(tr('speech.listening'));
 
         rec.onresult = (event) => {
             let transcript = '';
@@ -3876,9 +3894,9 @@
 
         rec.onerror = (ev) => {
             if (ev && ev.error === 'not-allowed') {
-                showToast('請允許瀏覽器使用麥克風權限才能語音輸入！');
+                showToast(tr('speech.denied'));
             } else if (ev && ev.error !== 'aborted') {
-                showToast('語音辨識暫時中斷，請再試一次。');
+                showToast(tr('speech.interrupted'));
             }
             stopActiveSpeechInput();
         };
@@ -3891,7 +3909,7 @@
             rec.start();
         } catch (e) {
             stopActiveSpeechInput();
-            showToast('無法啟動麥克風語音輸入。');
+            showToast(tr('speech.failed'));
         }
     }
 
@@ -3905,10 +3923,87 @@
         });
     }
 
+    // 12. 多語系即時同步更新函式
+    function syncMainPageLanguage() {
+        if (typeof I18n === 'undefined') return;
+        const lang = I18n.getLang();
+        document.title = tr('meta.title');
+        I18n.applyToDOM(document);
+
+        // 更新教師說明書連結帶上目前語言參數
+        const manualHref = lang === 'zh' ? 'manual.html' : `manual.html?lang=${encodeURIComponent(lang)}`;
+        const mBtn = document.getElementById('idx-manual-btn');
+        const mLink = document.getElementById('mt-manual-link');
+        if (mBtn) mBtn.href = manualHref;
+        if (mLink) mLink.href = manualHref;
+
+        // 依目前語言設定預設明信片翻譯目標語言
+        const pcTransSel = document.getElementById('pc-translate-lang');
+        if (pcTransSel) {
+            if (lang === 'en') pcTransSel.value = 'zh-TW';
+            else if (lang === 'ko') pcTransSel.value = 'en';
+            else pcTransSel.value = 'en';
+        }
+        const genLangSel = document.getElementById('fac-gen-lang');
+        if (genLangSel) genLangSel.value = lang;
+
+        // 重繪案例選擇牆與目前案例詳情（保留使用者已填寫的明信片草稿）
+        const c = getCurrentCase();
+        renderCaseGrid();
+        renderActiveCaseContent(c, true);
+        if (currentPresetMode === 'authority') {
+            inputBody.placeholder = tr('pc.bodyPlaceholderAuth');
+        } else {
+            inputBody.placeholder = tr('pc.bodyPlaceholderSol', { name: c.name });
+        }
+        updatePostcardCharIndicator();
+
+        // 更新帶領人標題、進度、起手式；若尚未開始對話，同步更新歡迎訊息語言
+        const titleEl = document.getElementById('fac-mode-title');
+        if (titleEl) {
+            titleEl.textContent = facMode === 'gemini' ? tr('fac.modeTitleGemini') : tr('fac.modeTitleOffline');
+        }
+        const hasUserMsg = facHistory.some(m => m.role === 'user');
+        if (!hasUserMsg) {
+            resetFacilitatorChat();
+        } else {
+            renderFacilitatorStarters();
+            updateReflectionGateUI();
+        }
+
+        // 更新 P2P 橫幅與按鈕文字
+        if (targetBigScreenRoom) {
+            const bannerText = document.getElementById('p2p-room-banner-text');
+            const hangLabel = document.getElementById('hang-tree-label');
+            if (bannerText) {
+                bannerText.textContent = studentConnReady
+                    ? tr('pc.p2pConnected', { room: targetBigScreenRoom.slice(-6) })
+                    : tr('pc.p2pConnecting', { room: targetBigScreenRoom.slice(-6) });
+            }
+            if (hangLabel) hangLabel.textContent = tr('pc.btnSendBigScreen');
+        }
+
+        // 更新 Lo-Fi、教師按鈕與 QR Code 視窗
+        updateMainTeacherBtnState();
+        if (typeof LofiMusicPlayer !== 'undefined') {
+            const lofiBtn = document.getElementById('idx-lofi-btn');
+            if (lofiBtn) lofiBtn.setAttribute('data-tip', LofiMusicPlayer.isPlaying() ? tr('float.lofiPlaying') : tr('float.lofi'));
+        }
+        if (document.getElementById('index-qr-modal').classList.contains('open')) {
+            populateIndexQrTargets(true);
+            renderIndexQr();
+        }
+    }
+
+    if (typeof I18n !== 'undefined') {
+        I18n.onChange(() => syncMainPageLanguage());
+    }
+
     // 務必先讀取 ?room= 大螢幕房號、初始化教師控制模式與案例頁面
     initTargetRoomFromUrl();
     applyTeacherControlledMode(resolveInitialTeacherAiMode(), false);
     initPage();
+    syncMainPageLanguage();
 
     if (typeof BigScreenHost !== 'undefined') {
         BigScreenHost.startHost();
@@ -3918,81 +4013,82 @@
             }
         });
         BigScreenHost.onCardReceived((saved) => {
-            const c = WRITE_FOR_RIGHTS_2026_CASES.find(x => x.id === saved.caseId) || WRITE_FOR_RIGHTS_2026_CASES[0];
-            showToast(`收到「${saved.from || '同學'}」的明信片，已掛上 ${c.region}・${c.name} 3D 蠟燭樹！`);
+            const c = getCaseLocalizedById(saved.caseId);
+            showToast(tr('qr.toastReceived', { from: saved.from || tr('qr.defaultStudent'), region: c.region, name: c.name }));
         });
     }
 </script>
-<!-- 反白右鍵直接即時中英翻譯與喇叭播放卡片 -->
+<!-- 反白右鍵直接即時多語翻譯與喇叭播放卡片 -->
 <button type="button" class="touch-translate-pill" id="touch-translate-pill" onclick="openMenuFromTouchPill()">
-    <i class="fa-solid fa-language"></i> 翻譯
+    <i class="fa-solid fa-language"></i> <span data-i18n="dict.pill">翻譯</span>
 </button>
 
-<div class="dict-result-popover" id="dict-result-popover" role="dialog" aria-label="即時翻譯">
+<div class="dict-result-popover" id="dict-result-popover" role="dialog" data-i18n-aria="dict.title" aria-label="即時翻譯">
     <div class="dict-popover-head">
-        <span style="display:inline-flex; align-items:center; gap:6px;"><i class="fa-solid fa-language" style="color:#0f172a;"></i> <span id="dict-popover-title">即時翻譯</span></span>
+        <span style="display:inline-flex; align-items:center; gap:6px;"><i class="fa-solid fa-language" style="color:#0f172a;"></i> <span id="dict-popover-title" data-i18n="dict.title">即時翻譯</span></span>
         <div style="display:inline-flex; align-items:center; gap:6px;">
-            <select id="dict-target-lang" class="dict-target-select" onchange="onDictTargetLangChange()" aria-label="切換目標語言">
-                <option value="zh-TW">譯為繁中</option>
-                <option value="en">譯為英文</option>
-                <option value="fr">譯為法文</option>
-                <option value="es">譯為西文</option>
-                <option value="ar">譯為阿文</option>
-                <option value="ru">譯為俄文</option>
+            <select id="dict-target-lang" class="dict-target-select" onchange="onDictTargetLangChange()" aria-label="Target language">
+                <option value="zh-TW" data-i18n="dict.toZh">譯為繁中</option>
+                <option value="en" data-i18n="dict.toEn">譯為英文</option>
+                <option value="ko" data-i18n="dict.toKo">譯為韓文</option>
+                <option value="fr" data-i18n="dict.toFr">譯為法文</option>
+                <option value="es" data-i18n="dict.toEs">譯為西文</option>
+                <option value="ar" data-i18n="dict.toAr">譯為阿文</option>
+                <option value="ru" data-i18n="dict.toRu">譯為俄文</option>
             </select>
-            <button type="button" class="dict-popover-close" onclick="closeDictPopover()" aria-label="關閉">×</button>
+            <button type="button" class="dict-popover-close" onclick="closeDictPopover()" data-i18n-aria="common.close" aria-label="關閉">×</button>
         </div>
     </div>
     <div class="dict-popover-body">
         <div class="dict-row-box">
             <div class="dict-row-content">
-                <div class="dict-row-label" id="dict-orig-label">原文</div>
-                <div class="dict-row-text" id="dict-orig-text" dir="auto" onclick="this.classList.toggle('expanded')" title="點擊展開或收合"></div>
+                <div class="dict-row-label" id="dict-orig-label" data-i18n="dict.orig">原文</div>
+                <div class="dict-row-text" id="dict-orig-text" dir="auto" onclick="this.classList.toggle('expanded')"></div>
             </div>
-            <button type="button" class="dict-tts-btn secondary" onclick="speakPopoverOriginal()" title="播放原文語音" aria-label="播放原文語音" style="flex-shrink:0; padding:7px 9px;">
+            <button type="button" class="dict-tts-btn secondary" onclick="speakPopoverOriginal()" data-i18n-title="dict.playOrig" data-i18n-aria="dict.playOrig" title="播放原文語音" aria-label="播放原文語音" style="flex-shrink:0; padding:7px 9px;">
                 <i class="fa-solid fa-volume-high"></i>
             </button>
         </div>
         <div class="dict-row-box translated">
             <div class="dict-row-content">
-                <div class="dict-row-label" id="dict-trans-label">譯文</div>
+                <div class="dict-row-label" id="dict-trans-label" data-i18n="dict.trans">譯文</div>
                 <div class="dict-row-text" id="dict-trans-text" dir="auto"></div>
             </div>
-            <button type="button" class="dict-tts-btn" onclick="speakPopoverTranslated()" title="播放譯文語音" aria-label="播放譯文語音" style="flex-shrink:0; padding:7px 9px;">
+            <button type="button" class="dict-tts-btn" onclick="speakPopoverTranslated()" data-i18n-title="dict.playTrans" data-i18n-aria="dict.playTrans" title="播放譯文語音" aria-label="播放譯文語音" style="flex-shrink:0; padding:7px 9px;">
                 <i class="fa-solid fa-volume-high"></i>
             </button>
         </div>
     </div>
     <div class="dict-footer-bar">
         <button type="button" class="dict-mini-btn" onclick="copyDictTranslated()">
-            <i class="fa-regular fa-copy"></i> 複製譯文
+            <i class="fa-regular fa-copy"></i> <span data-i18n="dict.copyBtn">複製譯文</span>
         </button>
         <button type="button" class="dict-mini-btn primary" id="dict-btn-replace" style="display:none;" onclick="replaceInputSelectionWithTranslation()">
-            <i class="fa-solid fa-check"></i> 替換選取段
+            <i class="fa-solid fa-check"></i> <span data-i18n="dict.replaceBtn">替換選取段</span>
         </button>
     </div>
 </div>
 
 <!-- 主頁 AI 金鑰與反思模式快速設定彈窗（免密碼；管理卡片才需密碼） -->
-<div class="main-teacher-backdrop" id="main-teacher-modal" role="dialog" aria-label="AI 金鑰與反思模式設定">
+<div class="main-teacher-backdrop" id="main-teacher-modal" role="dialog" data-i18n-aria="mt.title" aria-label="AI 金鑰與反思模式設定">
     <div class="main-teacher-box">
         <div class="main-teacher-head">
-            <h3><i class="fa-solid fa-key"></i> AI 金鑰與反思模式設定</h3>
-            <button type="button" class="main-teacher-close" onclick="closeMainTeacherModal()" aria-label="關閉">×</button>
+            <h3><i class="fa-solid fa-key"></i> <span data-i18n="mt.title">AI 金鑰與反思模式設定</span></h3>
+            <button type="button" class="main-teacher-close" onclick="closeMainTeacherModal()" data-i18n-aria="common.close" aria-label="關閉">×</button>
         </div>
 
         <div id="mt-config-pane">
-            <p style="font-size:0.82rem; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; padding:8px 10px; border-radius:8px; margin-bottom:12px;">
+            <p data-i18n-html="mt.securityHtml" style="font-size:0.82rem; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; padding:8px 10px; border-radius:8px; margin-bottom:12px;">
                 <i class="fa-solid fa-shield-halved"></i> 金鑰僅安全保留於教師本機瀏覽器，絕不會放入 QR Code 或傳給學生手機（如需編輯／刪除樹上卡片，請至 3D 蠟燭樹點右上角鎖頭登入）。
             </p>
             <div class="form-group">
                 <label for="mt-gemini-key">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i> Google Gemini API Key（選填）：
-                    <a href="#guide" onclick="event.preventDefault(); document.getElementById('mt-key-guide').style.display = (document.getElementById('mt-key-guide').style.display === 'none' ? 'block' : 'none');" style="font-size:0.78rem; color:#2563eb; margin-left:6px;">(如何免費取得？)</a>
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="mt.keyLabel">Google Gemini API Key（選填）：</span>
+                    <a href="#guide" onclick="event.preventDefault(); document.getElementById('mt-key-guide').style.display = (document.getElementById('mt-key-guide').style.display === 'none' ? 'block' : 'none');" style="font-size:0.78rem; color:#2563eb; margin-left:6px;" data-i18n="mt.howToGet">(如何免費取得？)</a>
                 </label>
-                <input type="password" id="mt-gemini-key" class="form-control" placeholder="留白則為免金鑰 3 題反思引導...">
+                <input type="password" id="mt-gemini-key" class="form-control" data-i18n-placeholder="mt.keyPlaceholder" placeholder="留白則為免金鑰 3 題反思引導...">
             </div>
-            <div id="mt-key-guide" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px; font-size:0.8rem; color:#334155; margin-bottom:10px; line-height:1.55;">
+            <div id="mt-key-guide" data-i18n-html="mt.guideHtml" style="display:none; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px; font-size:0.8rem; color:#334155; margin-bottom:10px; line-height:1.55;">
                 <strong>5 步驟免費取得 Gemini API 金鑰：</strong><br>
                 1. 前往 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style="color:#2563eb; text-decoration:underline;">Google AI Studio</a> 並登入 Google 帳號。<br>
                 2. 點擊「Create API key」。<br>
@@ -4001,28 +4097,28 @@
                 5. 按下方「儲存並套用」，學生掃碼即自動啟用 AI 陪聊！
             </div>
             <div class="form-group">
-                <label for="mt-gemini-model"><i class="fa-solid fa-microchip"></i> AI 模型：</label>
+                <label for="mt-gemini-model"><i class="fa-solid fa-microchip"></i> <span data-i18n="mt.modelLabel">AI 模型：</span></label>
                 <select id="mt-gemini-model" class="form-control">
-                    <option value="gemini-2.5-flash">gemini-2.5-flash（推薦，快速免費額度高）</option>
+                    <option value="gemini-2.5-flash" data-i18n="mt.modelRec">gemini-2.5-flash（推薦，快速免費額度高）</option>
                     <option value="gemini-2.0-flash">gemini-2.0-flash</option>
                     <option value="gemini-1.5-flash">gemini-1.5-flash</option>
                 </select>
             </div>
             <div class="form-group">
-                <label for="mt-reflection-mode"><i class="fa-solid fa-scale-balanced"></i> 學生反思門檻模式：</label>
+                <label for="mt-reflection-mode"><i class="fa-solid fa-scale-balanced"></i> <span data-i18n="mt.modeLabel">學生反思門檻模式：</span></label>
                 <select id="mt-reflection-mode" class="form-control">
-                    <option value="gentle">溫和版（明信片預設空白＋禁止照抄範本）</option>
-                    <option value="strict">嚴格版（完成反思後才解鎖送出與下載）</option>
+                    <option value="gentle" data-i18n="mt.modeGentle">溫和版（明信片預設空白＋禁止照抄範本）</option>
+                    <option value="strict" data-i18n="mt.modeStrict">嚴格版（完成反思後才解鎖送出與下載）</option>
                 </select>
             </div>
             <div class="main-teacher-btn-row" style="justify-content:space-between; align-items:center;">
-                <a href="manual.html" target="_blank" rel="noopener noreferrer" style="font-size:0.82rem; font-weight:800; color:#1e293b; text-decoration:underline;">
-                    <i class="fa-solid fa-book-open"></i> 開啟教師使用說明書
+                <a href="manual.html" target="_blank" rel="noopener noreferrer" id="mt-manual-link" style="font-size:0.82rem; font-weight:800; color:#1e293b; text-decoration:underline;">
+                    <i class="fa-solid fa-book-open"></i> <span data-i18n="mt.openManual">開啟教師使用說明書</span>
                 </a>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="mt-btn mt-btn-secondary" onclick="closeMainTeacherModal()">取消</button>
-                    <button type="button" class="mt-btn mt-btn-danger" onclick="clearMainTeacherKey()"><i class="fa-solid fa-eraser"></i> 清除金鑰</button>
-                    <button type="button" class="mt-btn mt-btn-primary" onclick="saveMainTeacherSettings()"><i class="fa-solid fa-check"></i> 儲存並套用</button>
+                    <button type="button" class="mt-btn mt-btn-secondary" onclick="closeMainTeacherModal()" data-i18n="common.cancel">取消</button>
+                    <button type="button" class="mt-btn mt-btn-danger" onclick="clearMainTeacherKey()"><i class="fa-solid fa-eraser"></i> <span data-i18n="mt.clearKey">清除金鑰</span></button>
+                    <button type="button" class="mt-btn mt-btn-primary" onclick="saveMainTeacherSettings()"><i class="fa-solid fa-check"></i> <span data-i18n="common.saveAndApply">儲存並套用</span></button>
                 </div>
             </div>
         </div>
@@ -4030,7 +4126,7 @@
 </div>
 
 <!-- 載入 3D 蠟燭樹希望森林視圖模組 -->
-<script src="candle-tree-3d.js?v=20261213"></script>
+<script src="candle-tree-3d.js?v=20261217"></script>
 <script>
     (function checkInitialTreeViewParam() {
         const params = new URLSearchParams(window.location.search);

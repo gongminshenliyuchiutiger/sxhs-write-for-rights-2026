@@ -1409,3 +1409,35 @@
     background: rgba(255, 224, 102, 0.42);
     border-radius: 999px;
 }
+
+/* 3D 蠟燭樹頂部語言切換膠囊 */
+#tree-view-root .tree-lang-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1.5px solid rgba(255, 224, 102, 0.45);
+    border-radius: 999px;
+    padding: 3px;
+    flex-shrink: 0;
+}
+#tree-view-root .tree-lang-btn {
+    background: transparent;
+    color: #f8fafc;
+    border: none;
+    border-radius: 999px;
+    padding: 4px 8px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-family: 'Noto Sans TC', 'Noto Sans KR', sans-serif;
+    line-height: 1.2;
+}
+#tree-view-root .tree-lang-btn:hover {
+    color: var(--primary-yellow);
+}
+#tree-view-root .tree-lang-btn.active {
+    background: var(--primary-yellow);
+    color: #111;
+}

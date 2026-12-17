@@ -1,4 +1,4 @@
-// 2026 寫信馬拉松｜教室大螢幕背景常駐 P2P 收件模組
+// 2026 寫信馬拉松｜教室大螢幕背景常駐 P2P 收件模組（支援多語系 I18n）
 // 只要教室大螢幕開著 index.html（不論停在教學頁或 3D 蠟燭樹視圖），P2P 收件皆持續線上不斷線
 
 (function (global) {
@@ -13,12 +13,24 @@
         ]
     };
 
+    function tr(key, vars, fallback) {
+        if (global.I18n && typeof global.I18n.t === 'function') {
+            return global.I18n.t(key, vars);
+        }
+        return fallback || key;
+    }
+
     let hostPeer = null;
     let hostRoomId = '';
     let statusState = 'connecting'; // 'online' | 'connecting' | 'offline'
-    let statusText = '正在啟動大螢幕 P2P 即時收件...';
+    let statusKey = 'p2p.hostStarting';
+    let statusVars = null;
     const statusListeners = new Set();
     const cardReceivedListeners = new Set();
+
+    function getStatusText() {
+        return tr(statusKey, statusVars);
+    }
 
     function getOrCreateRoomId() {
         let id = sessionStorage.getItem(P2P_ROOM_SESSION_KEY);
@@ -31,9 +43,11 @@
         return id;
     }
 
-    function emitStatus(state, text) {
+    function emitStatus(state, key, vars = null) {
         statusState = state;
-        statusText = text;
+        statusKey = key;
+        statusVars = vars;
+        const text = getStatusText();
         statusListeners.forEach(fn => {
             try { fn(state, text, hostRoomId); } catch (e) {}
         });
@@ -45,21 +59,39 @@
         });
     }
 
+    if (global.I18n && typeof global.I18n.onChange === 'function') {
+        global.I18n.onChange(() => {
+            const text = getStatusText();
+            statusListeners.forEach(fn => {
+                try { fn(statusState, text, hostRoomId); } catch (e) {}
+            });
+        });
+    }
+
+    function resolveCaseForAi(caseId, lang) {
+        if (typeof global.getLocalizedCase === 'function') {
+            return global.getLocalizedCase(caseId, lang);
+        }
+        if (typeof getCaseById === 'function') return getCaseById(caseId);
+        return (typeof WRITE_FOR_RIGHTS_2026_CASES !== 'undefined')
+            ? (WRITE_FOR_RIGHTS_2026_CASES.find(c => c.id === caseId) || WRITE_FOR_RIGHTS_2026_CASES[0])
+            : null;
+    }
+
     function startHost() {
-        // 若目前網址帶 ?room= 代表是學生手機掃碼進入，不啟動大螢幕 Host 避免浪費資源
         const params = new URLSearchParams(window.location.search);
         if ((params.get('room') || '').trim()) {
-            emitStatus('offline', '學生手機端連線模式');
+            emitStatus('offline', 'p2p.hostStudentMode');
             return;
         }
         if (hostPeer && !hostPeer.destroyed) return;
         if (typeof Peer === 'undefined') {
-            emitStatus('offline', 'P2P 模組載入失敗（請檢查網路）');
+            emitStatus('offline', 'p2p.hostLoadFailed');
             return;
         }
 
         hostRoomId = getOrCreateRoomId();
-        emitStatus('connecting', `連線中（房號 ${hostRoomId.slice(-6)}）...`);
+        emitStatus('connecting', 'p2p.hostConnecting', { room: hostRoomId.slice(-6) });
 
         try {
             hostPeer = new Peer(hostRoomId, {
@@ -67,21 +99,21 @@
                 config: P2P_ICE_CONFIG
             });
         } catch (err) {
-            emitStatus('offline', '無法啟動 P2P 收件服務');
+            emitStatus('offline', 'p2p.hostStartFailed');
             return;
         }
 
         hostPeer.on('open', (id) => {
             hostRoomId = id;
             localStorage.setItem(P2P_ACTIVE_HOST_KEY, id);
-            emitStatus('online', `大螢幕即時收件中（房號 ${id.slice(-6)}）`);
+            emitStatus('online', 'p2p.hostOnline', { room: id.slice(-6) });
         });
 
         hostPeer.on('connection', (conn) => {
             conn.on('data', async (msg) => {
                 if (!msg) return;
 
-                // 1. 學生手機預先握手測試（回傳大屏狀態、教師 AI 是否啟用與反思門檻）
+                // 1. 學生手機預先握手測試
                 if (msg.type === 'ping') {
                     try {
                         conn.send({
@@ -95,22 +127,23 @@
                     return;
                 }
 
-                // 2. 教師大屏安全代理：協助學生呼叫 Gemini AI 陪聊（金鑰絕不外傳）
+                // 2. 教師大屏安全代理：Gemini AI 陪聊
                 if (msg.type === 'ai-chat') {
                     const cfg = CandleTreeStorage.getTeacherAiConfig();
                     if (!cfg.apiKey) {
-                        try { conn.send({ type: 'ai-chat-reply', reqId: msg.reqId, ok: false, error: '教師尚未設定 AI 金鑰' }); } catch (e) {}
+                        try { conn.send({ type: 'ai-chat-reply', reqId: msg.reqId, ok: false, error: 'Teacher AI key not configured' }); } catch (e) {}
                         return;
                     }
                     try {
-                        const caseData = getCaseById(msg.caseId);
+                        const caseData = resolveCaseForAi(msg.caseId, msg.lang);
                         const res = await ReflectionGuide.callGeminiFacilitator({
                             apiKey: cfg.apiKey,
                             model: cfg.model,
                             caseData,
                             mood: msg.mood || '',
                             history: Array.isArray(msg.history) ? msg.history : [],
-                            userMessage: msg.userMessage || ''
+                            userMessage: msg.userMessage || '',
+                            lang: msg.lang
                         });
                         conn.send({ type: 'ai-chat-reply', reqId: msg.reqId, ok: true, reply: res.reply, suggestions: res.suggestions });
                     } catch (err) {
@@ -119,15 +152,15 @@
                     return;
                 }
 
-                // 3. 教師大屏安全代理：協助學生將反思整理成專屬明信片
+                // 3. 教師大屏安全代理：將反思整理成專屬明信片
                 if (msg.type === 'ai-generate-postcard') {
                     const cfg = CandleTreeStorage.getTeacherAiConfig();
                     if (!cfg.apiKey) {
-                        try { conn.send({ type: 'ai-generate-reply', reqId: msg.reqId, ok: false, error: '教師尚未設定 AI 金鑰' }); } catch (e) {}
+                        try { conn.send({ type: 'ai-generate-reply', reqId: msg.reqId, ok: false, error: 'Teacher AI key not configured' }); } catch (e) {}
                         return;
                     }
                     try {
-                        const caseData = getCaseById(msg.caseId);
+                        const caseData = resolveCaseForAi(msg.caseId, msg.lang);
                         const draft = await ReflectionGuide.generatePostcardFromReflection({
                             apiKey: cfg.apiKey,
                             model: cfg.model,
@@ -147,7 +180,7 @@
                 if (msg.type === 'ai-translate') {
                     const cfg = CandleTreeStorage.getTeacherAiConfig();
                     if (!cfg.apiKey) {
-                        try { conn.send({ type: 'ai-translate-reply', reqId: msg.reqId, ok: false, error: '教師尚未設定 AI 金鑰' }); } catch (e) {}
+                        try { conn.send({ type: 'ai-translate-reply', reqId: msg.reqId, ok: false, error: 'Teacher AI key not configured' }); } catch (e) {}
                         return;
                     }
                     try {
@@ -160,7 +193,7 @@
                                 targetLang: msg.targetLang || 'zh-TW'
                             });
                         } else {
-                            const caseData = msg.caseId ? getCaseById(msg.caseId) : null;
+                            const caseData = msg.caseId ? resolveCaseForAi(msg.caseId, msg.lang) : null;
                             translated = await ReflectionGuide.translatePostcardText({
                                 apiKey: cfg.apiKey,
                                 model: cfg.model,
@@ -181,7 +214,7 @@
                 if (msg.type === 'ai-dict') {
                     const cfg = CandleTreeStorage.getTeacherAiConfig();
                     if (!cfg.apiKey) {
-                        try { conn.send({ type: 'ai-dict-reply', reqId: msg.reqId, ok: false, error: '教師尚未設定 AI 金鑰' }); } catch (e) {}
+                        try { conn.send({ type: 'ai-dict-reply', reqId: msg.reqId, ok: false, error: 'Teacher AI key not configured' }); } catch (e) {}
                         return;
                     }
                     try {
@@ -189,7 +222,8 @@
                             apiKey: cfg.apiKey,
                             model: cfg.model,
                             query: msg.query || '',
-                            contextText: msg.contextText || ''
+                            contextText: msg.contextText || '',
+                            lang: msg.lang
                         });
                         conn.send({ type: 'ai-dict-reply', reqId: msg.reqId, ok: true, explanation });
                     } catch (err) {
@@ -224,7 +258,7 @@
         });
 
         hostPeer.on('disconnected', () => {
-            emitStatus('connecting', '連線中斷，正在自動重連...');
+            emitStatus('connecting', 'p2p.hostReconnecting');
             setTimeout(() => {
                 if (hostPeer && !hostPeer.destroyed) {
                     try { hostPeer.reconnect(); } catch (e) {}
@@ -240,15 +274,15 @@
                 setTimeout(startHost, 400);
                 return;
             }
-            emitStatus('offline', 'P2P 連線異常（可點重新整理重試）');
+            emitStatus('offline', 'p2p.hostError');
         });
     }
 
     global.BigScreenHost = {
         startHost,
         getRoomId: () => hostRoomId,
-        getStatus: () => ({ state: statusState, text: statusText, roomId: hostRoomId }),
-        onStatusChange: (fn) => { statusListeners.add(fn); fn(statusState, statusText, hostRoomId); return () => statusListeners.delete(fn); },
+        getStatus: () => ({ state: statusState, text: getStatusText(), roomId: hostRoomId }),
+        onStatusChange: (fn) => { statusListeners.add(fn); fn(statusState, getStatusText(), hostRoomId); return () => statusListeners.delete(fn); },
         onCardReceived: (fn) => { cardReceivedListeners.add(fn); return () => cardReceivedListeners.delete(fn); }
     };
 })(window);

@@ -1,6 +1,648 @@
 // 2026 寫信馬拉松｜3D 蠟燭樹希望森林獨立模組（由 index.html 載入，支援無縫雙視圖切換）
 (function () {
-    const TREE_VIEW_TEMPLATE = "\n\n<div id=\"scene-container\"></div>\n<div class=\"toast-notice\" id=\"tree-toast-notice\"></div>\n\n<!-- 頂部控制列 -->\n<div class=\"top-bar\" role=\"banner\">\n    <div class=\"brand-group\">\n        <button type=\"button\" class=\"btn-back\" onclick=\"CandleTreeView.close()\" title=\"返回 2026 寫信馬拉松主頁\">\n            <i class=\"fa-solid fa-arrow-left\"></i>\n            <span class=\"back-text\">寫明信片</span>\n        </button>\n        <div class=\"page-title-wrap\">\n            <div class=\"page-title\">\n                <svg class=\"candle-svg\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 2C10.4 4.1 9.6 5.6 9.6 6.9a2.4 2.4 0 0 0 4.8 0C14.4 5.6 13.6 4.1 12 2zm-.6 7.8h1.2V11h-1.2V9.8zM8.5 11.5h7a1 1 0 0 1 1 1V20h1.5v2H6v-2h1.5v-7.5a1 1 0 0 1 1-1zm1.5 2.5v2.2c0 .6.4 1 1 1s1-.4 1-1V14h-2z\"/></svg>\n                2026 3D 蠟燭樹希望森林\n            </div>\n            <div class=\"stats-line\">\n                <span class=\"stats-desktop-only\"><i class=\"fa-solid fa-tree\"></i> 8 棵案例樹環繞中央大蠟燭</span>\n                <span class=\"stats-desktop-only\">·</span>\n                <span class=\"stats-pill\" id=\"total-cards-count\">已掛上 0 張明信片</span>\n            </div>\n        </div>\n    </div>\n\n    <div class=\"toolbar-actions\">\n        <button type=\"button\" class=\"tool-btn desktop-tool\" id=\"btn-lofi-music\" onclick=\"toggleLofiMusic()\" data-tip=\"Lo-Fi 輕音樂\" aria-label=\"Lo-Fi 輕音樂\">\n            <i class=\"fa-solid fa-music\" id=\"lofi-icon\"></i>\n            <span class=\"btn-label\" id=\"lofi-label\">Lo-Fi 音樂</span>\n        </button>\n        <button type=\"button\" class=\"tool-btn desktop-tool\" onclick=\"openQrModal()\" data-tip=\"QR Code 掃碼寫信\" aria-label=\"QR Code 掃碼寫信\">\n            <i class=\"fa-solid fa-qrcode\"></i>\n            <span class=\"btn-label\">QR Code</span>\n        </button>\n        <button type=\"button\" class=\"tool-btn desktop-tool\" onclick=\"refreshForestData()\" data-tip=\"重新整理\" aria-label=\"重新整理\">\n            <i class=\"fa-solid fa-arrows-rotate\" id=\"refresh-icon\"></i>\n            <span class=\"btn-label\">重新整理</span>\n        </button>\n        <button type=\"button\" class=\"tool-btn desktop-tool\" onclick=\"exportCardsJson()\" data-tip=\"匯出 JSON\" aria-label=\"匯出 JSON\">\n            <i class=\"fa-solid fa-file-export\"></i>\n            <span class=\"btn-label\">匯出 JSON</span>\n        </button>\n        <button type=\"button\" class=\"tool-btn desktop-tool\" onclick=\"openImportModal()\" data-tip=\"匯入 JSON\" aria-label=\"匯入 JSON\">\n            <i class=\"fa-solid fa-file-import\"></i>\n            <span class=\"btn-label\">匯入 JSON</span>\n        </button>\n        <button type=\"button\" class=\"tool-btn desktop-tool\" id=\"btn-teacher-ai\" style=\"display:none;\" onclick=\"openTeacherAiModal()\" data-tip=\"AI 金鑰設定：免金鑰引導（點此設定）\" aria-label=\"設定教師 Gemini AI 金鑰\">\n            <i class=\"fa-solid fa-key\"></i>\n            <span class=\"btn-label\">AI 金鑰</span>\n        </button>\n        <button type=\"button\" class=\"tool-btn desktop-tool\" id=\"btn-reflection-mode\" style=\"display:none;\" onclick=\"toggleReflectionModeSetting()\" data-tip=\"反思門檻：溫和版（點此切換）\" aria-label=\"切換反思嚴格或溫和模式\">\n            <i class=\"fa-solid fa-comments\" id=\"reflection-mode-icon\"></i>\n            <span class=\"btn-label\" id=\"reflection-mode-label\">溫和版</span>\n        </button>\n        <button type=\"button\" class=\"tool-btn desktop-tool\" id=\"btn-batch-edit\" style=\"display:none;\" onclick=\"openBatchEditModal()\" data-tip=\"批次修改\" aria-label=\"批次修改\">\n            <i class=\"fa-solid fa-list-check\"></i>\n            <span class=\"btn-label\">批次修改</span>\n        </button>\n        <button type=\"button\" class=\"tool-btn desktop-tool\" id=\"btn-export-media\" style=\"display:none;\" onclick=\"openMediaExportModal()\" data-tip=\"匯出圖檔 / PDF\" aria-label=\"匯出圖檔 / PDF\">\n            <i class=\"fa-solid fa-images\"></i>\n            <span class=\"btn-label\">匯出圖檔/PDF</span>\n        </button>\n        <button type=\"button\" class=\"tool-btn desktop-tool\" id=\"btn-drag-toggle\" style=\"display:none;\" onclick=\"toggleDragMode()\" data-tip=\"3D 拖曳移動：關\" aria-label=\"3D 拖曳移動\">\n            <i class=\"fa-solid fa-arrows-up-down-left-right\"></i>\n            <span class=\"btn-label\" id=\"drag-toggle-label\">拖曳移動：關</span>\n        </button>\n        <button type=\"button\" class=\"tool-btn desktop-tool danger-tool\" id=\"btn-clear-all\" style=\"display:none;\" onclick=\"confirmClearAllData()\" data-tip=\"清空學生資料\" aria-label=\"清空學生資料\">\n            <i class=\"fa-solid fa-trash-can\"></i>\n            <span class=\"btn-label\">清空全部</span>\n        </button>\n        <button type=\"button\" class=\"tool-btn btn-mobile-menu\" id=\"btn-mobile-menu\" onclick=\"toggleMobileToolsDrawer()\" data-tip=\"功能選單\" aria-label=\"功能選單\">\n            <i class=\"fa-solid fa-sliders\"></i>\n        </button>\n        <button type=\"button\" class=\"tool-btn\" id=\"btn-admin\" onclick=\"handleAdminButtonClick()\" data-tip=\"管理員登入\" aria-label=\"管理員登入\">\n            <i class=\"fa-solid fa-lock\" id=\"admin-icon\"></i>\n            <span class=\"btn-label\" id=\"admin-label\">管理員</span>\n        </button>\n    </div>\n</div>\n\n<!-- 小畫面收合式毛玻璃功能選單 -->\n<div class=\"mobile-tools-drawer\" id=\"mobile-tools-drawer\">\n    <div class=\"drawer-section-label\">一般功能</div>\n    <button type=\"button\" class=\"drawer-item\" id=\"mobile-drawer-lofi-btn\" onclick=\"toggleLofiMusic();\">\n        <i class=\"fa-solid fa-music\"></i> <span id=\"mobile-lofi-label\">Lo-Fi 輕音樂：關</span>\n    </button>\n    <button type=\"button\" class=\"drawer-item\" onclick=\"closeMobileToolsDrawer(); openQrModal();\">\n        <i class=\"fa-solid fa-qrcode\"></i> 學生掃描 QR Code 寫明信片\n    </button>\n    <button type=\"button\" class=\"drawer-item\" onclick=\"closeMobileToolsDrawer(); refreshForestData();\">\n        <i class=\"fa-solid fa-arrows-rotate\"></i> 重新整理樹上資料\n    </button>\n    <button type=\"button\" class=\"drawer-item\" onclick=\"closeMobileToolsDrawer(); exportCardsJson();\">\n        <i class=\"fa-solid fa-file-export\"></i> 匯出 JSON 備份檔\n    </button>\n    <button type=\"button\" class=\"drawer-item\" onclick=\"closeMobileToolsDrawer(); openImportModal();\">\n        <i class=\"fa-solid fa-file-import\"></i> 匯入 JSON 檔案\n    </button>\n\n    <div id=\"mobile-admin-drawer-section\" style=\"display:none; flex-direction:column; gap:6px; margin-top:4px; padding-top:6px; border-top:1px dashed rgba(255,224,102,0.3);\">\n        <div class=\"drawer-section-label\" style=\"color:var(--primary-yellow);\">管理員專屬工具</div>\n        <button type=\"button\" class=\"drawer-item\" id=\"mobile-drawer-ai-btn\" onclick=\"closeMobileToolsDrawer(); openTeacherAiModal();\">\n            <i class=\"fa-solid fa-key\"></i> <span id=\"mobile-ai-label\">AI 金鑰設定：免金鑰引導</span>\n        </button>\n        <button type=\"button\" class=\"drawer-item\" id=\"mobile-drawer-reflection-btn\" onclick=\"toggleReflectionModeSetting();\">\n            <i class=\"fa-solid fa-comments\"></i> <span id=\"mobile-reflection-label\">反思門檻：溫和版</span>\n        </button>\n        <button type=\"button\" class=\"drawer-item\" onclick=\"closeMobileToolsDrawer(); openBatchEditModal();\">\n            <i class=\"fa-solid fa-list-check\"></i> 批次修改明信片\n        </button>\n        <button type=\"button\" class=\"drawer-item\" onclick=\"closeMobileToolsDrawer(); openMediaExportModal();\">\n            <i class=\"fa-solid fa-images\"></i> 匯出圖檔 / PDF\n        </button>\n        <button type=\"button\" class=\"drawer-item\" id=\"mobile-drawer-drag-btn\" onclick=\"toggleDragMode(); closeMobileToolsDrawer();\">\n            <i class=\"fa-solid fa-arrows-up-down-left-right\"></i> <span id=\"mobile-drag-label\">3D 拖曳移動：關</span>\n        </button>\n        <button type=\"button\" class=\"drawer-item danger-item\" onclick=\"closeMobileToolsDrawer(); confirmClearAllData();\">\n            <i class=\"fa-solid fa-trash-can\"></i> 一鍵清空全部資料\n        </button>\n    </div>\n</div>\n\n<!-- 操作提示 -->\n<div class=\"hint-banner\" id=\"hint-banner\">\n    <i class=\"fa-solid fa-hand-pointer\"></i>\n    <span>拖曳旋轉視角 · 滾輪縮放 · 點按明信片閱讀內容</span>\n</div>\n\n<!-- 空白時溫馨提示 -->\n<div class=\"empty-state-badge\" id=\"empty-state-badge\">\n    <i class=\"fa-solid fa-seedling\" style=\"color: var(--primary-yellow);\"></i>\n    <span>森林目前等待第一張聲援明信片！請前往 <a href=\"#postcard-generator\" onclick=\"event.preventDefault(); CandleTreeView.close(true);\">製作明信片</a> 掛上樹，或點擊右上角匯入 JSON。</span>\n</div>\n\n<!-- 底部 8 棵樹導覽列與頁尾 -->\n<div class=\"bottom-dock\">\n    <div class=\"tree-nav-wrap\">\n        <button type=\"button\" class=\"tree-scroll-btn\" onclick=\"scrollTreeNav(-260)\" title=\"向左滑動\" aria-label=\"向左滑動\"><i class=\"fa-solid fa-chevron-left\"></i></button>\n        <div class=\"tree-nav-scroll\" id=\"tree-nav-scroll\">\n            <!-- 由 JS 動態產生全景 + 8 棵樹按鈕 -->\n        </div>\n        <button type=\"button\" class=\"tree-scroll-btn\" onclick=\"scrollTreeNav(260)\" title=\"向右滑動\" aria-label=\"向右滑動\"><i class=\"fa-solid fa-chevron-right\"></i></button>\n    </div>\n    <div class=\"site-footer\" role=\"contentinfo\">\n        <a href=\"https://www.facebook.com/happyliyuchilltiger/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"footer-fb-link\">\n            <i class=\"fa-brands fa-facebook\"></i>\n            快樂鯉魚秋老虎\n        </a>\n        <div class=\"footer-copyright\">Copyright © Liyuchiutiger Gongminshen</div>\n    </div>\n</div>\n\n<!-- 1. 明信片閱讀／管理員編輯 Modal -->\n<div class=\"modal-backdrop\" id=\"card-modal\">\n    <div class=\"modal-box\">\n        <div class=\"modal-header\">\n            <div class=\"modal-title\" id=\"card-modal-title\">\n                <i class=\"fa-solid fa-envelope-open-text\"></i>\n                <span>聲援明信片</span>\n            </div>\n            <button type=\"button\" class=\"modal-close\" onclick=\"closeCardModal()\" aria-label=\"關閉\">\n                <i class=\"fa-solid fa-xmark\"></i>\n            </button>\n        </div>\n\n        <div class=\"postcard-viewer\">\n            <div class=\"pv-watermark\" aria-hidden=\"true\"><svg class=\"candle-svg\" viewBox=\"0 0 24 24\"><path d=\"M12 2C10.4 4.1 9.6 5.6 9.6 6.9a2.4 2.4 0 0 0 4.8 0C14.4 5.6 13.6 4.1 12 2zm-.6 7.8h1.2V11h-1.2V9.8zM8.5 11.5h7a1 1 0 0 1 1 1V20h1.5v2H6v-2h1.5v-7.5a1 1 0 0 1 1-1zm1.5 2.5v2.2c0 .6.4 1 1 1s1-.4 1-1V14h-2z\"/></svg></div>\n            <div class=\"pv-left\">\n                <div class=\"pv-to\" id=\"pv-to\"></div>\n                <div class=\"pv-body\" id=\"pv-body\"></div>\n                <div class=\"pv-from\" id=\"pv-from\"></div>\n            </div>\n            <div class=\"pv-right\">\n                <div class=\"pv-stamp\">\n                    <i class=\"fa-solid fa-stamp\"></i>\n                    <span>POST</span>\n                </div>\n                <div class=\"pv-address\" id=\"pv-address\"></div>\n            </div>\n        </div>\n\n        <div class=\"card-meta-bar\">\n            <span id=\"pv-case-info\"></span>\n            <span id=\"pv-time-info\"></span>\n        </div>\n\n        <!-- 同案例上下張快速切換（支援鍵盤 ↑ / ↓ 方向鍵） -->\n        <div class=\"same-case-switcher\" id=\"same-case-switcher\">\n            <button type=\"button\" class=\"mini-chip-btn\" id=\"btn-prev-same-case\" onclick=\"switchSameCaseCard(-1)\" style=\"padding:6px 12px; font-size:0.82rem;\">\n                <i class=\"fa-solid fa-arrow-up\"></i> 上一張\n            </button>\n            <div class=\"same-case-counter\">\n                <span id=\"same-case-counter-text\">第 1 / 1 張</span>\n                <span class=\"same-case-hint\">（可按鍵盤 ↑ / ↓ 切換）</span>\n            </div>\n            <button type=\"button\" class=\"mini-chip-btn\" id=\"btn-next-same-case\" onclick=\"switchSameCaseCard(1)\" style=\"padding:6px 12px; font-size:0.82rem;\">\n                下一張 <i class=\"fa-solid fa-arrow-down\"></i>\n            </button>\n        </div>\n\n        <!-- 管理員編輯區（登入後才顯示） -->\n        <div class=\"admin-panel\" id=\"admin-edit-panel\" style=\"display:none;\">\n            <div class=\"admin-panel-title\">\n                <i class=\"fa-solid fa-pen-to-square\"></i> 管理員編輯與移動位置\n            </div>\n\n            <div class=\"form-grid\">\n                <div class=\"form-group\">\n                    <label for=\"edit-case\">所屬案例樹</label>\n                    <select id=\"edit-case\" class=\"form-input\"></select>\n                </div>\n                <div class=\"form-group\">\n                    <label for=\"edit-to\">收件對象 (To)</label>\n                    <input type=\"text\" id=\"edit-to\" class=\"form-input\">\n                </div>\n                <div class=\"form-group\">\n                    <label for=\"edit-font-family\">字體</label>\n                    <select id=\"edit-font-family\" class=\"form-input\">\n                        <option value=\"'Klee One', cursive\">手寫風</option>\n                        <option value=\"'Caveat', cursive\">英文草寫</option>\n                        <option value=\"'Noto Sans TC', sans-serif\">標準黑體</option>\n                        <option value=\"'Courier New', monospace\">打字機風</option>\n                    </select>\n                </div>\n                <div class=\"form-group\">\n                    <label for=\"edit-font-size\">文字大小</label>\n                    <select id=\"edit-font-size\" class=\"form-input\">\n                        <option value=\"1.2rem\">大 (強調)</option>\n                        <option value=\"1rem\">中 (標準)</option>\n                        <option value=\"0.9rem\">小 (寫多一點)</option>\n                        <option value=\"0.8rem\">特小 (長文專用)</option>\n                        <option value=\"0.7rem\">極小 (塞滿滿)</option>\n                    </select>\n                </div>\n                <div class=\"form-group full\">\n                    <label for=\"edit-body\">內文 (Message)</label>\n                    <textarea id=\"edit-body\" class=\"form-input\"></textarea>\n                </div>\n                <div class=\"form-group full\">\n                    <label for=\"edit-from\">署名 (From)</label>\n                    <input type=\"text\" id=\"edit-from\" class=\"form-input\">\n                </div>\n            </div>\n\n            <div class=\"range-group\">\n                <div class=\"range-row\">\n                    <label for=\"edit-pos-angle\"><i class=\"fa-solid fa-rotate\"></i> 環繞角度</label>\n                    <input type=\"range\" id=\"edit-pos-angle\" min=\"0\" max=\"360\" step=\"1\">\n                    <span class=\"range-val\" id=\"val-pos-angle\">0°</span>\n                </div>\n                <div class=\"range-row\">\n                    <label for=\"edit-pos-height\"><i class=\"fa-solid fa-arrows-up-down\"></i> 掛載高度</label>\n                    <input type=\"range\" id=\"edit-pos-height\" min=\"1.8\" max=\"6.2\" step=\"0.05\">\n                    <span class=\"range-val\" id=\"val-pos-height\">3.5</span>\n                </div>\n                <div class=\"range-row\">\n                    <label for=\"edit-pos-radius\"><i class=\"fa-solid fa-arrows-left-right\"></i> 離樹心距</label>\n                    <input type=\"range\" id=\"edit-pos-radius\" min=\"0.8\" max=\"2.8\" step=\"0.05\">\n                    <span class=\"range-val\" id=\"val-pos-radius\">1.8</span>\n                </div>\n            </div>\n\n            <div class=\"modal-actions\">\n                <button type=\"button\" class=\"btn-danger\" onclick=\"deleteCurrentCard()\">\n                    <i class=\"fa-solid fa-trash-can\"></i> 刪除此明信片\n                </button>\n                <button type=\"button\" class=\"btn-secondary\" onclick=\"closeCardModal()\">\n                    <i class=\"fa-solid fa-xmark\"></i> 取消\n                </button>\n                <button type=\"button\" class=\"btn-primary\" onclick=\"saveCurrentCardEdits()\">\n                    <i class=\"fa-solid fa-floppy-disk\"></i> 儲存修改\n                </button>\n            </div>\n        </div>\n    </div>\n</div>\n\n<!-- 2. 管理員登入 Modal（不顯示密碼提示） -->\n<div class=\"modal-backdrop\" id=\"login-modal\">\n    <div class=\"modal-box small\">\n        <div class=\"modal-header\">\n            <div class=\"modal-title\">\n                <i class=\"fa-solid fa-shield-halved\"></i> 管理員登入\n            </div>\n            <button type=\"button\" class=\"modal-close\" onclick=\"closeLoginModal()\" aria-label=\"關閉\">\n                <i class=\"fa-solid fa-xmark\"></i>\n            </button>\n        </div>\n        <form onsubmit=\"submitAdminLogin(event)\">\n            <div class=\"form-group\">\n                <label for=\"admin-password-input\">請輸入管理員密碼</label>\n                <input type=\"password\" id=\"admin-password-input\" class=\"form-input\" autocomplete=\"off\" required>\n                <div class=\"error-msg\" id=\"login-error-msg\"></div>\n            </div>\n            <div class=\"modal-actions\">\n                <button type=\"button\" class=\"btn-secondary\" onclick=\"closeLoginModal()\">取消</button>\n                <button type=\"submit\" class=\"btn-primary\">\n                    <i class=\"fa-solid fa-unlock-keyhole\"></i> 登入\n                </button>\n            </div>\n        </form>\n    </div>\n</div>\n\n<!-- 3. 匯入 JSON Modal（一般人皆可使用） -->\n<div class=\"modal-backdrop\" id=\"import-modal\">\n    <div class=\"modal-box small\">\n        <div class=\"modal-header\">\n            <div class=\"modal-title\">\n                <i class=\"fa-solid fa-file-import\"></i> 匯入明信片 JSON 檔\n            </div>\n            <button type=\"button\" class=\"modal-close\" onclick=\"closeImportModal()\" aria-label=\"關閉\">\n                <i class=\"fa-solid fa-xmark\"></i>\n            </button>\n        </div>\n        <div class=\"form-group\">\n            <label for=\"import-mode\">匯入方式</label>\n            <select id=\"import-mode\" class=\"form-input\">\n                <option value=\"merge\">合併匯入（保留現有明信片，補進新作品）</option>\n                <option value=\"replace\">覆蓋匯入（完整還原為此 JSON 檔內容）</option>\n            </select>\n        </div>\n        <div class=\"form-group\">\n            <label for=\"import-file-input\">選擇 .json 檔案</label>\n            <input type=\"file\" id=\"import-file-input\" class=\"form-input\" accept=\".json,application/json\">\n            <div class=\"error-msg\" id=\"import-error-msg\"></div>\n        </div>\n        <div class=\"modal-actions\">\n            <button type=\"button\" class=\"btn-secondary\" onclick=\"closeImportModal()\">取消</button>\n            <button type=\"button\" class=\"btn-primary\" onclick=\"executeImportJson()\">\n                <i class=\"fa-solid fa-upload\"></i> 開始匯入\n            </button>\n        </div>\n    </div>\n</div>\n\n<!-- 4. 管理員進階篩選匯出圖檔與 PDF Modal -->\n<div class=\"modal-backdrop\" id=\"media-export-modal\">\n    <div class=\"modal-box\" style=\"max-width: 760px;\">\n        <div class=\"modal-header\">\n            <div class=\"modal-title\">\n                <i class=\"fa-solid fa-images\"></i> 匯出明信片（圖檔 / PDF）\n            </div>\n            <button type=\"button\" class=\"modal-close\" onclick=\"closeMediaExportModal()\" aria-label=\"關閉\">\n                <i class=\"fa-solid fa-xmark\"></i>\n            </button>\n        </div>\n\n        <!-- 步驟 1：選擇案例與是否包含範例 -->\n        <div class=\"filter-box\">\n            <div class=\"filter-row-header\">\n                <span><i class=\"fa-solid fa-filter\"></i> 1. 篩選案例（可單選或複選）</span>\n                <div class=\"filter-mini-actions\">\n                    <button type=\"button\" class=\"mini-chip-btn\" onclick=\"setExportAllCases(true)\">全選案例</button>\n                    <button type=\"button\" class=\"mini-chip-btn\" onclick=\"setExportAllCases(false)\">取消全選</button>\n                </div>\n            </div>\n            <div class=\"case-check-grid\" id=\"export-case-checks\"></div>\n            <div class=\"sample-toggle-row\">\n                <label class=\"sample-toggle-label\">\n                    <input type=\"checkbox\" id=\"export-include-samples\" checked onchange=\"renderExportStudentList(true)\">\n                    <span>包含範例明信片（8 案預設範例）</span>\n                </label>\n                <input type=\"text\" id=\"export-search-input\" class=\"form-input\" style=\"max-width:220px; padding:5px 10px; font-size:0.82rem;\" placeholder=\"搜尋學生署名或內容...\" oninput=\"renderExportStudentList(false)\">\n            </div>\n        </div>\n\n        <!-- 步驟 2：全名單勾選要匯出的學生 -->\n        <div class=\"filter-row-header\" style=\"margin-bottom:6px;\">\n            <span>\n                <i class=\"fa-solid fa-users\"></i> 2. 勾選要匯出的學生名單（已勾選 <strong id=\"export-selected-count\">0</strong> / <span id=\"export-visible-count\">0</span> 張）\n            </span>\n            <div class=\"filter-mini-actions\">\n                <button type=\"button\" class=\"mini-chip-btn\" onclick=\"setExportStudentsChecked(true)\">全選名單</button>\n                <button type=\"button\" class=\"mini-chip-btn\" onclick=\"setExportStudentsChecked(false)\">取消全選</button>\n            </div>\n        </div>\n        <div class=\"student-checklist\" id=\"export-student-list\"></div>\n\n        <!-- 步驟 3：選擇匯出格式 -->\n        <div class=\"export-grid\">\n            <button type=\"button\" class=\"export-option-card\" onclick=\"runBatchExport('png-merged')\">\n                <i class=\"fa-solid fa-table-cells-large\"></i>\n                <span class=\"export-option-title\">合併為一張長圖（PNG）</span>\n                <span class=\"export-option-desc\">將勾選的明信片整齊拼貼成一張高解析度總覽圖檔。</span>\n            </button>\n            <button type=\"button\" class=\"export-option-card\" onclick=\"runBatchExport('png-individual')\">\n                <i class=\"fa-solid fa-file-zipper\"></i>\n                <span class=\"export-option-title\">個別明信片圖檔（PNG 打包 ZIP）</span>\n                <span class=\"export-option-desc\">將勾選的每張明信片各自存成獨立 PNG 並打包 ZIP。</span>\n            </button>\n            <button type=\"button\" class=\"export-option-card\" onclick=\"runBatchExport('pdf-merged')\">\n                <i class=\"fa-solid fa-file-pdf\"></i>\n                <span class=\"export-option-title\">合併為一份多頁 PDF</span>\n                <span class=\"export-option-desc\">每頁一張橫式 A4 高畫質明信片，直接列印超方便。</span>\n            </button>\n            <button type=\"button\" class=\"export-option-card\" onclick=\"runBatchExport('pdf-individual')\">\n                <i class=\"fa-solid fa-folder-open\"></i>\n                <span class=\"export-option-title\">個別 PDF 檔案（PDF 打包 ZIP）</span>\n                <span class=\"export-option-desc\">將勾選的每張明信片各自存成獨立 PDF 並打包 ZIP。</span>\n            </button>\n        </div>\n        <div class=\"export-progress\" id=\"export-progress-text\"></div>\n        <div class=\"modal-actions\">\n            <button type=\"button\" class=\"btn-secondary\" onclick=\"closeMediaExportModal()\">關閉</button>\n        </div>\n    </div>\n</div>\n\n<!-- 5. 管理員批次修改明信片 Modal -->\n<div class=\"modal-backdrop\" id=\"batch-edit-modal\">\n    <div class=\"modal-box\" style=\"max-width: 760px;\">\n        <div class=\"modal-header\">\n            <div class=\"modal-title\">\n                <i class=\"fa-solid fa-list-check\"></i> 批次修改／管理明信片內容\n            </div>\n            <button type=\"button\" class=\"modal-close\" onclick=\"closeBatchEditModal()\" aria-label=\"關閉\">\n                <i class=\"fa-solid fa-xmark\"></i>\n            </button>\n        </div>\n\n        <div class=\"filter-box\">\n            <div class=\"filter-row-header\">\n                <span><i class=\"fa-solid fa-users-gear\"></i> 1. 逐張直接編輯學生原本內容，或勾選進行統一批次處理（已勾選 <strong id=\"batch-selected-count\">0</strong> 張）</span>\n                <div class=\"filter-mini-actions\">\n                    <button type=\"button\" class=\"mini-chip-btn\" onclick=\"toggleAllInlineEditors(true)\">全部展開編輯</button>\n                    <button type=\"button\" class=\"mini-chip-btn\" onclick=\"toggleAllInlineEditors(false)\">全部收合</button>\n                    <button type=\"button\" class=\"mini-chip-btn\" onclick=\"setBatchChecked('all')\">全選</button>\n                    <button type=\"button\" class=\"mini-chip-btn\" onclick=\"setBatchChecked('samples')\">僅選範例</button>\n                    <button type=\"button\" class=\"mini-chip-btn\" onclick=\"setBatchChecked('students')\">僅選學生</button>\n                    <button type=\"button\" class=\"mini-chip-btn\" onclick=\"setBatchChecked('none')\">取消全選</button>\n                </div>\n            </div>\n            <div style=\"display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;\">\n                <select id=\"batch-filter-case\" class=\"form-input\" style=\"flex:1; min-width:180px; padding:6px 10px; font-size:0.84rem;\" onchange=\"renderBatchEditList()\">\n                    <option value=\"all\">顯示全部 8 個案例</option>\n                </select>\n                <input type=\"text\" id=\"batch-search-input\" class=\"form-input\" style=\"flex:1; min-width:180px; padding:6px 10px; font-size:0.84rem;\" placeholder=\"搜尋學生署名或內文...\" oninput=\"renderBatchEditList()\">\n            </div>\n            <div class=\"student-checklist\" id=\"batch-card-list\" style=\"max-height:310px; margin-bottom:10px;\"></div>\n            <div style=\"display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;\">\n                <span style=\"font-size:0.8rem; color:#d6c7d9;\" id=\"inline-dirty-hint\">點擊任一張卡片右側「展開編輯」即可直接修改該學生原本內容</span>\n                <button type=\"button\" class=\"btn-primary\" style=\"padding:7px 14px; font-size:0.84rem;\" onclick=\"saveAllInlineEdits()\">\n                    <i class=\"fa-solid fa-floppy-disk\"></i> 儲存全部逐張修改\n                </button>\n            </div>\n        </div>\n\n        <div class=\"filter-box\" style=\"margin-bottom:0;\">\n            <div class=\"filter-row-header\">\n                <span><i class=\"fa-solid fa-pen-to-square\"></i> 2. 設定要批次套用的修改（留空或「不變更」的欄位會保持原樣）</span>\n            </div>\n            <div class=\"form-grid\">\n                <div class=\"form-group\">\n                    <label for=\"batch-case\">改掛至指定案例樹</label>\n                    <select id=\"batch-case\" class=\"form-input\">\n                        <option value=\"\">（不變更）</option>\n                    </select>\n                </div>\n                <div class=\"form-group\">\n                    <label for=\"batch-to\">統一修改收件對象 (To)</label>\n                    <input type=\"text\" id=\"batch-to\" class=\"form-input\" placeholder=\"留空表示不變更\">\n                </div>\n                <div class=\"form-group\">\n                    <label for=\"batch-font-family\">統一修改字體</label>\n                    <select id=\"batch-font-family\" class=\"form-input\">\n                        <option value=\"\">（不變更）</option>\n                        <option value=\"'Klee One', cursive\">手寫風</option>\n                        <option value=\"'Caveat', cursive\">英文草寫</option>\n                        <option value=\"'Noto Sans TC', sans-serif\">標準黑體</option>\n                        <option value=\"'Courier New', monospace\">打字機風</option>\n                    </select>\n                </div>\n                <div class=\"form-group\">\n                    <label for=\"batch-font-size\">統一修改文字大小</label>\n                    <select id=\"batch-font-size\" class=\"form-input\">\n                        <option value=\"\">（不變更）</option>\n                        <option value=\"1.2rem\">大 (強調)</option>\n                        <option value=\"1rem\">中 (標準)</option>\n                        <option value=\"0.9rem\">小 (寫多一點)</option>\n                        <option value=\"0.8rem\">特小 (長文專用)</option>\n                        <option value=\"0.7rem\">極小 (塞滿滿)</option>\n                    </select>\n                </div>\n                <div class=\"form-group\">\n                    <label for=\"batch-from-replace\">統一修改署名 (From)</label>\n                    <input type=\"text\" id=\"batch-from-replace\" class=\"form-input\" placeholder=\"留空表示不變更\">\n                </div>\n                <div class=\"form-group\">\n                    <label for=\"batch-from-prefix\">或替原署名加上前綴（如班級）</label>\n                    <input type=\"text\" id=\"batch-from-prefix\" class=\"form-input\" placeholder=\"例如：雙溪高中 101 \">\n                </div>\n                <div class=\"form-group\">\n                    <label for=\"batch-find-text\">內文尋找文字</label>\n                    <input type=\"text\" id=\"batch-find-text\" class=\"form-input\" placeholder=\"輸入想取代的舊字詞\">\n                </div>\n                <div class=\"form-group\">\n                    <label for=\"batch-replace-text\">取代為新文字</label>\n                    <input type=\"text\" id=\"batch-replace-text\" class=\"form-input\" placeholder=\"輸入新字詞（可留空刪除該字詞）\">\n                </div>\n                <div class=\"form-group full\" style=\"margin-bottom:0;\">\n                    <label for=\"batch-body-overwrite\">或直接覆寫內文（留空則保留原內文／僅執行上方尋找取代）</label>\n                    <textarea id=\"batch-body-overwrite\" class=\"form-input\" style=\"min-height:64px;\" placeholder=\"留空表示不整段覆寫\"></textarea>\n                </div>\n            </div>\n        </div>\n\n        <div class=\"modal-actions\">\n            <button type=\"button\" class=\"btn-danger\" onclick=\"executeBatchDelete()\">\n                <i class=\"fa-solid fa-trash-can\"></i> 批次刪除已勾選\n            </button>\n            <button type=\"button\" class=\"btn-secondary\" onclick=\"closeBatchEditModal()\">關閉</button>\n            <button type=\"button\" class=\"btn-primary\" onclick=\"executeBatchUpdate()\">\n                <i class=\"fa-solid fa-floppy-disk\"></i> 套用批次修改\n            </button>\n        </div>\n    </div>\n</div>\n\n<!-- 6. 學生掃描 QR Code 浮動小視窗（無全螢幕遮罩，不影響觀看 3D 蠟燭樹，可拖曳） -->\n<div class=\"qr-floating-panel\" id=\"qr-modal\">\n    <div class=\"qr-floating-header\" id=\"qr-floating-header\" title=\"按住此處可自由拖曳位置\">\n        <span class=\"qr-floating-title\">\n            <i class=\"fa-solid fa-qrcode\"></i> 掃碼寫明信片\n        </span>\n        <div class=\"qr-floating-controls\">\n            <button type=\"button\" class=\"qr-icon-btn\" onclick=\"toggleQrSettingsDrawer()\" title=\"展開或收合目標設定\">\n                <i class=\"fa-solid fa-gear\"></i>\n            </button>\n            <button type=\"button\" class=\"qr-icon-btn\" onclick=\"closeQrModal()\" title=\"關閉\">\n                <i class=\"fa-solid fa-xmark\"></i>\n            </button>\n        </div>\n    </div>\n\n    <div style=\"margin-bottom:8px; text-align:center;\">\n        <span class=\"p2p-status-pill connecting\" id=\"qr-p2p-badge\" style=\"font-size:0.74rem; padding:3px 9px;\">\n            <span class=\"p2p-dot\"></span>\n            <span id=\"qr-p2p-status-text\">啟動 P2P 即時收件...</span>\n        </span>\n    </div>\n\n    <div class=\"qr-display-wrap\">\n        <div class=\"qr-card-frame\">\n            <div id=\"qr-code-box\"></div>\n            <div class=\"qr-card-caption\" id=\"qr-card-caption\">掃描寫下你的 2026 聲援明信片</div>\n        </div>\n    </div>\n\n    <div style=\"display:flex; gap:6px; justify-content:center; margin-top:8px;\">\n        <button type=\"button\" class=\"mini-chip-btn\" onclick=\"copyQrUrl()\">\n            <i class=\"fa-solid fa-copy\"></i> 複製網址\n        </button>\n        <button type=\"button\" class=\"mini-chip-btn\" onclick=\"downloadQrPng()\">\n            <i class=\"fa-solid fa-download\"></i> 下載圖檔\n        </button>\n        <button type=\"button\" class=\"mini-chip-btn\" onclick=\"toggleQrSettingsDrawer()\">\n            <i class=\"fa-solid fa-sliders\"></i> 切換案例\n        </button>\n    </div>\n\n    <div id=\"qr-teacher-shortcut\" style=\"margin-top:8px; padding-top:8px; border-top:1px dashed rgba(255,224,102,0.28); text-align:center;\">\n        <button type=\"button\" class=\"mini-chip-btn\" id=\"qr-teacher-shortcut-btn\" onclick=\"handleQrTeacherShortcut()\" style=\"width:100%; padding:6px 10px; font-size:0.78rem; color:var(--primary-yellow); border-color:rgba(255,224,102,0.45);\">\n            <i class=\"fa-solid fa-key\"></i> <span id=\"qr-teacher-shortcut-text\">教師登入：綁定 AI 金鑰 / 反思模式</span>\n        </button>\n    </div>\n\n    <div class=\"qr-settings-drawer\" id=\"qr-settings-drawer\">\n        <div class=\"qr-local-warning\" id=\"qr-local-warning\">\n            <i class=\"fa-solid fa-triangle-exclamation\"></i>\n            本機 <code>file://</code> 模式請於下方填入已上線網址，系統會自動記憶。\n        </div>\n\n        <div class=\"form-group\" style=\"margin-bottom:8px;\">\n            <label for=\"qr-target-select\" style=\"font-size:0.76rem;\">掃描目標</label>\n            <select id=\"qr-target-select\" class=\"form-input\" style=\"padding:6px 8px; font-size:0.8rem;\" onchange=\"updateQrCodeDisplay()\"></select>\n        </div>\n\n        <div class=\"form-group\" style=\"margin-bottom:8px;\">\n            <label for=\"qr-base-url\" style=\"font-size:0.76rem;\">網站根網址</label>\n            <input type=\"url\" id=\"qr-base-url\" class=\"form-input\" style=\"padding:6px 8px; font-size:0.78rem;\" placeholder=\"https://你的帳號.github.io/sxhs-write-for-rights-2026/\" oninput=\"saveCustomBaseUrl(); updateQrCodeDisplay();\">\n        </div>\n\n        <label class=\"sample-toggle-label\" style=\"font-size:0.76rem; margin-bottom:8px;\">\n            <input type=\"checkbox\" id=\"p2p-auto-focus\" checked>\n            <span>收到新卡片時自動飛往該樹</span>\n        </label>\n\n        <div id=\"qr-admin-mode-row\" style=\"display:none; margin-bottom:8px;\">\n            <label for=\"qr-reflection-mode-select\" style=\"font-size:0.76rem; display:block; color:#d6c7d9; margin-bottom:4px; font-weight:700;\">學生掃碼反思模式（管理員設定）</label>\n            <select id=\"qr-reflection-mode-select\" class=\"form-input\" style=\"padding:6px 8px; font-size:0.78rem;\" onchange=\"setReflectionModeFromSelect(this.value)\">\n                <option value=\"gentle\">溫和版（留白＋禁照抄範本＋引導反思）</option>\n                <option value=\"strict\">嚴格版（完成帶領人反思才解鎖送出）</option>\n            </select>\n        </div>\n\n        <div class=\"qr-url-preview\" id=\"qr-url-preview\"></div>\n    </div>\n</div>\n\n\n<!-- 7. 管理員專屬：教師 Gemini AI 金鑰設定 Modal（金鑰僅留於老師大屏，絕不外流給學生） -->\n<div class=\"modal-backdrop\" id=\"teacher-ai-modal\">\n    <div class=\"modal-box\" style=\"max-width: 520px;\">\n        <div class=\"modal-header\">\n            <div class=\"modal-title\">\n                <i class=\"fa-solid fa-key\"></i> 教師端 AI 帶領人金鑰設定\n            </div>\n            <button type=\"button\" class=\"modal-close\" onclick=\"closeTeacherAiModal()\" aria-label=\"關閉\">\n                <i class=\"fa-solid fa-xmark\"></i>\n            </button>\n        </div>\n        <div style=\"background:rgba(255,224,102,0.12); border:1px solid rgba(255,224,102,0.4); border-radius:10px; padding:10px 12px; font-size:0.84rem; color:#fff8eb; line-height:1.55; margin-bottom:14px;\">\n            <i class=\"fa-solid fa-shield-halved\" style=\"color:var(--primary-yellow); margin-right:6px;\"></i>\n            <strong>安全架構：</strong>金鑰僅存於這臺大螢幕電腦，<strong>絕不會寫入 QR Code 或傳給學生手機</strong>。\n            <br>• <strong>有輸入金鑰</strong>：學生掃碼自動啟用「Gemini AI 自由陪聊」（經由本大屏安全代理呼叫）。\n            <br>• <strong>未輸入金鑰</strong>：學生掃碼自動使用「免金鑰反思引導（3 題）」，學生無法自行切換。\n        </div>\n        <div class=\"form-group\">\n            <label for=\"teacher-gemini-key\" style=\"display:flex; justify-content:space-between; align-items:center;\">\n                <span>Google Gemini API 金鑰（留空即為免金鑰模式）</span>\n                <a href=\"#\" onclick=\"event.preventDefault(); document.getElementById('teacher-key-guide').classList.toggle('open');\" style=\"color:var(--primary-yellow); font-size:0.8rem; text-decoration:underline;\">(如何免費取得？)</a>\n            </label>\n            <input type=\"password\" id=\"teacher-gemini-key\" class=\"form-input\" placeholder=\"貼上 Google AI Studio API Key（留空則停用 AI 改用 3 題引導）\" autocomplete=\"off\">\n            <div class=\"qr-settings-drawer\" id=\"teacher-key-guide\" style=\"margin-top:8px; padding:10px 12px; background:rgba(255,255,255,0.05); border-radius:8px; border:1px dashed rgba(255,224,102,0.35); font-size:0.8rem; line-height:1.65; color:#e2d7e6;\">\n                <strong style=\"color:var(--primary-yellow);\">5 步驟免費取得 Google Gemini API 金鑰：</strong>\n                <ol style=\"padding-left:18px; margin-top:4px;\">\n                    <li>前往 <a href=\"https://aistudio.google.com/app/apikey\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"color:var(--primary-yellow); text-decoration:underline;\">Google AI Studio API 金鑰頁面</a>。</li>\n                    <li>使用老師自己的 Google 帳號登入。</li>\n                    <li>點擊頁面上的 <strong>「建立 API 金鑰」(Create API key)</strong>。</li>\n                    <li>複製產生的新金鑰，貼回上方輸入框並按「儲存設定」即可！</li>\n                    <li>金鑰只存在這臺大屏電腦，學生手機無法看到也無法複製。</li>\n                </ol>\n            </div>\n        </div>\n        <div class=\"form-group\">\n            <label for=\"teacher-gemini-model\">使用模型</label>\n            <select id=\"teacher-gemini-model\" class=\"form-input\">\n                <option value=\"gemini-2.5-flash\">Gemini 2.5 Flash（預設推薦）</option>\n                <option value=\"gemini-3.5-flash\">Gemini 3.5 Flash</option>\n                <option value=\"gemini-3.1-flash-lite\">Gemini 3.1 Flash Lite</option>\n                <option value=\"gemini-2.0-flash\">Gemini 2.0 Flash</option>\n            </select>\n        </div>\n        <div class=\"modal-actions\">\n            <button type=\"button\" class=\"btn-danger\" onclick=\"clearTeacherAiKey()\">\n                <i class=\"fa-solid fa-eraser\"></i> 清除金鑰（切回免金鑰）\n            </button>\n            <button type=\"button\" class=\"btn-secondary\" onclick=\"closeTeacherAiModal()\">取消</button>\n            <button type=\"button\" class=\"btn-primary\" onclick=\"saveTeacherAiSettings()\">\n                <i class=\"fa-solid fa-floppy-disk\"></i> 儲存設定\n            </button>\n        </div>\n    </div>\n</div>\n";
+    function tr(key, vars) {
+        return (typeof I18n !== 'undefined') ? I18n.t(key, vars) : key;
+    }
+
+    const TREE_VIEW_TEMPLATE = `
+
+<div id="scene-container"></div>
+<div class="toast-notice" id="tree-toast-notice"></div>
+
+<!-- 頂部控制列 -->
+<div class="top-bar" role="banner">
+    <div class="brand-group">
+        <button type="button" class="btn-back" onclick="CandleTreeView.close()" data-i18n-title="tree.backTitle" title="返回 2026 寫信馬拉松主頁">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span class="back-text" data-i18n="tree.backBtn">寫明信片</span>
+        </button>
+        <div class="page-title-wrap">
+            <div class="page-title">
+                <svg class="candle-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C10.4 4.1 9.6 5.6 9.6 6.9a2.4 2.4 0 0 0 4.8 0C14.4 5.6 13.6 4.1 12 2zm-.6 7.8h1.2V11h-1.2V9.8zM8.5 11.5h7a1 1 0 0 1 1 1V20h1.5v2H6v-2h1.5v-7.5a1 1 0 0 1 1-1zm1.5 2.5v2.2c0 .6.4 1 1 1s1-.4 1-1V14h-2z"/></svg>
+                <span data-i18n="tree.title">2026 3D 蠟燭樹希望森林</span>
+            </div>
+            <div class="stats-line">
+                <span class="stats-desktop-only"><i class="fa-solid fa-tree"></i> <span data-i18n="tree.subtitle">8 棵案例樹環繞中央大蠟燭</span></span>
+                <span class="stats-desktop-only">·</span>
+                <span class="stats-pill" id="total-cards-count">已掛上 0 張明信片</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="toolbar-actions">
+        <div class="tree-lang-switcher" role="group" aria-label="Language">
+            <button type="button" class="tree-lang-btn" data-lang-btn="zh" onclick="I18n.setLang('zh')">繁中</button>
+            <button type="button" class="tree-lang-btn" data-lang-btn="en" onclick="I18n.setLang('en')">EN</button>
+            <button type="button" class="tree-lang-btn" data-lang-btn="ko" onclick="I18n.setLang('ko')">한</button>
+        </div>
+        <button type="button" class="tool-btn desktop-tool" id="btn-lofi-music" onclick="toggleLofiMusic()" data-i18n-tip="tree.lofiTip" data-i18n-aria="tree.lofiTip" data-tip="Lo-Fi 輕音樂" aria-label="Lo-Fi 輕音樂">
+            <i class="fa-solid fa-music" id="lofi-icon"></i>
+            <span class="btn-label" id="lofi-label" data-i18n="tree.lofi">Lo-Fi 音樂</span>
+        </button>
+        <button type="button" class="tool-btn desktop-tool" onclick="openQrModal()" data-i18n-tip="tree.qrTip" data-i18n-aria="tree.qrTip" data-tip="QR Code 掃碼寫信" aria-label="QR Code 掃碼寫信">
+            <i class="fa-solid fa-qrcode"></i>
+            <span class="btn-label">QR Code</span>
+        </button>
+        <button type="button" class="tool-btn desktop-tool" onclick="refreshForestData()" data-i18n-tip="tree.refresh" data-i18n-aria="tree.refresh" data-tip="重新整理" aria-label="重新整理">
+            <i class="fa-solid fa-arrows-rotate" id="refresh-icon"></i>
+            <span class="btn-label" data-i18n="tree.refresh">重新整理</span>
+        </button>
+        <button type="button" class="tool-btn desktop-tool" onclick="exportCardsJson()" data-i18n-tip="tree.exportJson" data-i18n-aria="tree.exportJson" data-tip="匯出 JSON" aria-label="匯出 JSON">
+            <i class="fa-solid fa-file-export"></i>
+            <span class="btn-label" data-i18n="tree.exportJson">匯出 JSON</span>
+        </button>
+        <button type="button" class="tool-btn desktop-tool" onclick="openImportModal()" data-i18n-tip="tree.importJson" data-i18n-aria="tree.importJson" data-tip="匯入 JSON" aria-label="匯入 JSON">
+            <i class="fa-solid fa-file-import"></i>
+            <span class="btn-label" data-i18n="tree.importJson">匯入 JSON</span>
+        </button>
+        <button type="button" class="tool-btn desktop-tool" id="btn-teacher-ai" style="display:none;" onclick="openTeacherAiModal()" data-tip="AI 金鑰" aria-label="AI Key">
+            <i class="fa-solid fa-key"></i>
+            <span class="btn-label" data-i18n="tree.aiKey">AI 金鑰</span>
+        </button>
+        <button type="button" class="tool-btn desktop-tool" id="btn-reflection-mode" style="display:none;" onclick="toggleReflectionModeSetting()" data-tip="溫和版" aria-label="Reflection Mode">
+            <i class="fa-solid fa-comments" id="reflection-mode-icon"></i>
+            <span class="btn-label" id="reflection-mode-label" data-i18n="tree.modeGentle">溫和版</span>
+        </button>
+        <button type="button" class="tool-btn desktop-tool" id="btn-batch-edit" style="display:none;" onclick="openBatchEditModal()" data-i18n-tip="tree.batchEdit" data-i18n-aria="tree.batchEdit" data-tip="批次修改" aria-label="批次修改">
+            <i class="fa-solid fa-list-check"></i>
+            <span class="btn-label" data-i18n="tree.batchEdit">批次修改</span>
+        </button>
+        <button type="button" class="tool-btn desktop-tool" id="btn-export-media" style="display:none;" onclick="openMediaExportModal()" data-i18n-tip="tree.exportMedia" data-i18n-aria="tree.exportMedia" data-tip="匯出圖檔 / PDF" aria-label="匯出圖檔 / PDF">
+            <i class="fa-solid fa-images"></i>
+            <span class="btn-label" data-i18n="tree.exportMedia">匯出圖檔/PDF</span>
+        </button>
+        <button type="button" class="tool-btn desktop-tool" id="btn-drag-toggle" style="display:none;" onclick="toggleDragMode()" data-tip="3D 拖曳移動：關" aria-label="3D Drag">
+            <i class="fa-solid fa-arrows-up-down-left-right"></i>
+            <span class="btn-label" id="drag-toggle-label" data-i18n="tree.dragOff">拖曳移動：關</span>
+        </button>
+        <button type="button" class="tool-btn desktop-tool danger-tool" id="btn-clear-all" style="display:none;" onclick="confirmClearAllData()" data-i18n-tip="tree.clearAllTip" data-i18n-aria="tree.clearAllTip" data-tip="清空學生資料" aria-label="清空學生資料">
+            <i class="fa-solid fa-trash-can"></i>
+            <span class="btn-label" data-i18n="tree.clearAll">清空全部</span>
+        </button>
+        <button type="button" class="tool-btn btn-mobile-menu" id="btn-mobile-menu" onclick="toggleMobileToolsDrawer()" data-i18n-tip="tree.mobileMenu" data-i18n-aria="tree.mobileMenu" data-tip="功能選單" aria-label="功能選單">
+            <i class="fa-solid fa-sliders"></i>
+        </button>
+        <button type="button" class="tool-btn" id="btn-admin" onclick="handleAdminButtonClick()" data-tip="管理員登入" aria-label="Admin">
+            <i class="fa-solid fa-lock" id="admin-icon"></i>
+            <span class="btn-label" id="admin-label" data-i18n="tree.admin">管理員</span>
+        </button>
+    </div>
+</div>
+
+<!-- 小畫面收合式毛玻璃功能選單 -->
+<div class="mobile-tools-drawer" id="mobile-tools-drawer">
+    <div class="drawer-section-label" data-i18n="tree.drawerGeneral">一般功能</div>
+    <button type="button" class="drawer-item" id="mobile-drawer-lofi-btn" onclick="toggleLofiMusic();">
+        <i class="fa-solid fa-music"></i> <span id="mobile-lofi-label" data-i18n="tree.lofiMobileOff">Lo-Fi 輕音樂：關</span>
+    </button>
+    <button type="button" class="drawer-item" onclick="closeMobileToolsDrawer(); openQrModal();">
+        <i class="fa-solid fa-qrcode"></i> <span data-i18n="tree.drawerQr">學生掃描 QR Code 寫明信片</span>
+    </button>
+    <button type="button" class="drawer-item" onclick="closeMobileToolsDrawer(); refreshForestData();">
+        <i class="fa-solid fa-arrows-rotate"></i> <span data-i18n="tree.drawerRefresh">重新整理樹上資料</span>
+    </button>
+    <button type="button" class="drawer-item" onclick="closeMobileToolsDrawer(); exportCardsJson();">
+        <i class="fa-solid fa-file-export"></i> <span data-i18n="tree.drawerExportJson">匯出 JSON 備份檔</span>
+    </button>
+    <button type="button" class="drawer-item" onclick="closeMobileToolsDrawer(); openImportModal();">
+        <i class="fa-solid fa-file-import"></i> <span data-i18n="tree.drawerImportJson">匯入 JSON 檔案</span>
+    </button>
+
+    <div id="mobile-admin-drawer-section" style="display:none; flex-direction:column; gap:6px; margin-top:4px; padding-top:6px; border-top:1px dashed rgba(255,224,102,0.3);">
+        <div class="drawer-section-label" style="color:var(--primary-yellow);" data-i18n="tree.drawerAdmin">管理員專屬工具</div>
+        <button type="button" class="drawer-item" id="mobile-drawer-ai-btn" onclick="closeMobileToolsDrawer(); openTeacherAiModal();">
+            <i class="fa-solid fa-key"></i> <span id="mobile-ai-label" data-i18n="tree.aiMobileOff">AI 金鑰設定：免金鑰引導</span>
+        </button>
+        <button type="button" class="drawer-item" id="mobile-drawer-reflection-btn" onclick="toggleReflectionModeSetting();">
+            <i class="fa-solid fa-comments"></i> <span id="mobile-reflection-label" data-i18n="tree.modeMobileGentle">反思門檻：溫和版</span>
+        </button>
+        <button type="button" class="drawer-item" onclick="closeMobileToolsDrawer(); openBatchEditModal();">
+            <i class="fa-solid fa-list-check"></i> <span data-i18n="tree.drawerBatchEdit">批次修改明信片</span>
+        </button>
+        <button type="button" class="drawer-item" onclick="closeMobileToolsDrawer(); openMediaExportModal();">
+            <i class="fa-solid fa-images"></i> <span data-i18n="tree.drawerExportMedia">匯出圖檔 / PDF</span>
+        </button>
+        <button type="button" class="drawer-item" id="mobile-drawer-drag-btn" onclick="toggleDragMode(); closeMobileToolsDrawer();">
+            <i class="fa-solid fa-arrows-up-down-left-right"></i> <span id="mobile-drag-label" data-i18n="tree.dragTipOff">3D 拖曳移動：關</span>
+        </button>
+        <button type="button" class="drawer-item danger-item" onclick="closeMobileToolsDrawer(); confirmClearAllData();">
+            <i class="fa-solid fa-trash-can"></i> <span data-i18n="tree.drawerClearAll">一鍵清空全部資料</span>
+        </button>
+    </div>
+</div>
+
+<!-- 操作提示 -->
+<div class="hint-banner" id="hint-banner">
+    <i class="fa-solid fa-hand-pointer"></i>
+    <span data-i18n="tree.hintDefault">拖曳旋轉視角 · 滾輪縮放 · 點按明信片閱讀內容</span>
+</div>
+
+<!-- 空白時溫馨提示 -->
+<div class="empty-state-badge" id="empty-state-badge">
+    <i class="fa-solid fa-seedling" style="color: var(--primary-yellow);"></i>
+    <span data-i18n-html="tree.emptyHtml">森林目前等待第一張聲援明信片！請前往 <a href="#postcard-generator" onclick="event.preventDefault(); CandleTreeView.close(true);">製作明信片</a> 掛上樹，或點擊右上角匯入 JSON。</span>
+</div>
+
+<!-- 底部 8 棵樹導覽列與頁尾 -->
+<div class="bottom-dock">
+    <div class="tree-nav-wrap">
+        <button type="button" class="tree-scroll-btn" onclick="scrollTreeNav(-260)" aria-label="Scroll left"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="tree-nav-scroll" id="tree-nav-scroll"></div>
+        <button type="button" class="tree-scroll-btn" onclick="scrollTreeNav(260)" aria-label="Scroll right"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+    <div class="site-footer" role="contentinfo">
+        <a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" rel="noopener noreferrer" class="footer-fb-link">
+            <i class="fa-brands fa-facebook"></i>
+            快樂鯉魚秋老虎
+        </a>
+        <div class="footer-copyright">Copyright © Liyuchiutiger Gongminshen</div>
+    </div>
+</div>
+
+<!-- 1. 明信片閱讀／管理員編輯 Modal -->
+<div class="modal-backdrop" id="card-modal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-title" id="card-modal-title">
+                <i class="fa-solid fa-envelope-open-text"></i>
+                <span data-i18n="tree.cardModalDefault">聲援明信片</span>
+            </div>
+            <button type="button" class="modal-close" onclick="closeCardModal()" data-i18n-aria="common.close" aria-label="關閉">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="postcard-viewer">
+            <div class="pv-watermark" aria-hidden="true"><svg class="candle-svg" viewBox="0 0 24 24"><path d="M12 2C10.4 4.1 9.6 5.6 9.6 6.9a2.4 2.4 0 0 0 4.8 0C14.4 5.6 13.6 4.1 12 2zm-.6 7.8h1.2V11h-1.2V9.8zM8.5 11.5h7a1 1 0 0 1 1 1V20h1.5v2H6v-2h1.5v-7.5a1 1 0 0 1 1-1zm1.5 2.5v2.2c0 .6.4 1 1 1s1-.4 1-1V14h-2z"/></svg></div>
+            <div class="pv-left">
+                <div class="pv-to" id="pv-to"></div>
+                <div class="pv-body" id="pv-body"></div>
+                <div class="pv-from" id="pv-from"></div>
+            </div>
+            <div class="pv-right">
+                <div class="pv-stamp">
+                    <i class="fa-solid fa-stamp"></i>
+                    <span>POST</span>
+                </div>
+                <div class="pv-address" id="pv-address"></div>
+            </div>
+        </div>
+
+        <div class="card-meta-bar">
+            <span id="pv-case-info"></span>
+            <span id="pv-time-info"></span>
+        </div>
+
+        <div class="same-case-switcher" id="same-case-switcher">
+            <button type="button" class="mini-chip-btn" id="btn-prev-same-case" onclick="switchSameCaseCard(-1)" style="padding:6px 12px; font-size:0.82rem;">
+                <i class="fa-solid fa-arrow-up"></i> <span data-i18n="tree.prevCard">上一張</span>
+            </button>
+            <div class="same-case-counter">
+                <span id="same-case-counter-text">1 / 1</span>
+                <span class="same-case-hint" data-i18n="tree.cardSwitchHint">（可按鍵盤 ↑ / ↓ 切換）</span>
+            </div>
+            <button type="button" class="mini-chip-btn" id="btn-next-same-case" onclick="switchSameCaseCard(1)" style="padding:6px 12px; font-size:0.82rem;">
+                <span data-i18n="tree.nextCard">下一張</span> <i class="fa-solid fa-arrow-down"></i>
+            </button>
+        </div>
+
+        <div class="admin-panel" id="admin-edit-panel" style="display:none;">
+            <div class="admin-panel-title">
+                <i class="fa-solid fa-pen-to-square"></i> <span data-i18n="tree.adminEditTitle">管理員編輯與移動位置</span>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="edit-case" data-i18n="tree.fieldCase">所屬案例樹</label>
+                    <select id="edit-case" class="form-input"></select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-to" data-i18n="tree.fieldTo">收件對象 (To)</label>
+                    <input type="text" id="edit-to" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label for="edit-font-family" data-i18n="tree.fieldFont">字體</label>
+                    <select id="edit-font-family" class="form-input">
+                        <option value="'Klee One', cursive" data-i18n="pc.fontHandwriting">手寫風</option>
+                        <option value="'Caveat', cursive" data-i18n="pc.fontCursive">英文草寫</option>
+                        <option value="'Noto Sans TC', 'Noto Sans KR', sans-serif" data-i18n="pc.fontSans">標準黑體</option>
+                        <option value="'Courier New', monospace" data-i18n="pc.fontMono">打字機風</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="edit-font-size" data-i18n="tree.fieldSize">文字大小</label>
+                    <select id="edit-font-size" class="form-input">
+                        <option value="1.2rem" data-i18n="pc.sizeLg">大 (強調)</option>
+                        <option value="1rem" data-i18n="pc.sizeMd">中 (標準)</option>
+                        <option value="0.9rem" data-i18n="pc.sizeSm">小 (寫多一點)</option>
+                        <option value="0.8rem" data-i18n="pc.sizeXs">特小 (長文專用)</option>
+                        <option value="0.7rem" data-i18n="pc.sizeXxs">極小 (塞滿滿)</option>
+                    </select>
+                </div>
+                <div class="form-group full">
+                    <label for="edit-body" data-i18n="tree.fieldBody">內文 (Message)</label>
+                    <textarea id="edit-body" class="form-input"></textarea>
+                </div>
+                <div class="form-group full">
+                    <label for="edit-from" data-i18n="tree.fieldFrom">署名 (From)</label>
+                    <input type="text" id="edit-from" class="form-input">
+                </div>
+            </div>
+
+            <div class="range-group">
+                <div class="range-row">
+                    <label for="edit-pos-angle"><i class="fa-solid fa-rotate"></i> <span data-i18n="tree.posAngle">環繞角度</span></label>
+                    <input type="range" id="edit-pos-angle" min="0" max="360" step="1">
+                    <span class="range-val" id="val-pos-angle">0°</span>
+                </div>
+                <div class="range-row">
+                    <label for="edit-pos-height"><i class="fa-solid fa-arrows-up-down"></i> <span data-i18n="tree.posHeight">掛載高度</span></label>
+                    <input type="range" id="edit-pos-height" min="1.8" max="6.2" step="0.05">
+                    <span class="range-val" id="val-pos-height">3.5</span>
+                </div>
+                <div class="range-row">
+                    <label for="edit-pos-radius"><i class="fa-solid fa-arrows-left-right"></i> <span data-i18n="tree.posRadius">離樹心距</span></label>
+                    <input type="range" id="edit-pos-radius" min="0.8" max="2.8" step="0.05">
+                    <span class="range-val" id="val-pos-radius">1.8</span>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-danger" onclick="deleteCurrentCard()">
+                    <i class="fa-solid fa-trash-can"></i> <span data-i18n="tree.deleteCard">刪除此明信片</span>
+                </button>
+                <button type="button" class="btn-secondary" onclick="closeCardModal()">
+                    <i class="fa-solid fa-xmark"></i> <span data-i18n="common.cancel">取消</span>
+                </button>
+                <button type="button" class="btn-primary" onclick="saveCurrentCardEdits()">
+                    <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="tree.saveEdit">儲存修改</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. 管理員登入 Modal -->
+<div class="modal-backdrop" id="login-modal">
+    <div class="modal-box small">
+        <div class="modal-header">
+            <div class="modal-title">
+                <i class="fa-solid fa-shield-halved"></i> <span data-i18n="tree.loginTitle">管理員登入</span>
+            </div>
+            <button type="button" class="modal-close" onclick="closeLoginModal()" data-i18n-aria="common.close" aria-label="關閉">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form onsubmit="submitAdminLogin(event)">
+            <div class="form-group">
+                <label for="admin-password-input" data-i18n="tree.loginPrompt">請輸入管理員密碼</label>
+                <input type="password" id="admin-password-input" class="form-input" autocomplete="off" required>
+                <div class="error-msg" id="login-error-msg"></div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeLoginModal()" data-i18n="common.cancel">取消</button>
+                <button type="submit" class="btn-primary">
+                    <i class="fa-solid fa-unlock-keyhole"></i> <span data-i18n="tree.loginBtn">登入</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 3. 匯入 JSON Modal -->
+<div class="modal-backdrop" id="import-modal">
+    <div class="modal-box small">
+        <div class="modal-header">
+            <div class="modal-title">
+                <i class="fa-solid fa-file-import"></i> <span data-i18n="tree.importTitle">匯入明信片 JSON 檔</span>
+            </div>
+            <button type="button" class="modal-close" onclick="closeImportModal()" data-i18n-aria="common.close" aria-label="關閉">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="form-group">
+            <label for="import-mode" data-i18n="tree.importModeLabel">匯入方式</label>
+            <select id="import-mode" class="form-input">
+                <option value="merge" data-i18n="tree.importMerge">合併匯入（保留現有明信片，補進新作品）</option>
+                <option value="replace" data-i18n="tree.importReplace">覆蓋匯入（完整還原為此 JSON 檔內容）</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="import-file-input" data-i18n="tree.importFileLabel">選擇 .json 檔案</label>
+            <input type="file" id="import-file-input" class="form-input" accept=".json,application/json">
+            <div class="error-msg" id="import-error-msg"></div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn-secondary" onclick="closeImportModal()" data-i18n="common.cancel">取消</button>
+            <button type="button" class="btn-primary" onclick="executeImportJson()">
+                <i class="fa-solid fa-upload"></i> <span data-i18n="tree.importStart">開始匯入</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 4. 管理員進階篩選匯出圖檔與 PDF Modal -->
+<div class="modal-backdrop" id="media-export-modal">
+    <div class="modal-box" style="max-width: 760px;">
+        <div class="modal-header">
+            <div class="modal-title">
+                <i class="fa-solid fa-images"></i> <span data-i18n="tree.exportTitle">匯出明信片（圖檔 / PDF）</span>
+            </div>
+            <button type="button" class="modal-close" onclick="closeMediaExportModal()" data-i18n-aria="common.close" aria-label="關閉">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="filter-box">
+            <div class="filter-row-header">
+                <span><i class="fa-solid fa-filter"></i> <span data-i18n="tree.exportStep1">1. 篩選案例（可單選或複選）</span></span>
+                <div class="filter-mini-actions">
+                    <button type="button" class="mini-chip-btn" onclick="setExportAllCases(true)" data-i18n="tree.selectAllCases">全選案例</button>
+                    <button type="button" class="mini-chip-btn" onclick="setExportAllCases(false)" data-i18n="tree.deselectAll">取消全選</button>
+                </div>
+            </div>
+            <div class="case-check-grid" id="export-case-checks"></div>
+            <div class="sample-toggle-row">
+                <label class="sample-toggle-label">
+                    <input type="checkbox" id="export-include-samples" checked onchange="renderExportStudentList(true)">
+                    <span data-i18n="tree.includeSamples">包含範例明信片（8 案預設範例）</span>
+                </label>
+                <input type="text" id="export-search-input" class="form-input" style="max-width:220px; padding:5px 10px; font-size:0.82rem;" data-i18n-placeholder="tree.searchPlaceholder" placeholder="搜尋學生署名或內容..." oninput="renderExportStudentList(false)">
+            </div>
+        </div>
+
+        <div class="filter-row-header" style="margin-bottom:6px;">
+            <span data-i18n-html="tree.exportStep2Html">
+                <i class="fa-solid fa-users"></i> 2. 勾選要匯出的學生名單（已勾選 <strong id="export-selected-count">0</strong> / <span id="export-visible-count">0</span> 張）
+            </span>
+            <div class="filter-mini-actions">
+                <button type="button" class="mini-chip-btn" onclick="setExportStudentsChecked(true)" data-i18n="tree.selectAllList">全選名單</button>
+                <button type="button" class="mini-chip-btn" onclick="setExportStudentsChecked(false)" data-i18n="tree.deselectAll">取消全選</button>
+            </div>
+        </div>
+        <div class="student-checklist" id="export-student-list"></div>
+
+        <div class="export-grid">
+            <button type="button" class="export-option-card" onclick="runBatchExport('png-merged')">
+                <i class="fa-solid fa-table-cells-large"></i>
+                <span class="export-option-title" data-i18n="tree.exportPngMergedTitle">合併為一張長圖（PNG）</span>
+                <span class="export-option-desc" data-i18n="tree.exportPngMergedDesc">將勾選的明信片整齊拼貼成一張高解析度總覽圖檔。</span>
+            </button>
+            <button type="button" class="export-option-card" onclick="runBatchExport('png-individual')">
+                <i class="fa-solid fa-file-zipper"></i>
+                <span class="export-option-title" data-i18n="tree.exportPngIndTitle">個別明信片圖檔（PNG 打包 ZIP）</span>
+                <span class="export-option-desc" data-i18n="tree.exportPngIndDesc">將勾選的每張明信片各自存成獨立 PNG 並打包 ZIP。</span>
+            </button>
+            <button type="button" class="export-option-card" onclick="runBatchExport('pdf-merged')">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span class="export-option-title" data-i18n="tree.exportPdfMergedTitle">合併為一份多頁 PDF</span>
+                <span class="export-option-desc" data-i18n="tree.exportPdfMergedDesc">每頁一張橫式 A4 高畫質明信片，直接列印超方便。</span>
+            </button>
+            <button type="button" class="export-option-card" onclick="runBatchExport('pdf-individual')">
+                <i class="fa-solid fa-folder-open"></i>
+                <span class="export-option-title" data-i18n="tree.exportPdfIndTitle">個別 PDF 檔案（PDF 打包 ZIP）</span>
+                <span class="export-option-desc" data-i18n="tree.exportPdfIndDesc">將勾選的每張明信片各自存成獨立 PDF 並打包 ZIP。</span>
+            </button>
+        </div>
+        <div class="export-progress" id="export-progress-text"></div>
+        <div class="modal-actions">
+            <button type="button" class="btn-secondary" onclick="closeMediaExportModal()" data-i18n="common.close">關閉</button>
+        </div>
+    </div>
+</div>
+
+<!-- 5. 管理員批次修改明信片 Modal -->
+<div class="modal-backdrop" id="batch-edit-modal">
+    <div class="modal-box" style="max-width: 760px;">
+        <div class="modal-header">
+            <div class="modal-title">
+                <i class="fa-solid fa-list-check"></i> <span data-i18n="tree.batchTitle">批次修改／管理明信片內容</span>
+            </div>
+            <button type="button" class="modal-close" onclick="closeBatchEditModal()" data-i18n-aria="common.close" aria-label="關閉">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="filter-box">
+            <div class="filter-row-header">
+                <span data-i18n-html="tree.batchStep1Html"><i class="fa-solid fa-users-gear"></i> 1. 逐張直接編輯學生原本內容，或勾選進行統一批次處理（已勾選 <strong id="batch-selected-count">0</strong> 張）</span>
+                <div class="filter-mini-actions">
+                    <button type="button" class="mini-chip-btn" onclick="toggleAllInlineEditors(true)" data-i18n="tree.expandAll">全部展開編輯</button>
+                    <button type="button" class="mini-chip-btn" onclick="toggleAllInlineEditors(false)" data-i18n="tree.collapseAll">全部收合</button>
+                    <button type="button" class="mini-chip-btn" onclick="setBatchChecked('all')" data-i18n="tree.selectAll">全選</button>
+                    <button type="button" class="mini-chip-btn" onclick="setBatchChecked('samples')" data-i18n="tree.onlySamples">僅選範例</button>
+                    <button type="button" class="mini-chip-btn" onclick="setBatchChecked('students')" data-i18n="tree.onlyStudents">僅選學生</button>
+                    <button type="button" class="mini-chip-btn" onclick="setBatchChecked('none')" data-i18n="tree.deselectAll">取消全選</button>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                <select id="batch-filter-case" class="form-input" style="flex:1; min-width:180px; padding:6px 10px; font-size:0.84rem;" onchange="renderBatchEditList()">
+                    <option value="all" data-i18n="tree.showAllCases">顯示全部 8 個案例</option>
+                </select>
+                <input type="text" id="batch-search-input" class="form-input" style="flex:1; min-width:180px; padding:6px 10px; font-size:0.84rem;" data-i18n-placeholder="tree.searchPlaceholder" placeholder="搜尋學生署名或內文..." oninput="renderBatchEditList()">
+            </div>
+            <div class="student-checklist" id="batch-card-list" style="max-height:310px; margin-bottom:10px;"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <span style="font-size:0.8rem; color:#d6c7d9;" id="inline-dirty-hint" data-i18n="tree.inlineHintDefault">點擊任一張卡片右側「展開編輯」即可直接修改該學生原本內容</span>
+                <button type="button" class="btn-primary" style="padding:7px 14px; font-size:0.84rem;" onclick="saveAllInlineEdits()">
+                    <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="tree.saveAllInline">儲存全部逐張修改</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="filter-box" style="margin-bottom:0;">
+            <div class="filter-row-header">
+                <span><i class="fa-solid fa-pen-to-square"></i> <span data-i18n="tree.batchStep2">2. 設定要批次套用的修改（留空或「不變更」的欄位會保持原樣）</span></span>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="batch-case" data-i18n="tree.batchMoveCase">改掛至指定案例樹</label>
+                    <select id="batch-case" class="form-input">
+                        <option value="" data-i18n="common.noChange">（不變更）</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="batch-to" data-i18n="tree.batchTo">統一修改收件對象 (To)</label>
+                    <input type="text" id="batch-to" class="form-input" data-i18n-placeholder="tree.leaveBlankNoChange" placeholder="留空表示不變更">
+                </div>
+                <div class="form-group">
+                    <label for="batch-font-family" data-i18n="tree.batchFont">統一修改字體</label>
+                    <select id="batch-font-family" class="form-input">
+                        <option value="" data-i18n="common.noChange">（不變更）</option>
+                        <option value="'Klee One', cursive" data-i18n="pc.fontHandwriting">手寫風</option>
+                        <option value="'Caveat', cursive" data-i18n="pc.fontCursive">英文草寫</option>
+                        <option value="'Noto Sans TC', 'Noto Sans KR', sans-serif" data-i18n="pc.fontSans">標準黑體</option>
+                        <option value="'Courier New', monospace" data-i18n="pc.fontMono">打字機風</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="batch-font-size" data-i18n="tree.batchSize">統一修改文字大小</label>
+                    <select id="batch-font-size" class="form-input">
+                        <option value="" data-i18n="common.noChange">（不變更）</option>
+                        <option value="1.2rem" data-i18n="pc.sizeLg">大 (強調)</option>
+                        <option value="1rem" data-i18n="pc.sizeMd">中 (標準)</option>
+                        <option value="0.9rem" data-i18n="pc.sizeSm">小 (寫多一點)</option>
+                        <option value="0.8rem" data-i18n="pc.sizeXs">特小 (長文專用)</option>
+                        <option value="0.7rem" data-i18n="pc.sizeXxs">極小 (塞滿滿)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="batch-from-replace" data-i18n="tree.batchFrom">統一修改署名 (From)</label>
+                    <input type="text" id="batch-from-replace" class="form-input" data-i18n-placeholder="tree.leaveBlankNoChange" placeholder="留空表示不變更">
+                </div>
+                <div class="form-group">
+                    <label for="batch-from-prefix" data-i18n="tree.batchPrefix">或替原署名加上前綴（如班級）</label>
+                    <input type="text" id="batch-from-prefix" class="form-input" data-i18n-placeholder="tree.batchPrefixPh" placeholder="例如：雙溪高中 101 ">
+                </div>
+                <div class="form-group">
+                    <label for="batch-find-text" data-i18n="tree.batchFind">內文尋找文字</label>
+                    <input type="text" id="batch-find-text" class="form-input" data-i18n-placeholder="tree.batchFindPh" placeholder="輸入想取代的舊字詞">
+                </div>
+                <div class="form-group">
+                    <label for="batch-replace-text" data-i18n="tree.batchReplace">取代為新文字</label>
+                    <input type="text" id="batch-replace-text" class="form-input" data-i18n-placeholder="tree.batchReplacePh" placeholder="輸入新字詞（可留空刪除該字詞）">
+                </div>
+                <div class="form-group full" style="margin-bottom:0;">
+                    <label for="batch-body-overwrite" data-i18n="tree.batchOverwrite">或直接覆寫內文（留空則保留原內文／僅執行上方尋找取代）</label>
+                    <textarea id="batch-body-overwrite" class="form-input" style="min-height:64px;" data-i18n-placeholder="tree.batchOverwritePh" placeholder="留空表示不整段覆寫"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="btn-danger" onclick="executeBatchDelete()">
+                <i class="fa-solid fa-trash-can"></i> <span data-i18n="tree.batchDeleteBtn">批次刪除已勾選</span>
+            </button>
+            <button type="button" class="btn-secondary" onclick="closeBatchEditModal()" data-i18n="common.close">關閉</button>
+            <button type="button" class="btn-primary" onclick="executeBatchUpdate()">
+                <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="tree.batchApplyBtn">套用批次修改</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 6. 學生掃描 QR Code 浮動小視窗 -->
+<div class="qr-floating-panel" id="qr-modal">
+    <div class="qr-floating-header" id="qr-floating-header" data-i18n-title="qr.dragTitle" title="按住此處可自由拖曳位置">
+        <span class="qr-floating-title">
+            <i class="fa-solid fa-qrcode"></i> <span data-i18n="qr.title">掃碼寫明信片</span>
+        </span>
+        <div class="qr-floating-controls">
+            <button type="button" class="qr-icon-btn" onclick="toggleQrSettingsDrawer()" data-i18n-title="qr.settingsTip" title="展開或收合目標設定">
+                <i class="fa-solid fa-gear"></i>
+            </button>
+            <button type="button" class="qr-icon-btn" onclick="closeQrModal()" data-i18n-title="common.close" title="關閉">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <div style="margin-bottom:8px; text-align:center;">
+        <span class="p2p-status-pill connecting" id="qr-p2p-badge" style="font-size:0.74rem; padding:3px 9px;">
+            <span class="p2p-dot"></span>
+            <span id="qr-p2p-status-text" data-i18n="p2p.hostStarting">啟動 P2P 即時收件...</span>
+        </span>
+    </div>
+
+    <div class="qr-display-wrap">
+        <div class="qr-card-frame">
+            <div id="qr-code-box"></div>
+            <div class="qr-card-caption" id="qr-card-caption" data-i18n="tree.qrCapDefault">掃描寫下你的 2026 聲援明信片</div>
+        </div>
+    </div>
+
+    <div style="display:flex; gap:6px; justify-content:center; margin-top:8px;">
+        <button type="button" class="mini-chip-btn" onclick="copyQrUrl()">
+            <i class="fa-solid fa-copy"></i> <span data-i18n="tree.qrCopyUrl">複製網址</span>
+        </button>
+        <button type="button" class="mini-chip-btn" onclick="downloadQrPng()">
+            <i class="fa-solid fa-download"></i> <span data-i18n="tree.qrDownloadPng">下載圖檔</span>
+        </button>
+        <button type="button" class="mini-chip-btn" onclick="toggleQrSettingsDrawer()">
+            <i class="fa-solid fa-sliders"></i> <span data-i18n="qr.switchCase">切換案例</span>
+        </button>
+    </div>
+
+    <div id="qr-teacher-shortcut" style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(255,224,102,0.28); text-align:center;">
+        <button type="button" class="mini-chip-btn" id="qr-teacher-shortcut-btn" onclick="handleQrTeacherShortcut()" style="width:100%; padding:6px 10px; font-size:0.78rem; color:var(--primary-yellow); border-color:rgba(255,224,102,0.45);">
+            <i class="fa-solid fa-key"></i> <span id="qr-teacher-shortcut-text" data-i18n="tree.qrShortcutOff">AI 陪聊：免金鑰 3 題引導（點此設定 AI 金鑰）</span>
+        </button>
+    </div>
+
+    <div class="qr-settings-drawer" id="qr-settings-drawer">
+        <div class="qr-local-warning" id="qr-local-warning" data-i18n-html="tree.qrLocalWarnHtml">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            本機 <code>file://</code> 模式請於下方填入已上線網址，系統會自動記憶。
+        </div>
+
+        <div class="form-group" style="margin-bottom:8px;">
+            <label for="qr-target-select" style="font-size:0.76rem;" data-i18n="tree.qrTargetLabel">掃描目標</label>
+            <select id="qr-target-select" class="form-input" style="padding:6px 8px; font-size:0.8rem;" onchange="updateQrCodeDisplay()"></select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:8px;">
+            <label for="qr-base-url" style="font-size:0.76rem;" data-i18n="tree.qrBaseLabel">網站根網址</label>
+            <input type="url" id="qr-base-url" class="form-input" style="padding:6px 8px; font-size:0.78rem;" placeholder="https://example.github.io/sxhs-write-for-rights-2026/" oninput="saveCustomBaseUrl(); updateQrCodeDisplay();">
+        </div>
+
+        <label class="sample-toggle-label" style="font-size:0.76rem; margin-bottom:8px;">
+            <input type="checkbox" id="p2p-auto-focus" checked>
+            <span data-i18n="tree.qrAutoFocus">收到新卡片時自動飛往該樹</span>
+        </label>
+
+        <div id="qr-admin-mode-row" style="display:none; margin-bottom:8px;">
+            <label for="qr-reflection-mode-select" style="font-size:0.76rem; display:block; color:#d6c7d9; margin-bottom:4px; font-weight:700;" data-i18n="tree.qrRefModeLabel">學生掃碼反思模式（管理員設定）</label>
+            <select id="qr-reflection-mode-select" class="form-input" style="padding:6px 8px; font-size:0.78rem;" onchange="setReflectionModeFromSelect(this.value)">
+                <option value="gentle" data-i18n="mt.modeGentle">溫和版（明信片預設空白＋禁止照抄範本）</option>
+                <option value="strict" data-i18n="mt.modeStrict">嚴格版（完成反思後才解鎖送出與下載）</option>
+            </select>
+        </div>
+
+        <div class="qr-url-preview" id="qr-url-preview"></div>
+    </div>
+</div>
+
+<!-- 7. 教師 Gemini AI 金鑰設定 Modal -->
+<div class="modal-backdrop" id="teacher-ai-modal">
+    <div class="modal-box" style="max-width: 520px;">
+        <div class="modal-header">
+            <div class="modal-title">
+                <i class="fa-solid fa-key"></i> <span data-i18n="tree.teacherModalTitle">教師端 AI 帶領人金鑰設定</span>
+            </div>
+            <button type="button" class="modal-close" onclick="closeTeacherAiModal()" data-i18n-aria="common.close" aria-label="關閉">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div data-i18n-html="tree.teacherSecurityHtml" style="background:rgba(255,224,102,0.12); border:1px solid rgba(255,224,102,0.4); border-radius:10px; padding:10px 12px; font-size:0.84rem; color:#fff8eb; line-height:1.55; margin-bottom:14px;"></div>
+        <div class="form-group">
+            <label for="teacher-gemini-key" style="display:flex; justify-content:space-between; align-items:center;">
+                <span data-i18n="tree.teacherKeyLabel">Google Gemini API 金鑰（留空即為免金鑰模式）</span>
+                <a href="#" onclick="event.preventDefault(); document.getElementById('teacher-key-guide').classList.toggle('open');" style="color:var(--primary-yellow); font-size:0.8rem; text-decoration:underline;" data-i18n="mt.howToGet">(如何免費取得？)</a>
+            </label>
+            <input type="password" id="teacher-gemini-key" class="form-input" data-i18n-placeholder="tree.teacherKeyPh" placeholder="貼上 Google AI Studio API Key（留空則停用 AI 改用 3 題引導）" autocomplete="off">
+            <div class="qr-settings-drawer" id="teacher-key-guide" data-i18n-html="mt.guideHtml" style="margin-top:8px; padding:10px 12px; background:rgba(255,255,255,0.05); border-radius:8px; border:1px dashed rgba(255,224,102,0.35); font-size:0.8rem; line-height:1.65; color:#e2d7e6;"></div>
+        </div>
+        <div class="form-group">
+            <label for="teacher-gemini-model" data-i18n="tree.teacherModelLabel">使用模型</label>
+            <select id="teacher-gemini-model" class="form-input">
+                <option value="gemini-2.5-flash" data-i18n="mt.modelRec">Gemini 2.5 Flash（預設推薦）</option>
+                <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+                <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
+                <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn-danger" onclick="clearTeacherAiKey()">
+                <i class="fa-solid fa-eraser"></i> <span data-i18n="tree.teacherClearKey">清除金鑰（切回免金鑰）</span>
+            </button>
+            <button type="button" class="btn-secondary" onclick="closeTeacherAiModal()" data-i18n="common.cancel">取消</button>
+            <button type="button" class="btn-primary" onclick="saveTeacherAiSettings()">
+                <i class="fa-solid fa-floppy-disk"></i> <span data-i18n="common.save">儲存設定</span>
+            </button>
+        </div>
+    </div>
+</div>
+`;
 
     function mountTreeDom() {
         let root = document.getElementById('tree-view-root');
@@ -10,6 +652,7 @@
             document.body.appendChild(root);
         }
         root.innerHTML = TREE_VIEW_TEMPLATE;
+        if (typeof I18n !== 'undefined') I18n.applyToDOM(root);
     }
 
     mountTreeDom();
@@ -66,7 +709,11 @@
     }
 
     function getCaseById(caseId) {
+        if (typeof getLocalizedCase === 'function') return getLocalizedCase(caseId);
         return WRITE_FOR_RIGHTS_2026_CASES.find(c => c.id === caseId) || WRITE_FOR_RIGHTS_2026_CASES[0];
+    }
+    function getAllLocalizedCases() {
+        return (typeof getLocalizedCases === 'function') ? getLocalizedCases() : WRITE_FOR_RIGHTS_2026_CASES;
     }
 
     // 處理從 index.html 帶過來的 URL payload（確保 file:// 跨頁也能順利掛上樹）
@@ -342,21 +989,22 @@
         roundRect(ctx, 10, 10, 492, 156, 24);
         ctx.stroke();
 
+        const locCase = getCaseById(caseData.id);
         // 國別與編號
         ctx.fillStyle = '#FFFF00';
-        ctx.font = 'bold 34px "Noto Sans TC", sans-serif';
+        ctx.font = 'bold 34px "Noto Sans TC", "Noto Sans KR", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`CASE ${caseData.number} · ${caseData.region}`, 256, 58);
+        ctx.fillText(`CASE ${locCase.number} · ${locCase.region}`, 256, 58);
 
         // 主角名字
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '900 44px "Noto Sans TC", sans-serif';
-        ctx.fillText(caseData.name, 256, 110);
+        ctx.font = '900 40px "Noto Sans TC", "Noto Sans KR", sans-serif';
+        ctx.fillText(locCase.name, 256, 110);
 
         // 明信片數量
         ctx.fillStyle = '#cbd5e1';
-        ctx.font = 'bold 28px "Noto Sans TC", sans-serif';
-        ctx.fillText(`已掛上 ${count} 張明信片`, 256, 150);
+        ctx.font = 'bold 26px "Noto Sans TC", "Noto Sans KR", sans-serif';
+        ctx.fillText(tr('tree.totalCards', { count }), 256, 150);
 
         const tex = new THREE.CanvasTexture(canvas);
         tex.needsUpdate = true;
@@ -784,7 +1432,7 @@
         }
 
         // 更新頂部總數與空狀態提示
-        document.getElementById('total-cards-count').textContent = `已掛上 ${cards.length} 張明信片`;
+        document.getElementById('total-cards-count').textContent = tr('tree.totalCards', { count: cards.length });
         document.getElementById('empty-state-badge').classList.toggle('hidden', cards.length > 0);
 
         renderBottomTreeNav(countByCase);
@@ -808,11 +1456,11 @@
 
         let html = `
             <button type="button" class="tree-chip ${activeFocusCaseId === 'all' ? 'active' : ''}" onclick="focusOverview()">
-                <i class="fa-solid fa-earth-asia"></i> 全景
+                <i class="fa-solid fa-earth-asia"></i> ${tr('tree.overview')}
                 <span class="tree-chip-count">${total}</span>
             </button>
         `;
-        WRITE_FOR_RIGHTS_2026_CASES.forEach(c => {
+        getAllLocalizedCases().forEach(c => {
             const cnt = countByCase[c.id] || 0;
             html += `
                 <button type="button" class="tree-chip ${activeFocusCaseId === c.id ? 'active' : ''}" onclick="focusOnTree('${c.id}')">
@@ -963,7 +1611,7 @@
             const entry = cardMeshMap.get(draggingCardId);
             if (entry) {
                 CandleTreeStorage.updateCard(draggingCardId, { position: entry.cardData.position });
-                showTreeToast('已更新明信片在樹上的位置！');
+                showTreeToast(tr('tree.toastPosUpdated'));
             }
             draggingCardId = null;
             controls.enabled = true;
@@ -1057,9 +1705,12 @@
     // =========================================
     function populateEditCaseSelect() {
         const sel = document.getElementById('edit-case');
-        sel.innerHTML = WRITE_FOR_RIGHTS_2026_CASES.map(c =>
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = getAllLocalizedCases().map(c =>
             `<option value="${c.id}">CASE ${c.number}｜${c.region}・${c.name}</option>`
         ).join('');
+        if (prev) sel.value = prev;
     }
 
     function openCardModal(cardId) {
@@ -1069,24 +1720,24 @@
 
         const caseData = getCaseById(card.caseId);
         document.getElementById('card-modal-title').innerHTML =
-            `<i class="fa-solid fa-envelope-open-text"></i><span>${caseData.region}・${caseData.name} 聲援明信片</span>`;
+            `<i class="fa-solid fa-envelope-open-text"></i><span>${tr('tree.cardModalTitle', { region: caseData.region, name: caseData.name })}</span>`;
 
         renderPostcardPreviewInModal(card);
 
-        const dateStr = card.createdAt ? new Date(card.createdAt).toLocaleString('zh-TW') : '';
+        const locale = (typeof I18n !== 'undefined') ? I18n.getLocale() : 'zh-TW';
+        const dateStr = card.createdAt ? new Date(card.createdAt).toLocaleString(locale) : '';
         document.getElementById('pv-case-info').innerHTML =
-            `<i class="fa-solid fa-tree" style="color:var(--primary-yellow); margin-right:5px;"></i>掛載樹：CASE ${caseData.number} ${caseData.region}（${caseData.name}）`;
+            `<i class="fa-solid fa-tree" style="color:var(--primary-yellow); margin-right:5px;"></i>${tr('tree.cardMountTree', { num: caseData.number, region: caseData.region, name: caseData.name })}`;
         document.getElementById('pv-time-info').innerHTML =
             dateStr ? `<i class="fa-regular fa-clock" style="margin-right:5px;"></i>${dateStr}` : '';
 
-        // 更新同案例上下張計數器
         const sameCaseCards = CandleTreeStorage.getCards().filter(c => c.caseId === card.caseId);
         const posIdx = sameCaseCards.findIndex(c => c.id === card.id);
         const counterText = document.getElementById('same-case-counter-text');
         const btnPrev = document.getElementById('btn-prev-same-case');
         const btnNext = document.getElementById('btn-next-same-case');
         if (counterText) {
-            counterText.textContent = `${caseData.region}・${caseData.name}｜第 ${posIdx + 1} / ${sameCaseCards.length} 張`;
+            counterText.textContent = tr('tree.cardCounter', { region: caseData.region, name: caseData.name, idx: posIdx + 1, total: sameCaseCards.length });
         }
         const canSwitch = sameCaseCards.length > 1;
         if (btnPrev) btnPrev.disabled = !canSwitch;
@@ -1177,17 +1828,17 @@
         if (updated) {
             syncAllCardsToScene();
             closeCardModal();
-            showTreeToast('明信片內容與位置已儲存！');
+            showTreeToast(tr('tree.toastSavedEdit'));
         }
     }
 
     function deleteCurrentCard() {
         if (!isAdmin || !activeModalCardId) return;
-        if (!confirm('確定要刪除這張明信片嗎？此動作無法復原（建議先匯出 JSON 備份）。')) return;
+        if (!confirm(tr('tree.confirmDeleteCard'))) return;
         CandleTreeStorage.deleteCard(activeModalCardId);
         syncAllCardsToScene();
         closeCardModal();
-        showTreeToast('已刪除明信片！');
+        showTreeToast(tr('tree.toastDeletedCard'));
     }
 
     function closeCardModal() {
@@ -1236,7 +1887,7 @@
             isDragMode = false;
             sessionStorage.removeItem(ADMIN_SESSION_KEY);
             updateAdminUI();
-            showTreeToast('已登出管理員模式');
+            showTreeToast(tr('tree.toastAdminLogout'));
             return;
         }
         document.getElementById('admin-password-input').value = '';
@@ -1257,9 +1908,9 @@
             sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
             closeLoginModal();
             updateAdminUI();
-            showTreeToast('管理員登入成功！現在可點選明信片編輯、刪除或拖曳移動位置。');
+            showTreeToast(tr('tree.toastAdminLogin'));
         } else {
-            document.getElementById('login-error-msg').textContent = '密碼錯誤，請重新輸入。';
+            document.getElementById('login-error-msg').textContent = tr('tree.loginErr');
             document.getElementById('admin-password-input').select();
         }
     }
@@ -1271,14 +1922,14 @@
             setTimeout(() => icon.classList.remove('fa-spin'), 550);
         }
         syncAllCardsToScene();
-        showTreeToast('已重新整理全部 8 棵蠟燭樹資料！');
+        showTreeToast(tr('tree.toastRefreshed'));
     }
 
     function toggleLofiMusic() {
         if (typeof LofiMusicPlayer === 'undefined') return;
         const playing = LofiMusicPlayer.toggle();
         updateLofiUI(playing);
-        showTreeToast(playing ? '已開啟溫馨 Lo-Fi 輕音樂' : '已暫停 Lo-Fi 輕音樂');
+        showTreeToast(playing ? tr('toast.lofiOn') : tr('toast.lofiOff'));
     }
 
     function updateLofiUI(playing) {
@@ -1288,18 +1939,18 @@
         const mLabel = document.getElementById('mobile-lofi-label');
         if (btn) {
             btn.classList.toggle('music-playing', playing);
-            btn.setAttribute('data-tip', playing ? 'Lo-Fi 播放中（點擊暫停）' : 'Lo-Fi 輕音樂');
+            btn.setAttribute('data-tip', playing ? tr('tree.lofiTipPlaying') : tr('tree.lofiTip'));
         }
-        if (label) label.textContent = playing ? 'Lo-Fi 播放中' : 'Lo-Fi 音樂';
+        if (label) label.textContent = playing ? tr('tree.lofiPlaying') : tr('tree.lofi');
         if (mBtn) mBtn.classList.toggle('active-state', playing);
-        if (mLabel) mLabel.textContent = playing ? 'Lo-Fi 輕音樂：播放中' : 'Lo-Fi 輕音樂：關';
+        if (mLabel) mLabel.textContent = playing ? tr('tree.lofiMobileOn') : tr('tree.lofiMobileOff');
     }
 
     function toggleDragMode() {
         if (!isAdmin) return;
         isDragMode = !isDragMode;
         updateAdminUI();
-        showTreeToast(isDragMode ? '已開啟 3D 拖曳移動模式：可直接按住明信片拖曳調整位置！' : '已關閉拖曳移動模式，恢復點按閱讀。');
+        showTreeToast(isDragMode ? tr('tree.toastDragOn') : tr('tree.toastDragOff'));
     }
 
     function updateAdminUI() {
@@ -1316,9 +1967,9 @@
         const hintBanner = document.getElementById('hint-banner');
 
         btnAdmin.classList.toggle('admin-active', isAdmin);
-        btnAdmin.setAttribute('data-tip', isAdmin ? '登出管理員' : '管理員登入');
+        btnAdmin.setAttribute('data-tip', isAdmin ? tr('tree.adminLogout') : tr('tree.adminLogin'));
         adminIcon.className = isAdmin ? 'fa-solid fa-unlock' : 'fa-solid fa-lock';
-        adminLabel.textContent = isAdmin ? '登出管理員' : '管理員';
+        adminLabel.textContent = isAdmin ? tr('tree.adminLogout') : tr('tree.admin');
 
         btnDrag.style.display = isAdmin ? 'inline-flex' : 'none';
         if (btnTeacherAi) btnTeacherAi.style.display = 'inline-flex';
@@ -1327,27 +1978,26 @@
         btnExportMedia.style.display = isAdmin ? 'inline-flex' : 'none';
         btnClearAll.style.display = isAdmin ? 'inline-flex' : 'none';
         btnDrag.classList.toggle('drag-active', isAdmin && isDragMode);
-        btnDrag.setAttribute('data-tip', isDragMode ? '3D 拖曳移動：開' : '3D 拖曳移動：關');
-        dragLabel.textContent = isDragMode ? '拖曳移動：開' : '拖曳移動：關';
+        btnDrag.setAttribute('data-tip', isDragMode ? tr('tree.dragTipOn') : tr('tree.dragTipOff'));
+        dragLabel.textContent = isDragMode ? tr('tree.dragOn') : tr('tree.dragOff');
 
-        // 同步小畫面收合選單內的管理員區塊
         const mobileAdminSec = document.getElementById('mobile-admin-drawer-section');
         const mobileDragBtn = document.getElementById('mobile-drawer-drag-btn');
         const mobileDragLabel = document.getElementById('mobile-drag-label');
         if (mobileAdminSec) mobileAdminSec.style.display = isAdmin ? 'flex' : 'none';
         if (mobileDragBtn) mobileDragBtn.classList.toggle('active-state', isAdmin && isDragMode);
-        if (mobileDragLabel) mobileDragLabel.textContent = isDragMode ? '3D 拖曳移動：開' : '3D 拖曳移動：關';
+        if (mobileDragLabel) mobileDragLabel.textContent = isDragMode ? tr('tree.dragTipOn') : tr('tree.dragTipOff');
         const qrAdminModeRow = document.getElementById('qr-admin-mode-row');
         if (qrAdminModeRow) qrAdminModeRow.style.display = 'block';
         updateReflectionModeUI();
         updateTeacherAiUI();
 
         if (isAdmin && isDragMode) {
-            hintBanner.innerHTML = '<i class="fa-solid fa-arrows-up-down-left-right"></i><span>管理員拖曳模式：直接按住樹上明信片拖曳移動位置</span>';
+            hintBanner.innerHTML = `<i class="fa-solid fa-arrows-up-down-left-right"></i><span>${tr('tree.hintDrag')}</span>`;
         } else if (isAdmin) {
-            hintBanner.innerHTML = '<i class="fa-solid fa-user-shield"></i><span>管理員模式：點按明信片可編輯、刪除或微調位置</span>';
+            hintBanner.innerHTML = `<i class="fa-solid fa-user-shield"></i><span>${tr('tree.hintAdmin')}</span>`;
         } else {
-            hintBanner.innerHTML = '<i class="fa-solid fa-hand-pointer"></i><span>拖曳旋轉視角 · 滾輪縮放 · 點按明信片閱讀內容</span>';
+            hintBanner.innerHTML = `<i class="fa-solid fa-hand-pointer"></i><span>${tr('tree.hintDefault')}</span>`;
         }
     }
 
@@ -1371,9 +2021,7 @@
         if (typeof window.syncMainPageWithTeacherSettings === 'function') {
             window.syncMainPageWithTeacherSettings();
         }
-        showTreeToast(key
-            ? '已儲存教師 Gemini AI 金鑰！學生掃碼與本頁將自動啟用 AI 自由陪聊（金鑰不外洩）。'
-            : '目前未設定金鑰，學生將自動使用「免金鑰反思引導（3 題）」。');
+        showTreeToast(key ? tr('tree.toastAiSaved') : tr('tree.toastAiEmpty'));
     }
     function clearTeacherAiKey() {
         const model = document.getElementById('teacher-gemini-model').value;
@@ -1385,7 +2033,7 @@
         if (typeof window.syncMainPageWithTeacherSettings === 'function') {
             window.syncMainPageWithTeacherSettings();
         }
-        showTreeToast('已清除 API 金鑰，學生端將自動切回「免金鑰反思引導」。');
+        showTreeToast(tr('tree.toastAiCleared'));
     }
     function updateTeacherAiUI() {
         const enabled = CandleTreeStorage.hasTeacherApiKey();
@@ -1395,14 +2043,12 @@
         const qrShortcutText = document.getElementById('qr-teacher-shortcut-text');
         if (btn) {
             btn.classList.toggle('music-playing', enabled);
-            btn.setAttribute('data-tip', enabled ? 'AI 金鑰：已啟用 Gemini AI 陪聊' : 'AI 金鑰：未設定（免金鑰引導）');
+            btn.setAttribute('data-tip', enabled ? tr('tree.aiTipOn') : tr('tree.aiTipOff'));
         }
         if (mBtn) mBtn.classList.toggle('active-state', enabled);
-        if (mLabel) mLabel.textContent = enabled ? 'AI 金鑰：Gemini AI 已啟用' : 'AI 金鑰：免金鑰引導';
+        if (mLabel) mLabel.textContent = enabled ? tr('tree.aiMobileOn') : tr('tree.aiMobileOff');
         if (qrShortcutText) {
-            qrShortcutText.textContent = enabled
-                ? 'AI 陪聊：Gemini AI 已啟用（點此修改金鑰）'
-                : 'AI 陪聊：免金鑰 3 題引導（點此設定 AI 金鑰）';
+            qrShortcutText.textContent = enabled ? tr('tree.qrShortcutOn') : tr('tree.qrShortcutOff');
         }
     }
     function handleQrTeacherShortcut() {
@@ -1417,9 +2063,7 @@
         if (typeof window.syncMainPageWithTeacherSettings === 'function') {
             window.syncMainPageWithTeacherSettings();
         }
-        showTreeToast(next === 'strict'
-            ? '已切換為【嚴格版】：學生須完成帶領人反思才解鎖送出'
-            : '已切換為【溫和版】：明信片留白＋禁照抄範本＋引導反思');
+        showTreeToast(next === 'strict' ? tr('tree.toastModeStrict') : tr('tree.toastModeGentle'));
     }
     function setReflectionModeFromSelect(mode) {
         CandleTreeStorage.setReflectionMode(mode);
@@ -1433,15 +2077,17 @@
         const mode = CandleTreeStorage.getReflectionMode();
         const isStrict = mode === 'strict';
         const btn = document.getElementById('btn-reflection-mode');
+        const label = document.getElementById('reflection-mode-label');
         const mBtn = document.getElementById('mobile-drawer-reflection-btn');
         const mLabel = document.getElementById('mobile-reflection-label');
         const sel = document.getElementById('qr-reflection-mode-select');
         if (btn) {
             btn.classList.toggle('music-playing', isStrict);
-            btn.setAttribute('data-tip', isStrict ? '反思門檻：嚴格版（完成反思才解鎖）' : '反思門檻：溫和版（點此切換嚴格版）');
+            btn.setAttribute('data-tip', isStrict ? tr('tree.modeTipStrict') : tr('tree.modeTipGentle'));
         }
+        if (label) label.textContent = isStrict ? tr('tree.modeStrict') : tr('tree.modeGentle');
         if (mBtn) mBtn.classList.toggle('active-state', isStrict);
-        if (mLabel) mLabel.textContent = isStrict ? '反思門檻：嚴格版' : '反思門檻：溫和版';
+        if (mLabel) mLabel.textContent = isStrict ? tr('tree.modeMobileStrict') : tr('tree.modeMobileGentle');
         if (sel) sel.value = mode;
     }
 
@@ -1473,7 +2119,7 @@
         if (!isAdmin) return;
         const cards = CandleTreeStorage.getCards();
         const studentCount = cards.filter(c => !c.isSample).length;
-        if (!confirm(`確定要清空全部 ${studentCount} 張學生明信片與所有自訂設定嗎？\n（清空後仍會保留 8 棵樹各 1 張預設範例明信片；建議先匯出 JSON 備份！）`)) {
+        if (!confirm(tr('tree.confirmClearAll', { count: studentCount }))) {
             return;
         }
         CandleTreeStorage.clearAllData();
@@ -1482,7 +2128,7 @@
         updateAdminUI();
         syncAllCardsToScene();
         focusOverview();
-        showTreeToast('已清空學生資料並保留 8 棵樹範例明信片！');
+        showTreeToast(tr('tree.toastClearedAll'));
     }
 
     // === 進階篩選匯出狀態與邏輯（範例開關、案例複選、學生全名單勾選） ===
@@ -1498,9 +2144,8 @@
 
     function openMediaExportModal() {
         if (!isAdmin) return;
-        // 建立 8 個案例複選晶片（預設全選）
         const caseWrap = document.getElementById('export-case-checks');
-        caseWrap.innerHTML = WRITE_FOR_RIGHTS_2026_CASES.map(c => `
+        caseWrap.innerHTML = getAllLocalizedCases().map(c => `
             <label class="case-check-label">
                 <input type="checkbox" class="export-case-cb" value="${c.id}" checked onchange="renderExportStudentList(true)">
                 <span>${c.number} ${c.region}・${c.name}</span>
@@ -1554,19 +2199,19 @@
         }
         const listEl = document.getElementById('export-student-list');
         if (filtered.length === 0) {
-            listEl.innerHTML = '<div class="empty-list-msg">目前篩選條件下沒有符合的明信片。</div>';
+            listEl.innerHTML = `<div class="empty-list-msg">${tr('tree.emptyList')}</div>`;
         } else {
             listEl.innerHTML = filtered.map(card => {
                 const cInfo = getCaseById(card.caseId);
                 const checked = exportSelectedIds.has(card.id) ? 'checked' : '';
-                const sampleTag = card.isSample ? '<span class="sample-pill">範例</span>' : '';
+                const sampleTag = card.isSample ? `<span class="sample-pill">${tr('tree.sampleTag')}</span>` : '';
                 return `
                     <label class="student-item">
                         <input type="checkbox" value="${card.id}" ${checked} onchange="toggleExportStudent('${card.id}', this.checked)">
                         <div class="student-item-main">
                             <div class="student-item-top">
                                 <span class="student-case-pill">${cInfo.region}・${cInfo.name}</span>
-                                <span>${escapeHtml(card.from || '未署名')}</span>
+                                <span>${escapeHtml(card.from || tr('tree.unnamed'))}</span>
                                 ${sampleTag}
                             </div>
                             <div class="student-item-snippet">To: ${escapeHtml(card.to)} ｜ ${escapeHtml(card.body)}</div>
@@ -1614,11 +2259,11 @@
         if (!isAdmin) return;
         const filterSel = document.getElementById('batch-filter-case');
         const targetSel = document.getElementById('batch-case');
-        const caseOptions = WRITE_FOR_RIGHTS_2026_CASES.map(c =>
+        const caseOptions = getAllLocalizedCases().map(c =>
             `<option value="${c.id}">CASE ${c.number}｜${c.region}・${c.name}</option>`
         ).join('');
-        filterSel.innerHTML = `<option value="all">顯示全部 8 個案例</option>` + caseOptions;
-        targetSel.innerHTML = `<option value="">（不變更）</option>` + caseOptions;
+        filterSel.innerHTML = `<option value="all">${tr('tree.showAllCases')}</option>` + caseOptions;
+        targetSel.innerHTML = `<option value="">${tr('common.noChange')}</option>` + caseOptions;
 
         // 重置表單欄位與暫存草稿
         document.getElementById('batch-search-input').value = '';
@@ -1659,20 +2304,20 @@
         const filtered = getBatchFilteredCards();
         const listEl = document.getElementById('batch-card-list');
         if (filtered.length === 0) {
-            listEl.innerHTML = '<div class="empty-list-msg">目前沒有符合條件的明信片。</div>';
+            listEl.innerHTML = `<div class="empty-list-msg">${tr('tree.emptyList')}</div>`;
         } else {
             const fontOptions = [
-                { v: "'Klee One', cursive", t: '手寫風' },
-                { v: "'Caveat', cursive", t: '英文草寫' },
-                { v: "'Noto Sans TC', sans-serif", t: '標準黑體' },
-                { v: "'Courier New', monospace", t: '打字機風' }
+                { v: "'Klee One', cursive", t: tr('pc.fontHandwriting') },
+                { v: "'Caveat', cursive", t: tr('pc.fontCursive') },
+                { v: "'Noto Sans TC', 'Noto Sans KR', sans-serif", t: tr('pc.fontSans') },
+                { v: "'Courier New', monospace", t: tr('pc.fontMono') }
             ];
             const sizeOptions = [
-                { v: '1.2rem', t: '大 (強調)' },
-                { v: '1rem', t: '中 (標準)' },
-                { v: '0.9rem', t: '小 (寫多一點)' },
-                { v: '0.8rem', t: '特小 (長文專用)' },
-                { v: '0.7rem', t: '極小 (塞滿滿)' }
+                { v: '1.2rem', t: tr('pc.sizeLg') },
+                { v: '1rem', t: tr('pc.sizeMd') },
+                { v: '0.9rem', t: tr('pc.sizeSm') },
+                { v: '0.8rem', t: tr('pc.sizeXs') },
+                { v: '0.7rem', t: tr('pc.sizeXxs') }
             ];
 
             listEl.innerHTML = filtered.map(card => {
@@ -1681,10 +2326,10 @@
                 const isExpanded = batchExpandedIds.has(card.id);
                 const cInfo = getCaseById(draft.caseId);
                 const checked = batchSelectedIds.has(card.id) ? 'checked' : '';
-                const sampleTag = card.isSample ? '<span class="sample-pill">範例</span>' : '';
-                const modTag = isModified ? '<span class="modified-badge">已修改未存</span>' : '';
+                const sampleTag = card.isSample ? `<span class="sample-pill">${tr('tree.sampleTag')}</span>` : '';
+                const modTag = isModified ? `<span class="modified-badge">${tr('tree.modifiedTag')}</span>` : '';
 
-                const caseOptsHtml = WRITE_FOR_RIGHTS_2026_CASES.map(c =>
+                const caseOptsHtml = getAllLocalizedCases().map(c =>
                     `<option value="${c.id}" ${c.id === draft.caseId ? 'selected' : ''}>${c.number} ${c.region}・${c.name}</option>`
                 ).join('');
                 const fontOptsHtml = fontOptions.map(o =>
@@ -1701,43 +2346,43 @@
                             <div class="student-item-main" style="cursor:pointer;" onclick="toggleInlineEditor('${card.id}')">
                                 <div class="student-item-top">
                                     <span class="student-case-pill">${cInfo.region}・${cInfo.name}</span>
-                                    <span>${escapeHtml(draft.from || '未署名')}</span>
+                                    <span>${escapeHtml(draft.from || tr('tree.unnamed'))}</span>
                                     ${sampleTag}
                                     ${modTag}
                                 </div>
                                 <div class="student-item-snippet">To: ${escapeHtml(draft.to)} ｜ ${escapeHtml(draft.body)}</div>
                             </div>
                             <button type="button" class="mini-chip-btn" onclick="toggleInlineEditor('${card.id}')">
-                                <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-pen'}"></i> ${isExpanded ? '收合' : '編輯此張'}
+                                <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-pen'}"></i> ${isExpanded ? tr('tree.collapse') : tr('tree.editThisCard')}
                             </button>
                         </div>
                         <div class="batch-inline-editor ${isExpanded ? 'open' : ''}">
                             <div class="batch-inline-grid">
                                 <div>
-                                    <label>所屬案例樹</label>
+                                    <label>${tr('tree.fieldCase')}</label>
                                     <select class="form-input" onchange="updateInlineDraft('${card.id}', 'caseId', this.value)">${caseOptsHtml}</select>
                                 </div>
                                 <div>
-                                    <label>署名 (From)</label>
+                                    <label>${tr('tree.fieldFrom')}</label>
                                     <input type="text" class="form-input" value="${escapeHtml(draft.from)}" oninput="updateInlineDraft('${card.id}', 'from', this.value)">
                                 </div>
                                 <div>
-                                    <label>收件對象 (To)</label>
+                                    <label>${tr('tree.fieldTo')}</label>
                                     <input type="text" class="form-input" value="${escapeHtml(draft.to)}" oninput="updateInlineDraft('${card.id}', 'to', this.value)">
                                 </div>
                                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
                                     <div>
-                                        <label>字體</label>
+                                        <label>${tr('tree.fieldFont')}</label>
                                         <select class="form-input" onchange="updateInlineDraft('${card.id}', 'fontFamily', this.value)">${fontOptsHtml}</select>
                                     </div>
                                     <div>
-                                        <label>字級</label>
+                                        <label>${tr('tree.fontSizeShort')}</label>
                                         <select class="form-input" onchange="updateInlineDraft('${card.id}', 'fontSize', this.value)">${sizeOptsHtml}</select>
                                     </div>
                                 </div>
                             </div>
                             <div>
-                                <label>內文 (Message)</label>
+                                <label>${tr('tree.fieldBody')}</label>
                                 <textarea class="form-input" oninput="updateInlineDraft('${card.id}', 'body', this.value)">${escapeHtml(draft.body)}</textarea>
                             </div>
                         </div>
@@ -1786,16 +2431,16 @@
         const hint = document.getElementById('inline-dirty-hint');
         if (!hint) return;
         if (batchInlineDrafts.size > 0) {
-            hint.innerHTML = `<strong style="color:var(--primary-yellow);">目前有 ${batchInlineDrafts.size} 張明信片已編輯，記得點擊右側「儲存全部逐張修改」！</strong>`;
+            hint.innerHTML = tr('tree.inlineHintDirtyHtml', { count: batchInlineDrafts.size });
         } else {
-            hint.textContent = '點擊任一張卡片右側「編輯此張」或「全部展開編輯」即可直接修改各學生原本內容';
+            hint.textContent = tr('tree.inlineHintDefault');
         }
     }
 
     function saveAllInlineEdits() {
         if (!isAdmin) return;
         if (batchInlineDrafts.size === 0) {
-            showTreeToast('尚未有逐張修改的內容喔！');
+            showTreeToast(tr('tree.toastNoInline'));
             return;
         }
         let saved = 0;
@@ -1813,7 +2458,7 @@
         batchInlineDrafts.clear();
         syncAllCardsToScene();
         renderBatchEditList();
-        showTreeToast(`已一次儲存 ${saved} 張明信片的內容修改！`);
+        showTreeToast(tr('tree.toastSavedInline', { count: saved }));
     }
 
     function toggleBatchCard(cardId, isChecked) {
@@ -1842,7 +2487,7 @@
         if (!isAdmin) return;
         const ids = Array.from(batchSelectedIds);
         if (ids.length === 0) {
-            showTreeToast('請先勾選至少一張要批次修改的明信片！');
+            showTreeToast(tr('tree.toastBatchSelectOne'));
             return;
         }
         const caseId = document.getElementById('batch-case').value;
@@ -1859,7 +2504,7 @@
             caseId || toVal || fontFamily || fontSize || fromReplace || fromPrefix || findText || bodyOverwrite
         );
         if (!hasAnyChange) {
-            showTreeToast('請至少填寫一項要批次修改的內容！');
+            showTreeToast(tr('tree.toastBatchFillOne'));
             return;
         }
 
@@ -1884,22 +2529,22 @@
 
         syncAllCardsToScene();
         renderBatchEditList();
-        showTreeToast(`已成功批次修改 ${count} 張明信片！`);
+        showTreeToast(tr('tree.toastBatchUpdated', { count }));
     }
 
     function executeBatchDelete() {
         if (!isAdmin) return;
         const ids = Array.from(batchSelectedIds);
         if (ids.length === 0) {
-            showTreeToast('請先勾選要刪除的明信片！');
+            showTreeToast(tr('tree.toastBatchDelSelect'));
             return;
         }
-        if (!confirm(`確定要批次刪除已勾選的 ${ids.length} 張明信片嗎？此動作無法復原。`)) return;
+        if (!confirm(tr('tree.confirmBatchDel', { count: ids.length }))) return;
         const removed = CandleTreeStorage.batchDeleteCards(ids);
         batchSelectedIds.clear();
         syncAllCardsToScene();
         renderBatchEditList();
-        showTreeToast(`已批次刪除 ${removed} 張明信片！`);
+        showTreeToast(tr('tree.toastBatchDeleted', { count: removed }));
     }
 
     function sanitizeFilename(str) {
@@ -1926,12 +2571,12 @@
         const progEl = document.getElementById('export-progress-text');
 
         if (cards.length === 0) {
-            progEl.textContent = '請至少勾選一張要匯出的明信片！';
+            progEl.textContent = tr('tree.exportNeedOne');
             return;
         }
 
         const stamp = getDateStamp();
-        progEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 正在繪製高解析度明信片，請稍候...';
+        progEl.innerHTML = tr('tree.exportDrawingHtml');
         await new Promise(r => setTimeout(r, 60));
 
         try {
@@ -1954,9 +2599,9 @@
                 ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
 
                 ctx.fillStyle = '#FFE066';
-                ctx.font = '900 34px "Noto Sans TC", sans-serif';
+                ctx.font = '900 32px "Noto Sans TC", "Noto Sans KR", sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(`2026 寫信馬拉松｜3D 蠟燭樹聲援明信片總覽（共 ${cards.length} 張）`, outCanvas.width / 2, 58);
+                ctx.fillText(tr('tree.exportHeader', { count: cards.length }), outCanvas.width / 2, 58);
 
                 cards.forEach((card, i) => {
                     const c = i % cols;
@@ -1969,14 +2614,14 @@
 
                 outCanvas.toBlob(blob => {
                     triggerBlobDownload(blob, `W4R_2026_All_Postcards_Merged_${stamp}.png`);
-                    progEl.textContent = `已完成合併長圖匯出（共 ${cards.length} 張明信片）！`;
-                    showTreeToast('已下載合併明信片總覽圖檔！');
+                    progEl.textContent = tr('tree.exportDonePngMerged', { count: cards.length });
+                    showTreeToast(tr('tree.toastExportPngMerged'));
                 }, 'image/png');
                 return;
             }
 
             if (mode === 'png-individual') {
-                if (typeof JSZip === 'undefined') throw new Error('JSZip 尚未載入完成');
+                if (typeof JSZip === 'undefined') throw new Error('JSZip not loaded');
                 const zip = new JSZip();
                 for (let i = 0; i < cards.length; i++) {
                     const card = cards[i];
@@ -1989,13 +2634,13 @@
                 }
                 const blob = await zip.generateAsync({ type: 'blob' });
                 triggerBlobDownload(blob, `W4R_2026_Postcards_PNG_${stamp}.zip`);
-                progEl.textContent = `已打包匯出 ${cards.length} 張個別 PNG 圖檔！`;
-                showTreeToast(`已下載 ${cards.length} 張個別 PNG 圖檔（ZIP）！`);
+                progEl.textContent = tr('tree.exportDonePngInd', { count: cards.length });
+                showTreeToast(tr('tree.toastExportPngInd', { count: cards.length }));
                 return;
             }
 
             if (mode === 'pdf-merged') {
-                if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('jsPDF 尚未載入完成');
+                if (!window.jspdf || !window.jspdf.jsPDF) throw new Error('jsPDF not loaded');
                 const { jsPDF } = window.jspdf;
                 const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
                 const pageW = pdf.internal.pageSize.getWidth();
@@ -2013,14 +2658,14 @@
                 });
 
                 pdf.save(`W4R_2026_All_Postcards_Merged_${stamp}.pdf`);
-                progEl.textContent = `已完成合併多頁 PDF 匯出（共 ${cards.length} 頁）！`;
-                showTreeToast(`已下載合併多頁 PDF（共 ${cards.length} 頁）！`);
+                progEl.textContent = tr('tree.exportDonePdfMerged', { count: cards.length });
+                showTreeToast(tr('tree.toastExportPdfMerged', { count: cards.length }));
                 return;
             }
 
             if (mode === 'pdf-individual') {
                 if (!window.jspdf || !window.jspdf.jsPDF || typeof JSZip === 'undefined') {
-                    throw new Error('PDF 或 ZIP 函式庫尚未載入完成');
+                    throw new Error('PDF/ZIP library not loaded');
                 }
                 const { jsPDF } = window.jspdf;
                 const zip = new JSZip();
@@ -2044,12 +2689,12 @@
 
                 const blob = await zip.generateAsync({ type: 'blob' });
                 triggerBlobDownload(blob, `W4R_2026_Postcards_PDF_${stamp}.zip`);
-                progEl.textContent = `已打包匯出 ${cards.length} 份個別 PDF 檔案！`;
-                showTreeToast(`已下載 ${cards.length} 份個別 PDF 檔案（ZIP）！`);
+                progEl.textContent = tr('tree.exportDonePdfInd', { count: cards.length });
+                showTreeToast(tr('tree.toastExportPdfInd', { count: cards.length }));
             }
         } catch (err) {
             console.error(err);
-            progEl.textContent = '匯出失敗：' + err.message;
+            progEl.textContent = tr('tree.exportFailed', { err: err.message });
         }
     }
 
@@ -2067,7 +2712,7 @@
         a.download = `w4r-2026-candle-tree-${stamp}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        showTreeToast('已匯出 3D 蠟燭樹明信片 JSON 檔！');
+        showTreeToast(tr('tree.toastJsonExported'));
     }
 
     function openImportModal() {
@@ -2087,7 +2732,7 @@
         errEl.textContent = '';
 
         if (!fileInput.files || fileInput.files.length === 0) {
-            errEl.textContent = '請先選擇一個 .json 檔案。';
+            errEl.textContent = tr('tree.importErrNoFile');
             return;
         }
         const reader = new FileReader();
@@ -2097,16 +2742,16 @@
                 syncAllCardsToScene();
                 closeImportModal();
                 if (res.mode === 'replace') {
-                    showTreeToast(`已覆蓋還原完成，目前共 ${res.total} 張明信片！`);
+                    showTreeToast(tr('tree.toastImportReplace', { total: res.total }));
                 } else {
-                    showTreeToast(`合併匯入完成！新增 ${res.added} 張，目前共 ${res.total} 張明信片！`);
+                    showTreeToast(tr('tree.toastImportMerge', { added: res.added, total: res.total }));
                 }
             } catch (e) {
-                errEl.textContent = '匯入失敗：' + e.message;
+                errEl.textContent = tr('tree.importErrFail', { err: e.message });
             }
         };
         reader.onerror = () => {
-            errEl.textContent = '讀取檔案時發生錯誤，請重試。';
+            errEl.textContent = tr('tree.importErrRead');
         };
         reader.readAsText(fileInput.files[0], 'utf-8');
     }
@@ -2161,17 +2806,23 @@
         if (val) localStorage.setItem(CUSTOM_BASE_URL_KEY, val);
     }
 
-    function openQrModal() {
+    function populateQrTargetOptions(keepVal) {
         const sel = document.getElementById('qr-target-select');
-        const caseOpts = WRITE_FOR_RIGHTS_2026_CASES.map(c =>
-            `<option value="case:${c.id}">指定案例 ${c.number}｜${c.region}・${c.name}（送出直傳此大螢幕）</option>`
+        if (!sel) return;
+        const prev = keepVal ? sel.value : 'write-all';
+        const caseOpts = getAllLocalizedCases().map(c =>
+            `<option value="case:${c.id}">${tr('tree.qrOptCase', { num: c.number, region: c.region, name: c.name })}</option>`
         ).join('');
         sel.innerHTML = `
-            <option value="write-all">全部 8 案自由選｜學生掃碼寫信直傳此大螢幕</option>
+            <option value="write-all">${tr('tree.qrOptAll')}</option>
             ${caseOpts}
-            <option value="tree-all">3D 蠟燭樹希望森林｜手機瀏覽全部 8 棵樹</option>
+            <option value="tree-all">${tr('tree.qrOptTree')}</option>
         `;
-        sel.value = 'write-all';
+        sel.value = prev || 'write-all';
+    }
+
+    function openQrModal() {
+        populateQrTargetOptions(false);
 
         const baseInput = document.getElementById('qr-base-url');
         baseInput.value = getDefaultBaseUrl();
@@ -2197,23 +2848,25 @@
 
         const rMode = CandleTreeStorage.getReflectionMode();
         const aiMode = CandleTreeStorage.hasTeacherApiKey() ? 'gemini' : 'offline';
+        const langParam = (typeof I18n !== 'undefined') ? I18n.getLang() : 'zh';
         const qParts = [];
         if (hostRoomId) qParts.push(`room=${encodeURIComponent(hostRoomId)}`);
         qParts.push(`mode=${encodeURIComponent(rMode)}`);
         qParts.push(`ai=${aiMode}`);
+        if (langParam && langParam !== 'zh') qParts.push(`lang=${encodeURIComponent(langParam)}`);
         const roomParam = `?${qParts.join('&')}`;
         const target = document.getElementById('qr-target-select').value;
         let finalUrl = `${base}index.html${roomParam}#postcard-generator`;
-        let caption = '掃描寫明信片｜即時掛上大螢幕蠟燭樹';
+        let caption = tr('tree.qrCapDefault');
 
         if (target === 'tree-all') {
-            finalUrl = base + 'index.html?view=tree';
-            caption = '2026 3D 蠟燭樹希望森林';
+            finalUrl = base + 'index.html?view=tree' + (langParam !== 'zh' ? `&lang=${encodeURIComponent(langParam)}` : '');
+            caption = tr('tree.title');
         } else if (target.startsWith('case:')) {
             const cid = target.slice(5);
             const c = getCaseById(cid);
             finalUrl = `${base}index.html${roomParam}#case=${encodeURIComponent(cid)}`;
-            caption = `CASE ${c.number}｜${c.region}・${c.name}（直傳大螢幕）`;
+            caption = tr('tree.qrCapCase', { num: c.number, region: c.region, name: c.name });
         }
 
         currentQrUrl = finalUrl;
@@ -2280,7 +2933,7 @@
     function copyQrUrl() {
         if (!currentQrUrl) return;
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(currentQrUrl).then(() => showTreeToast('已複製分享網址！'));
+            navigator.clipboard.writeText(currentQrUrl).then(() => showTreeToast(tr('qr.toastCopied')));
         } else {
             const tmp = document.createElement('textarea');
             tmp.value = currentQrUrl;
@@ -2288,7 +2941,7 @@
             tmp.select();
             document.execCommand('copy');
             tmp.remove();
-            showTreeToast('已複製分享網址！');
+            showTreeToast(tr('qr.toastCopied'));
         }
     }
 
@@ -2312,9 +2965,9 @@
         ctx.fillStyle = '#FFE066';
         ctx.fillRect(13, 13, out.width - 26, 68);
         ctx.fillStyle = '#111111';
-        ctx.font = '900 24px "Noto Sans TC", sans-serif';
+        ctx.font = '900 22px "Noto Sans TC", "Noto Sans KR", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('2026 寫信馬拉松｜掃描寫明信片', out.width / 2, 56);
+        ctx.fillText(tr('qr.captionDefault'), out.width / 2, 56);
 
         if (qrCanvas) {
             ctx.drawImage(qrCanvas, 60, 102, 400, 400);
@@ -2323,12 +2976,12 @@
         }
 
         ctx.fillStyle = '#111111';
-        ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
+        ctx.font = 'bold 18px "Noto Sans TC", "Noto Sans KR", sans-serif';
         ctx.fillText(caption, out.width / 2, 548);
 
         out.toBlob(blob => {
             triggerBlobDownload(blob, `W4R_2026_QRCode_${getDateStamp()}.png`);
-            showTreeToast('已下載高解析度 QR Code 圖檔！');
+            showTreeToast(tr('tree.toastQrDownloaded'));
         }, 'image/png');
     }
 
@@ -2384,6 +3037,31 @@
                 if (__treeInitialized) syncAllCardsToScene();
             });
         }
+    }
+
+    // 語言切換時即時同步 3D 蠟燭樹 DOM、3D 案例標牌、底部導覽與所有動態視窗
+    function syncTreeViewLanguage() {
+        const root = document.getElementById('tree-view-root');
+        if (root && typeof I18n !== 'undefined') {
+            I18n.applyToDOM(root);
+        }
+        populateEditCaseSelect();
+        updateAdminUI();
+        if (typeof LofiMusicPlayer !== 'undefined') updateLofiUI(LofiMusicPlayer.isPlaying());
+        if (__treeInitialized) {
+            syncAllCardsToScene();
+        }
+        if (document.getElementById('qr-modal') && document.getElementById('qr-modal').classList.contains('open')) {
+            populateQrTargetOptions(true);
+            updateQrCodeDisplay();
+        }
+        if (activeModalCardId && document.getElementById('card-modal').classList.contains('open')) {
+            openCardModal(activeModalCardId);
+        }
+    }
+
+    if (typeof I18n !== 'undefined') {
+        I18n.onChange(() => syncTreeViewLanguage());
     }
 
     function openTreeView(focusCaseId, newCardId) {
